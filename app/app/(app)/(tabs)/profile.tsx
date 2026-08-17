@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { hasPro } from '@/lib/subscription';
-import { signOut } from '@/lib/auth';
+import { signOut, deleteOwnAccount } from '@/lib/auth';
 import { Button } from '@/components/Button';
 import { HeaderBar } from '@/components/HeaderBar';
 import { colors, radii, spacing, type } from '@/theme/colors';
@@ -30,6 +30,40 @@ export default function ProfileScreen() {
         },
       },
     ]);
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete account?',
+      'This permanently deletes your account and all data — receipts, income, mileage trips, everything. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert(
+              'Are you sure?',
+              'Last chance — this cannot be reversed.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Delete my account',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await deleteOwnAccount();
+                    } catch (e: any) {
+                      Alert.alert('Delete failed', e.message);
+                    }
+                  },
+                },
+              ],
+            );
+          },
+        },
+      ],
+    );
   };
 
   const planLabel =
@@ -189,6 +223,17 @@ export default function ProfileScreen() {
           onPress={handleSignOut}
           fullWidth
         />
+
+        <Pressable onPress={handleDeleteAccount} style={{ alignSelf: 'center' }}>
+          <Text
+            style={[
+              type.bodySmall,
+              { color: colors.danger, marginTop: spacing.sm },
+            ]}
+          >
+            Delete account
+          </Text>
+        </Pressable>
 
         <Text
           style={{

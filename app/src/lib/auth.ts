@@ -81,6 +81,17 @@ export async function signOut() {
   if (error) throw error;
 }
 
+/**
+ * Permanently deletes the signed-in user's account. All owned data
+ * (receipts, income, mileage, subscription) cascades via FK constraints
+ * on the auth.users row — see supabase/migrations/0008_account_deletion.sql.
+ */
+export async function deleteOwnAccount() {
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) throw error;
+  await supabase.auth.signOut();
+}
+
 export async function isAppleSignInAvailable(): Promise<boolean> {
   if (Platform.OS !== 'ios') return false;
   return AppleAuthentication.isAvailableAsync();
