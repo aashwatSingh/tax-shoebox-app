@@ -50,16 +50,9 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="mileage"
-        options={{
-          title: 'Mileage',
-          tabBarLabel: 'Mileage',
-          tabBarIcon: ({ focused }) => (
-            <TabDot focused={focused} />
-          ),
-        }}
-      />
+      {/* Mileage tab cut for v1 — see mileage.tsx and locationTracking.ts.
+          Screen file stays for a v1.1 revisit; just not registered here. */}
+      <Tabs.Screen name="mileage" options={{ href: null }} />
       <Tabs.Screen
         name="profile"
         options={{

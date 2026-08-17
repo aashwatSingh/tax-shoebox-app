@@ -7,9 +7,8 @@ import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { isOnboardingComplete } from '@/lib/onboarding';
 import { colors } from '@/theme/colors';
 
-// Side-effect import: registers the mileage background task with iOS.
-// Must happen at module load, BEFORE any code tries to start tracking.
-import '@/lib/locationTracking';
+// Mileage tracking is cut for v1 (see (tabs)/mileage.tsx) — the background
+// task in @/lib/locationTracking is intentionally never imported/registered.
 
 function RouteGate() {
   const { session, loading } = useAuth();

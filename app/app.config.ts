@@ -24,11 +24,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         'Tax Shoebox uses your camera to capture receipts so you can deduct them at tax time.',
       NSPhotoLibraryUsageDescription:
         'Tax Shoebox needs access to your photos so you can attach existing receipt images.',
-      NSLocationWhenInUseUsageDescription:
-        'Tax Shoebox tracks miles you drive for work so you can deduct them at tax time.',
-      NSLocationAlwaysAndWhenInUseUsageDescription:
-        'Tax Shoebox tracks miles in the background so trips log automatically without you having to open the app.',
-      UIBackgroundModes: ['location', 'fetch'],
+      // Location strings + UIBackgroundModes removed with mileage tracking
+      // (cut for v1 — see (tabs)/mileage.tsx). They were the app's only
+      // reason to request location at all; re-add if mileage returns.
       ITSAppUsesNonExemptEncryption: false,
     },
   },
@@ -50,14 +48,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           'Tax Shoebox needs access to your photos so you can attach existing receipt images.',
         cameraPermission:
           'Tax Shoebox uses your camera to capture receipts so you can deduct them at tax time.',
-      },
-    ],
-    [
-      'expo-location',
-      {
-        locationAlwaysAndWhenInUsePermission:
-          'Tax Shoebox tracks miles in the background so trips log automatically without you having to open the app.',
-        isIosBackgroundLocationEnabled: true,
       },
     ],
     [
