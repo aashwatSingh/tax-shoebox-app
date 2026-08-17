@@ -1,0 +1,44 @@
+project_id = "tax-shoebox"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "taxshoebox://"
+additional_redirect_urls = ["taxshoebox://"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+[auth.external.apple]
+enabled = true
+client_id = "com.taxshoebox.app"
+# secret comes from env var: SUPABASE_AUTH_EXTERNAL_APPLE_SECRET
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
