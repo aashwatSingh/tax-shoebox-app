@@ -296,6 +296,20 @@ export default function PaywallScreen() {
           </View>
         )}
 
+        <Text
+          style={{
+            color: colors.inkFaint,
+            fontSize: 11,
+            textAlign: 'center',
+            lineHeight: 16,
+          }}
+        >
+          Subscription auto-renews unless cancelled at least 24 hours before
+          the end of the current period. Manage or cancel any time in Settings
+          → Apple ID → Subscriptions. Charges to your Apple ID account at
+          confirmation.
+        </Text>
+
         <Button
           label="Start free trial"
           onPress={handlePurchase}
@@ -334,20 +348,6 @@ export default function PaywallScreen() {
             </Text>
           </Pressable>
         </View>
-
-        <Text
-          style={{
-            color: colors.inkFaint,
-            fontSize: 11,
-            textAlign: 'center',
-            lineHeight: 16,
-          }}
-        >
-          Subscription auto-renews unless cancelled at least 24 hours before
-          the end of the current period. Manage or cancel any time in Settings
-          → Apple ID → Subscriptions. Charges to your Apple ID account at
-          confirmation.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
