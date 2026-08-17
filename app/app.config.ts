@@ -61,13 +61,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     [
-      'expo-notifications',
-      {
-        icon: './assets/icon.png',
-        color: '#0E1414',
-      },
-    ],
-    [
       'expo-splash-screen',
       {
         backgroundColor: '#0E1414',

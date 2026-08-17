@@ -4,7 +4,6 @@ import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { useNotifications } from '@/hooks/useNotifications';
 import { isOnboardingComplete } from '@/lib/onboarding';
 import { colors } from '@/theme/colors';
 
@@ -19,9 +18,6 @@ function RouteGate() {
   const [onboardingState, setOnboardingState] = useState<
     'unknown' | 'pending' | 'done'
   >('unknown');
-
-  // Set up push notifications + nudges for the signed-in user
-  useNotifications();
 
   // Check onboarding flag whenever the user changes
   useEffect(() => {
