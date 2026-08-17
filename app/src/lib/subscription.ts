@@ -50,6 +50,15 @@ export async function initSubscriptions(userId: string): Promise<void> {
 
   if (Platform.OS === 'web') return;
   if (!REVENUECAT_API_KEY_IOS) {
+    if (!__DEV__) {
+      // A production build with no RevenueCat key would otherwise fall
+      // through to open-bar mode below and silently grant every user an
+      // infinite renewing trial. Fail loudly instead.
+      throw new Error(
+        '[subscriptions] EXPO_PUBLIC_REVENUECAT_API_KEY_IOS is missing in a ' +
+          'production build. Refusing to start in open-bar mode.',
+      );
+    }
     console.info(
       '[subscriptions] No RevenueCat API key set; running in open-bar mode.',
     );
@@ -111,8 +120,12 @@ export async function getEntitlement(): Promise<EntitlementStatus> {
     .single();
 
   if (!data) {
-    // No row yet — generous open-bar default in dev, free tier elsewhere
-    if (!REVENUECAT_API_KEY_IOS) {
+    // No row yet. Dev/preview builds without a RevenueCat key get a
+    // generous open-bar trial; every other build (including a
+    // misconfigured production build, which initSubscriptions() above
+    // already refuses to start) fails closed to 'free', never an
+    // unearned trial.
+    if (!REVENUECAT_API_KEY_IOS && __DEV__) {
       return {
         state: 'trialing',
         expiresAt: new Date(Date.now() + 7 * 86400_000),
