@@ -10,11 +10,18 @@
 // In dev/sim the manager runs in "open-bar mode": everyone is treated as
 // having an active trial. In production with the API key set, RevenueCat
 // is the source of truth.
+//
+// PAYMENTS_ENABLED: everyone gets Pro for free until this flips to true.
+// Every screen in the app already gates on hasPro()/status.state rather
+// than talking to RevenueCat/Stripe directly, so this one flag is
+// sufficient — no other file needs to change to turn payments back on.
 // =========================================================================
 
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
+
+const PAYMENTS_ENABLED = false;
 
 export type EntitlementStatus =
   | { state: 'unknown' }
@@ -45,6 +52,7 @@ let purchasesAvailable = false;
  * stay in fallback mode.
  */
 export async function initSubscriptions(userId: string): Promise<void> {
+  if (!PAYMENTS_ENABLED) return;
   if (initialized) return;
   initialized = true;
 
@@ -84,6 +92,10 @@ export async function initSubscriptions(userId: string): Promise<void> {
  * the revenuecat-webhook function).
  */
 export async function getEntitlement(): Promise<EntitlementStatus> {
+  if (!PAYMENTS_ENABLED) {
+    return { state: 'active', productId: 'free-for-now', expiresAt: null };
+  }
+
   if (purchasesAvailable) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
