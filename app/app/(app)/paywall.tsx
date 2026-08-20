@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import {
   getProducts,
@@ -82,7 +82,7 @@ export default function PaywallScreen() {
       if (hasPro(next)) {
         router.back();
       } else {
-        Alert.alert(
+        alert(
           'Purchase incomplete',
           "We didn't see the entitlement come through. If you were charged, tap Restore.",
         );
@@ -90,7 +90,7 @@ export default function PaywallScreen() {
     } catch (e: any) {
       // User-cancelled errors are silent
       if (e?.userCancelled || e?.code === '1') return;
-      Alert.alert('Purchase failed', e.message ?? 'Please try again.');
+      alert('Purchase failed', e.message ?? 'Please try again.');
     } finally {
       setWorking(null);
     }
@@ -101,16 +101,16 @@ export default function PaywallScreen() {
       setWorking('restore');
       const next = await restorePurchases();
       if (hasPro(next)) {
-        Alert.alert('Welcome back', 'Your subscription has been restored.');
+        alert('Welcome back', 'Your subscription has been restored.');
         router.back();
       } else {
-        Alert.alert(
+        alert(
           'No prior subscription found',
           "We couldn't find an active subscription on this Apple ID.",
         );
       }
     } catch (e: any) {
-      Alert.alert('Restore failed', e.message);
+      alert('Restore failed', e.message);
     } finally {
       setWorking(null);
     }

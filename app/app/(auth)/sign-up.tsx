@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { Link, useRouter } from 'expo-router';
 import { signUpWithEmail } from '@/lib/auth';
 import { colors, radii, spacing, type } from '@/theme/colors';
@@ -23,11 +23,11 @@ export default function SignUpScreen() {
 
   const handleSubmit = async () => {
     if (!email || !password) {
-      Alert.alert('Missing info', 'Please enter your email and password.');
+      alert('Missing info', 'Please enter your email and password.');
       return;
     }
     if (password.length < 8) {
-      Alert.alert('Password too short', 'Use at least 8 characters.');
+      alert('Password too short', 'Use at least 8 characters.');
       return;
     }
     try {
@@ -35,14 +35,14 @@ export default function SignUpScreen() {
       const { session } = await signUpWithEmail(email, password);
       if (!session) {
         // Email confirmation required - tell the user
-        Alert.alert(
+        alert(
           'Check your email',
           "We sent you a confirmation link. Tap it, then sign in.",
           [{ text: 'OK', onPress: () => router.replace('/(auth)/sign-in') }]
         );
       }
     } catch (e: any) {
-      Alert.alert('Sign up failed', e.message ?? 'Please try again.');
+      alert('Sign up failed', e.message ?? 'Please try again.');
     } finally {
       setSubmitting(false);
     }

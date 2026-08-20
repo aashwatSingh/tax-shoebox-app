@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useReceipt } from '@/hooks/useReceipt';
@@ -110,7 +110,7 @@ export default function ReceiptDetailScreen() {
   const isFailed = receipt.ocr_status === 'failed';
 
   const handleDelete = () => {
-    Alert.alert(
+    alert(
       'Delete this receipt?',
       'This cannot be undone.',
       [
@@ -129,7 +129,7 @@ export default function ReceiptDetailScreen() {
               await deleteReceipt(receipt.id);
               router.back();
             } catch (e: any) {
-              Alert.alert('Delete failed', e.message);
+              alert('Delete failed', e.message);
             }
           },
         },
@@ -149,14 +149,14 @@ export default function ReceiptDetailScreen() {
       await retryOcr(receipt.id);
       refetch();
     } catch (e: any) {
-      Alert.alert('Retry failed', e.message);
+      alert('Retry failed', e.message);
     }
   };
 
   const handleDateToggle = () => {
     // Simple toggle: today/yesterday/clear. A real date picker comes in v0.2
     // (it adds a native dependency we don't need yet).
-    Alert.alert(
+    alert(
       'Set date',
       undefined,
       [

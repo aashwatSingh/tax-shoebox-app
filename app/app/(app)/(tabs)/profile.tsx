@@ -1,10 +1,11 @@
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { hasPro } from '@/lib/subscription';
 import { signOut, deleteOwnAccount } from '@/lib/auth';
+import { alert } from '@/lib/alert';
 import { Button } from '@/components/Button';
 import { HeaderBar } from '@/components/HeaderBar';
 import { colors, radii, spacing, type } from '@/theme/colors';
@@ -16,7 +17,7 @@ export default function ProfileScreen() {
   const isPro = hasPro(status);
 
   const handleSignOut = () => {
-    Alert.alert('Sign out?', 'You can sign back in any time.', [
+    alert('Sign out?', 'You can sign back in any time.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
@@ -25,7 +26,7 @@ export default function ProfileScreen() {
           try {
             await signOut();
           } catch (e: any) {
-            Alert.alert('Sign out failed', e.message);
+            alert('Sign out failed', e.message);
           }
         },
       },
@@ -33,7 +34,7 @@ export default function ProfileScreen() {
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
+    alert(
       'Delete account?',
       'This permanently deletes your account and all data — receipts, income, mileage trips, everything. This cannot be undone.',
       [
@@ -42,7 +43,7 @@ export default function ProfileScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
-            Alert.alert(
+            alert(
               'Are you sure?',
               'Last chance — this cannot be reversed.',
               [
@@ -54,7 +55,7 @@ export default function ProfileScreen() {
                     try {
                       await deleteOwnAccount();
                     } catch (e: any) {
-                      Alert.alert('Delete failed', e.message);
+                      alert('Delete failed', e.message);
                     }
                   },
                 },

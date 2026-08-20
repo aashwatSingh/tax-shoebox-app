@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { createIncome } from '@/lib/income';
@@ -45,7 +45,7 @@ export default function AddIncomeScreen() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleDate = () => {
-    Alert.alert('Set date', undefined, [
+    alert('Set date', undefined, [
       { text: 'Today', onPress: () => setDate(toLocalISODate()) },
       {
         text: 'Yesterday',
@@ -70,11 +70,11 @@ export default function AddIncomeScreen() {
   const handleSubmit = async () => {
     if (!user) return;
     if (!sourceName.trim()) {
-      Alert.alert('Add a source', 'Who paid you?');
+      alert('Add a source', 'Who paid you?');
       return;
     }
     if (!amountCents || amountCents <= 0) {
-      Alert.alert('Add an amount', 'How much did you receive?');
+      alert('Add an amount', 'How much did you receive?');
       return;
     }
     try {
@@ -89,7 +89,7 @@ export default function AddIncomeScreen() {
       });
       router.back();
     } catch (e: any) {
-      Alert.alert('Save failed', e.message);
+      alert('Save failed', e.message);
     } finally {
       setSubmitting(false);
     }

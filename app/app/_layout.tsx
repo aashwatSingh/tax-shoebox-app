@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { isOnboardingComplete } from '@/lib/onboarding';
+import { AlertHost } from '@/lib/alert';
 import { colors } from '@/theme/colors';
 
 // Mileage tracking is cut for v1 (see (tabs)/mileage.tsx) — the background
@@ -87,6 +88,7 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="dark" />
         <RouteGate />
+        <AlertHost />
       </AuthProvider>
     </GestureHandlerRootView>
   );

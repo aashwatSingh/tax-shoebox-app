@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   deleteIncome,
@@ -80,7 +80,7 @@ export default function IncomeDetailScreen() {
   }, [sourceName, amountCents, sourceType, date, notes, entry]);
 
   const handleDate = () => {
-    Alert.alert('Set date', undefined, [
+    alert('Set date', undefined, [
       { text: 'Today', onPress: () => setDate(toLocalISODate()) },
       {
         text: 'Yesterday',
@@ -96,7 +96,7 @@ export default function IncomeDetailScreen() {
 
   const handleDelete = () => {
     if (!entry) return;
-    Alert.alert('Delete this income entry?', 'This cannot be undone.', [
+    alert('Delete this income entry?', 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -106,7 +106,7 @@ export default function IncomeDetailScreen() {
             await deleteIncome(entry.id);
             router.back();
           } catch (e: any) {
-            Alert.alert('Delete failed', e.message);
+            alert('Delete failed', e.message);
           }
         },
       },

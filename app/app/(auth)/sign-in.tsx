@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Link } from 'expo-router';
 import {
@@ -32,14 +32,14 @@ export default function SignInScreen() {
 
   const handleEmail = async () => {
     if (!email || !password) {
-      Alert.alert('Missing info', 'Please enter your email and password.');
+      alert('Missing info', 'Please enter your email and password.');
       return;
     }
     try {
       setSubmitting(true);
       await signInWithEmail(email, password);
     } catch (e: any) {
-      Alert.alert('Sign in failed', e.message ?? 'Please try again.');
+      alert('Sign in failed', e.message ?? 'Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -51,7 +51,7 @@ export default function SignInScreen() {
       await signInWithApple();
     } catch (e: any) {
       if (e.code === 'ERR_REQUEST_CANCELED') return;
-      Alert.alert('Apple Sign In failed', e.message ?? 'Please try again.');
+      alert('Apple Sign In failed', e.message ?? 'Please try again.');
     } finally {
       setSubmitting(false);
     }

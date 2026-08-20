@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import { useLocalSearchParams } from 'expo-router';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useIncome } from '@/hooks/useIncome';
@@ -46,7 +46,7 @@ export default function ExportScreen() {
       setWorking('pdf');
       await generateAndShareScheduleCPDF(summary, receipts, income);
     } catch (e: any) {
-      Alert.alert('Export failed', e.message);
+      alert('Export failed', e.message);
     } finally {
       setWorking(null);
     }
@@ -63,7 +63,7 @@ export default function ExportScreen() {
       const csv = buildReceiptsCSV(year, receipts, income);
       await shareCSV(`tax-shoebox-${year}.csv`, csv);
     } catch (e: any) {
-      Alert.alert('Export failed', e.message);
+      alert('Export failed', e.message);
     } finally {
       setWorking(null);
     }

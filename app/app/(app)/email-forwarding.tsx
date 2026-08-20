@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   Share,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alert } from '@/lib/alert';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useEmailAddress } from '@/hooks/useEmailAddress';
@@ -38,7 +38,7 @@ export default function EmailForwardingScreen() {
         title: 'Tax Shoebox forwarding address',
       });
     } catch (e: any) {
-      Alert.alert('Share failed', e.message);
+      alert('Share failed', e.message);
     }
   };
 
