@@ -83,7 +83,7 @@ export default function SignUpScreen() {
             <Text
               style={[type.body, { color: colors.inkSoft, marginTop: spacing.md }]}
             >
-              Free for 7 days. No card needed.
+              Free.
             </Text>
           </View>
 
