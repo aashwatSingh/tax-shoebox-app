@@ -119,11 +119,11 @@ function KitchenSinkInner() {
           <Text variant="h1">Heading 1</Text>
           <Text variant="h2">Heading 2</Text>
           <Text variant="h3">Heading 3</Text>
-          <Text variant="bodyLg">Body large — the freelancer opens this at 11pm in March, dreading it.</Text>
-          <Text variant="body">Body — numbers that never jitter, actions that respond in under 100ms.</Text>
-          <Text variant="small" color="ink2">Small, secondary</Text>
-          <Text variant="caption" color="ink3">CAPTION / METADATA</Text>
-          <Text variant="mono" color="ink2">rcpt_8f2a91c0 · mono for IDs only</Text>
+          <Text variant="bodyLg">Drag a photo in, paste a screenshot, or forward the email — however it's easiest.</Text>
+          <Text variant="body">Every dollar traced back to a real receipt, sorted onto the right Schedule C line.</Text>
+          <Text variant="small" color="ink2">Last synced just now</Text>
+          <Text variant="caption" color="ink3">SCHEDULE C · LINE 24B</Text>
+          <Text variant="mono" color="ink2">8f2a91c0-4b3d-4e21-9f6a-2d8c1a5e7b90 · mono for IDs only, never money</Text>
         </Section>
 
         <Section title="Money">
