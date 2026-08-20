@@ -1,31 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-
 :root {
-  /* Surfaces */
-  --paper: #F5F1E8;
-  --paper-deep: #EFE8D8;
-  --paper-elevated: #FBF7EE;
+  /* =====================================================================
+     Design system tokens — see docs/DESIGN.md §2-4.
+     OKLCH, contrast-verified (docs/DESIGN.md §9). This is the ONE source
+     of truth; src/design/ primitives reference only these.
+     ===================================================================== */
 
-  /* Ink */
-  --ink: #0E1414;
-  --ink-soft: #3A3F3F;
-  --ink-faint: #7A7F7A;
-  --rule: #D9D2C2;
-  --rule-strong: #B8AE96;
+  /* Neutrals — true off-white, chroma tilted toward brand hue, not warm */
+  --paper-0:   oklch(0.990 0.003  62);  /* app background */
+  --paper-1:   oklch(0.972 0.004  62);  /* raised surface */
+  --paper-2:   oklch(0.945 0.005  62);  /* sunken / table header */
+  --hairline:  oklch(0.885 0.006  62);  /* 1px separators, decorative only */
+  --ink-3:     oklch(0.560 0.010  62);  /* labels & metadata ONLY — never placeholders or body */
+  --ink-2:     oklch(0.430 0.012  62);  /* secondary text, placeholders */
+  --ink-1:     oklch(0.220 0.012  62);  /* body text */
+  --ink-0:     oklch(0.140 0.014  62);  /* headings */
 
-  /* Stamp */
-  --stamp: #8B2E1F;
-  --stamp-soft: #B85A47;
-  --stamp-shadow: rgba(139, 46, 31, 0.08);
+  /* Brand — deep umber (the kraft folder). Marketing routes only. */
+  --brand:     oklch(0.360 0.055  62);
+  --brand-lo:  oklch(0.280 0.050  62);
+  --brand-hi:  oklch(0.470 0.052  62);
 
-  /* Status */
-  --success: #3F6B3A;
-  --warning: #B8801F;
+  /* Accent — ink cobalt (the pen). App routes: primary action / active nav
+     / focus rings / links only, under 10% of any view. */
+  --accent:    oklch(0.500 0.150 258);
+  --accent-hi: oklch(0.580 0.145 258);
+
+  /* Semantic — narrow meanings, enforced by usage, not by naming alone */
+  --positive:      oklch(0.520 0.110 155); /* confirmed deductible, ONLY */
+  --warning:       oklch(0.700 0.130  75); /* icon fills / bg tints ONLY — fails as text (2.65:1) */
+  --warning-text:  oklch(0.520 0.140  60); /* corrected variant for text (5.57:1) */
+  --negative:      oklch(0.520 0.170  28); /* a real error or rejection, ONLY */
 
   /* Type */
-  --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace; /* IDs, receipt metadata only — never money */
 
   /* Spacing scale (8pt grid) */
   --s-1: 4px;
@@ -39,14 +47,87 @@
   --s-9: 96px;
   --s-10: 128px;
 
-  /* Header (Luxurious Dark Theme) */
+  /* Radii — 12-16px cards/panels, 8px inputs/buttons, pill only for tags */
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-micro: 120ms;
+  --duration-standard: 240ms;
+  --duration-deliberate: 400ms;
+
+  /* z-index scale */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-backdrop: 300;
+  --z-dialog: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+[data-theme="dark"]:root, :root[data-theme="dark"] {
+  --paper-0:  oklch(0.170 0.006  62);
+  --paper-1:  oklch(0.220 0.007  62);
+  --paper-2:  oklch(0.270 0.008  62);
+  --hairline: oklch(0.320 0.008  62);
+  --ink-3:    oklch(0.600 0.010  62);
+  --ink-2:    oklch(0.780 0.008  62);
+  --ink-1:    oklch(0.920 0.006  62);
+  --ink-0:    oklch(0.970 0.004  62);
+
+  --accent:      oklch(0.680 0.145 258); /* raised per brief §3 */
+  --accent-hi:   oklch(0.740 0.140 258);
+  --warning-text: oklch(0.680 0.140  65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper-0:  oklch(0.170 0.006  62);
+    --paper-1:  oklch(0.220 0.007  62);
+    --paper-2:  oklch(0.270 0.008  62);
+    --hairline: oklch(0.320 0.008  62);
+    --ink-3:    oklch(0.600 0.010  62);
+    --ink-2:    oklch(0.780 0.008  62);
+    --ink-1:    oklch(0.920 0.006  62);
+    --ink-0:    oklch(0.970 0.004  62);
+
+    --accent:      oklch(0.680 0.145 258);
+    --accent-hi:   oklch(0.740 0.140 258);
+    --warning-text: oklch(0.680 0.140  65);
+  }
+}
+
+/* =========================================================================
+   LEGACY — the current pre-rewrite marketing page (app/page.tsx) still
+   uses these old warm-paper token names. Kept alive here only so that
+   page keeps rendering correctly until it's fully replaced (docs/DESIGN.md
+   §6, marketing routes). Do not reference these in new src/design/
+   components — use the tokens above. Remove this whole block in the same
+   commit that rewrites app/page.tsx.
+   ===================================================================== */
+:root {
+  --paper: #F5F1E8;
+  --paper-deep: #EFE8D8;
+  --paper-elevated: #FBF7EE;
+  --ink: #0E1414;
+  --ink-soft: #3A3F3F;
+  --ink-faint: #7A7F7A;
+  --rule: #D9D2C2;
+  --rule-strong: #B8AE96;
+  --stamp: #8B2E1F;
+  --stamp-soft: #B85A47;
+  --stamp-shadow: rgba(139, 46, 31, 0.08);
+  --success: #3F6B3A;
+  --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
   --header-bg: rgba(14, 20, 20, 0.85);
   --header-fg: #FBF7EE;
   --header-btn-bg: #FBF7EE;
   --header-btn-fg: #0E1414;
   --header-border: rgba(255, 255, 255, 0.08);
-
-  /* Radii */
   --r-sm: 4px;
   --r-md: 8px;
   --r-lg: 14px;
@@ -63,13 +144,14 @@
   --rule-strong: #4A5051;
   --stamp: #D96957;
   --stamp-soft: #B85A47;
-  
+
   --header-bg: rgba(6, 8, 8, 0.85);
   --header-fg: #F5F1E8;
   --header-btn-bg: #F5F1E8;
   --header-btn-fg: #000000;
   --header-border: rgba(255, 255, 255, 0.04);
 }
+/* ===================================================================== */
 
 * {
   box-sizing: border-box;
@@ -78,27 +160,36 @@
 }
 
 html {
-  /* The page background gets a subtle paper texture — looks like fibrous
-     stock under glancing light. CSS-only, no PNG required. */
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(rgba(0, 0, 0, 0.018) 1px, transparent 1px),
-    radial-gradient(rgba(0, 0, 0, 0.012) 1px, transparent 1px);
-  background-size: 4px 4px, 7px 7px;
-  background-position: 0 0, 2px 3px;
+  background-color: var(--paper-0);
   transition: background-color 0.3s ease;
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: var(--sans);
-  color: var(--ink);
+  font-family: var(--font-sans);
+  color: var(--ink-1);
+  background-color: var(--paper-0);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-feature-settings: 'kern', 'liga', 'calt';
+}
+
+/* Every monetary value, date, and quantity uses this — never a raw number.
+   See src/design/Money.tsx, which applies this automatically. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  max-width: 68ch;
 }
 
 /* Typography */
@@ -345,13 +436,14 @@ a:hover {
 
 /* Selection */
 ::selection {
-  background: var(--stamp);
-  color: var(--paper);
+  background: var(--accent);
+  color: white;
 }
 
-/* Focus ring */
+/* Focus ring — every interactive element gets this, never outline: none
+   without a replacement. */
 :focus-visible {
-  outline: 2px solid var(--stamp);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -361,5 +453,424 @@ a:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* =========================================================================
+   src/design/ primitives — shared keyframes and small state classes that
+   can't be expressed as inline styles (hover/focus/animation).
+   ===================================================================== */
+
+@keyframes ts-skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.ts-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--paper-2) 25%,
+    var(--paper-1) 50%,
+    var(--paper-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: ts-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes ts-count-up {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* -------------------------------------------------------------------------
+   Button — one design, four variants. Every state (hover/press/focus/
+   disabled) is real and visible, per brief §6.
+   ------------------------------------------------------------------- */
+.ts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border: none;
+  border-radius: var(--radius-input);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-micro) var(--ease-out-expo),
+    border-color var(--duration-micro) var(--ease-out-expo),
+    opacity var(--duration-micro) var(--ease-out-expo),
+    transform var(--duration-micro) var(--ease-out-expo);
+}
+
+.ts-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ts-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ts-btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.ts-btn-primary:hover:not(:disabled) { background: var(--accent-hi); }
+
+.ts-btn-secondary {
+  background: var(--paper-1);
+  color: var(--ink-1);
+  border: 1px solid var(--hairline);
+}
+.ts-btn-secondary:hover:not(:disabled) { background: var(--paper-2); }
+
+.ts-btn-plain {
+  background: transparent;
+  color: var(--ink-1);
+}
+.ts-btn-plain:hover:not(:disabled) { background: var(--paper-2); }
+
+.ts-btn-destructive {
+  background: var(--negative);
+  color: white;
+}
+.ts-btn-destructive:hover:not(:disabled) { filter: brightness(1.08); }
+
+.ts-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.85;
+  animation: ts-spin 0.6s linear infinite;
+}
+@keyframes ts-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* -------------------------------------------------------------------------
+   Field / input — ≥4.5:1 placeholder (ink-2, never ink-3 — see DESIGN.md §9)
+   ------------------------------------------------------------------- */
+.ts-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s-4);
+  background: var(--paper-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-input);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--ink-1);
+  outline: none;
+  transition: border-color var(--duration-micro) var(--ease-out-expo),
+    box-shadow var(--duration-micro) var(--ease-out-expo);
+}
+.ts-input::placeholder {
+  color: var(--ink-2);
+}
+.ts-input:hover {
+  border-color: var(--ink-3);
+}
+.ts-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent);
+}
+.ts-input[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+.ts-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ts-select {
+  appearance: none;
+  padding-right: var(--s-8);
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+   Toggle — a real switch, not a styled checkbox left at browser default.
+   ------------------------------------------------------------------- */
+.ts-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--ink-1);
+}
+.ts-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ts-toggle-track {
+  width: 40px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  border: 1px solid var(--hairline);
+  position: relative;
+  transition: background-color var(--duration-micro) var(--ease-out-expo);
+  flex-shrink: 0;
+}
+.ts-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform var(--duration-micro) var(--ease-out-expo);
+}
+.ts-toggle input:checked + .ts-toggle-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.ts-toggle input:checked + .ts-toggle-track .ts-toggle-thumb {
+  transform: translateX(16px);
+}
+.ts-toggle input:focus-visible + .ts-toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   SegmentedControl
+   ------------------------------------------------------------------- */
+.ts-segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--paper-2);
+  border-radius: var(--radius-input);
+  gap: 2px;
+}
+.ts-segment {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: var(--s-2) var(--s-4);
+  border-radius: calc(var(--radius-input) - 3px);
+  cursor: pointer;
+  transition: background-color var(--duration-micro) var(--ease-out-expo),
+    color var(--duration-micro) var(--ease-out-expo);
+}
+.ts-segment:hover:not(.ts-segment-active) {
+  color: var(--ink-1);
+}
+.ts-segment-active {
+  background: var(--paper-0);
+  color: var(--ink-0);
+}
+
+/* -------------------------------------------------------------------------
+   Dialog / Sheet entrance
+   ------------------------------------------------------------------- */
+@keyframes ts-dialog-in {
+  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.ts-dialog-panel {
+  animation: ts-dialog-in var(--duration-standard) var(--ease-out-expo);
+}
+
+@keyframes ts-sheet-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes ts-sheet-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.ts-sheet-panel[data-side="right"] {
+  animation: ts-sheet-in-right var(--duration-standard) var(--ease-out-expo);
+}
+.ts-sheet-panel[data-side="bottom"] {
+  animation: ts-sheet-in-bottom var(--duration-standard) var(--ease-out-expo);
+}
+
+/* -------------------------------------------------------------------------
+   Menu
+   ------------------------------------------------------------------- */
+.ts-menu {
+  min-width: 180px;
+  background: var(--paper-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-input);
+  box-shadow: 0 4px 24px color-mix(in oklch, var(--ink-0) 12%, transparent);
+  padding: var(--s-2);
+  animation: ts-dialog-in var(--duration-micro) var(--ease-out-expo);
+}
+.ts-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  padding: var(--s-2) var(--s-3);
+  border-radius: calc(var(--radius-input) - 3px);
+  cursor: pointer;
+}
+.ts-menu-item:hover,
+.ts-menu-item:focus-visible {
+  background: var(--paper-2);
+  outline: none;
+}
+.ts-menu-item[data-destructive] {
+  color: var(--negative);
+}
+.ts-menu-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------------------
+   Toast
+   ------------------------------------------------------------------- */
+@keyframes ts-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ts-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  background: var(--ink-0);
+  color: var(--paper-0);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  box-shadow: 0 4px 24px color-mix(in oklch, var(--ink-0) 25%, transparent);
+  animation: ts-toast-in var(--duration-standard) var(--ease-out-expo);
+}
+.ts-toast[data-variant="error"] {
+  background: var(--negative);
+}
+.ts-toast[data-variant="success"] {
+  background: var(--positive);
+}
+.ts-toast-action {
+  background: none;
+  border: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------
+   CategoryPill — the one place full-pill radius is used (brief §6)
+   ------------------------------------------------------------------- */
+.ts-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hairline);
+  background: var(--paper-1);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+button.ts-pill {
+  transition: background-color var(--duration-micro) var(--ease-out-expo);
+}
+button.ts-pill:hover {
+  background: var(--paper-2);
+}
+
+/* -------------------------------------------------------------------------
+   Dropzone
+   ------------------------------------------------------------------- */
+.ts-dropzone {
+  border: 2px dashed var(--hairline);
+  border-radius: var(--radius-card);
+  padding: var(--s-9) var(--s-5);
+  cursor: pointer;
+  transition: border-color var(--duration-micro) var(--ease-out-expo),
+    background-color var(--duration-micro) var(--ease-out-expo);
+}
+.ts-dropzone:hover,
+.ts-dropzone:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 4%, transparent);
+}
+
+/* Camera CTA is the primary action ONLY on touch/narrow viewports — on
+   desktop, drag/paste/browse already cover it well. */
+.ts-camera-cta {
+  display: block;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  .ts-camera-cta {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   ExpenseTable / ExpenseRow
+   ------------------------------------------------------------------- */
+.ts-expense-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 var(--s-4);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ts-expense-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper-0);
+  transition: background-color var(--duration-micro) var(--ease-out-expo);
+}
+.ts-expense-row:hover {
+  background: var(--paper-1);
+}
+.ts-expense-row[data-selected] {
+  background: color-mix(in oklch, var(--accent) 8%, var(--paper-0));
+}
+
+.ts-expense-row-vendor {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--ink-1);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-expense-row-vendor:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

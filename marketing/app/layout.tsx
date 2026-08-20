@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
+import { Inter_Tight } from 'next/font/google';
 import './globals.css';
+
+const interTight = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter-tight',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Tax Shoebox — The careful way to keep your receipts',
@@ -26,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: '#F5F1E8',
+  themeColor: '#fdfbfa',
   width: 'device-width',
   initialScale: 1,
 };
@@ -37,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={interTight.variable}>
       <body>{children}</body>
     </html>
   );
