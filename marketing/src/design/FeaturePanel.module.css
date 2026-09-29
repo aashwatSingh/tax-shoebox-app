@@ -1,0 +1,135 @@
+.panel {
+  /* Fill a stretched grid/flex cell so paired panels share a height. */
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.visual {
+  background: var(--wash);
+  color: var(--wash-ink);
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(42px, 5.2vw, 76px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  padding: 28px 0;
+}
+
+.arrow {
+  font-size: 42px;
+  font-weight: 400;
+  padding-left: 12px;
+  display: inline-block;
+}
+
+.copy {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.kind {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.heading {
+  font-size: 1.8rem;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 14px 0 12px;
+  font-weight: 500;
+}
+
+.body {
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 52ch;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.tags li {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  padding: 8px 0;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .visual {
+    min-height: 260px;
+    padding: 24px;
+  }
+  .copy {
+    padding: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: border-color 240ms ease;
+  }
+  .arrow {
+    transition: transform 320ms var(--ease-out);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .panel:hover {
+    border-color: var(--accent);
+  }
+  a.link:hover span:last-child,
+  .panel:hover .arrow {
+    transform: translate(3px, -3px);
+  }
+}

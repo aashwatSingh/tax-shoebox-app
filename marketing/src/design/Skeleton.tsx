@@ -4,6 +4,12 @@ type Props = {
   radius?: 'input' | 'card' | 'pill';
 };
 
+const RADIUS: Record<NonNullable<Props['radius']>, string> = {
+  input: 'var(--radius)',
+  card: 'var(--radius-lg)',
+  pill: 'var(--radius-pill)',
+};
+
 /** Matches the shape of the content it replaces — never a generic spinner. */
 export function Skeleton({ width = '100%', height = 16, radius = 'input' }: Props) {
   return (
@@ -13,7 +19,7 @@ export function Skeleton({ width = '100%', height = 16, radius = 'input' }: Prop
       style={{
         width,
         height,
-        borderRadius: `var(--radius-${radius})`,
+        borderRadius: RADIUS[radius],
       }}
     />
   );

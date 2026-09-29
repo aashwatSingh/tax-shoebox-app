@@ -34,15 +34,15 @@ export function Sheet({ open, onClose, title, side = 'right', children }: Props)
 
   const panelStyle =
     side === 'right'
-      ? { top: 0, right: 0, bottom: 0, width: 'min(420px, 100vw)', borderLeft: '1px solid var(--hairline)' }
-      : { left: 0, right: 0, bottom: 0, maxHeight: '85vh', borderTop: '1px solid var(--hairline)', borderTopLeftRadius: 'var(--radius-card)', borderTopRightRadius: 'var(--radius-card)' };
+      ? { top: 0, right: 0, bottom: 0, width: 'min(420px, 100vw)', borderLeft: '1px solid var(--line)' }
+      : { left: 0, right: 0, bottom: 0, maxHeight: '85vh', borderTop: '1px solid var(--line)', borderTopLeftRadius: 'var(--radius-lg)', borderTopRightRadius: 'var(--radius-lg)' };
 
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-dialog)' }}>
       <div
         aria-hidden="true"
         onClick={onClose}
-        style={{ position: 'absolute', inset: 0, background: 'color-mix(in oklch, var(--ink-0) 45%, transparent)' }}
+        style={{ position: 'absolute', inset: 0, background: 'var(--scrim)' }}
       />
       <div
         ref={containerRef}
@@ -53,7 +53,7 @@ export function Sheet({ open, onClose, title, side = 'right', children }: Props)
         data-side={side}
         style={{
           position: 'absolute',
-          background: 'var(--paper-1)',
+          background: 'var(--surface)',
           padding: 'var(--s-6)',
           overflowY: 'auto',
           ...panelStyle,

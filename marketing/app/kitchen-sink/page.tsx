@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text } from '@/src/design/Text';
 import { Money } from '@/src/design/Money';
 import { Surface } from '@/src/design/Surface';
@@ -26,10 +26,12 @@ import { EmptyState } from '@/src/design/EmptyState';
 import { FilterBar } from '@/src/design/FilterBar';
 import { ExpenseTable } from '@/src/design/ExpenseTable';
 import { ExpenseRowData } from '@/src/design/ExpenseRow';
+import { FeaturePanel } from '@/src/design/FeaturePanel';
+import { ThemeToggle } from '@/src/design/ThemeToggle';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Stack gap={4} style={{ paddingBottom: 'var(--s-8)', borderBottom: '1px solid var(--hairline)' }}>
+    <Stack gap={4} style={{ paddingBottom: 'var(--s-8)', borderBottom: '1px solid var(--line)' }}>
       <Text variant="h2" id={title.toLowerCase().replace(/\s+/g, '-')}>
         {title}
       </Text>
@@ -41,7 +43,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Stack gap={2}>
-      <Text variant="caption" color="ink3">
+      <Text variant="caption" color="faint">
         {label}
       </Text>
       {children}
@@ -75,7 +77,6 @@ const SAMPLE_ROWS: ExpenseRowData[] = Array.from({ length: 5000 }, (_, i) => {
 });
 
 function KitchenSinkInner() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [toggleOn, setToggleOn] = useState(true);
   const [segment, setSegment] = useState('all');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -85,18 +86,8 @@ function KitchenSinkInner() {
   const [total, setTotal] = useState(482300);
   const toast = useToast();
 
-  // CSS targets :root[data-theme="..."] (see globals.css) — the attribute
-  // has to live on <html>, not a wrapper div, or it's a no-op and the
-  // page falls back to prefers-color-scheme regardless of this toggle.
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    return () => {
-      delete document.documentElement.dataset.theme;
-    };
-  }, [theme]);
-
   return (
-    <div style={{ background: 'var(--paper-0)', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <CommandPalette
         commands={[
           { id: 'new', label: 'Capture a receipt', hint: 'C', onRun: () => toast.show('Would navigate to /app/capture') },
@@ -104,12 +95,10 @@ function KitchenSinkInner() {
         ]}
       />
 
-      <div style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--paper-1)', borderBottom: '1px solid var(--hairline)', padding: 'var(--s-4) var(--s-6)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--surface)', borderBottom: '1px solid var(--line)', padding: 'var(--s-4) var(--s-6)' }}>
         <Inline justify="space-between">
           <Text variant="h3" as="span">Kitchen sink — dev only</Text>
-          <Button variant="secondary" size="sm" onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}>
-            {theme === 'light' ? 'Dark mode' : 'Light mode'}
-          </Button>
+          <ThemeToggle />
         </Inline>
       </div>
 
@@ -121,9 +110,10 @@ function KitchenSinkInner() {
           <Text variant="h3">Heading 3</Text>
           <Text variant="bodyLg">Drag a photo in, paste a screenshot, or forward the email — however it's easiest.</Text>
           <Text variant="body">Every dollar traced back to a real receipt, sorted onto the right Schedule C line.</Text>
-          <Text variant="small" color="ink2">Last synced just now</Text>
-          <Text variant="caption" color="ink3">SCHEDULE C · LINE 24B</Text>
-          <Text variant="mono" color="ink2">8f2a91c0-4b3d-4e21-9f6a-2d8c1a5e7b90 · mono for IDs only, never money</Text>
+          <Text variant="small" color="muted">Last synced just now</Text>
+          <Text variant="caption" color="muted">Form label, caption</Text>
+          <Text variant="label" color="faint">Schedule C · Line 24B</Text>
+          <Text variant="mono" color="muted">8f2a91c0-4b3d-4e21-9f6a-2d8c1a5e7b90 · mono for IDs only, never money</Text>
         </Section>
 
         <Section title="Money">
@@ -133,6 +123,38 @@ function KitchenSinkInner() {
             <Money cents={4823275} size="lg" color="positive" />
             <Money cents={-1250} size="lg" signed color="negative" />
             <Money cents={482300} size="xl" />
+          </Inline>
+        </Section>
+
+        <Section title="FeaturePanel">
+          <Inline gap={5} wrap align="stretch">
+            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+              <FeaturePanel
+                metaLeft="</>"
+                metaRight="Way 01"
+                title="Drop"
+                footLeft="Desktop · batch"
+                kind="Drag and drop"
+                heading="Drop a whole folder"
+                tags={['JPG', 'PNG', 'HEIC', 'PDF']}
+              >
+                Static panel: no link, so no arrow.
+              </FeaturePanel>
+            </div>
+            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+              <FeaturePanel
+                metaLeft="</>"
+                metaRight="Link"
+                title="Export"
+                footLeft="Schedule C"
+                kind="As a link"
+                heading="With an href"
+                href="#feature-panel"
+                linkLabel="Open"
+              >
+                Linked panel: the arrow and link row appear only when there is somewhere to go.
+              </FeaturePanel>
+            </div>
           </Inline>
         </Section>
 
@@ -214,16 +236,16 @@ function KitchenSinkInner() {
             <Button variant="secondary" onClick={() => toast.show('Receipt uploaded', { variant: 'success', actionLabel: 'View', onAction: () => {} })}>
               Trigger toast
             </Button>
-            <Text variant="caption" color="ink3" as="span">Press ⌘K / Ctrl+K for the command palette</Text>
+            <Text variant="caption" color="faint" as="span">Press ⌘K / Ctrl+K for the command palette</Text>
           </Inline>
           <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Delete this receipt?" footer={<>
             <Button variant="plain" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button variant="destructive" onClick={() => setDialogOpen(false)}>Delete</Button>
           </>}>
-            <Text variant="body" color="ink2">This can't be undone. The receipt and its extracted data will be permanently removed.</Text>
+            <Text variant="body" color="muted">This can't be undone. The receipt and its extracted data will be permanently removed.</Text>
           </Dialog>
           <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Filters">
-            <Text variant="body" color="ink2">Sheet content — filter controls would live here.</Text>
+            <Text variant="body" color="muted">Sheet content — filter controls would live here.</Text>
           </Sheet>
         </Section>
 
@@ -263,7 +285,7 @@ function KitchenSinkInner() {
         </Section>
 
         <Section title="Dropzone">
-          <Text variant="small" color="ink3">Drag a file anywhere on this page, or paste an image, to test the whole-window handlers.</Text>
+          <Text variant="small" color="faint">Drag a file anywhere on this page, or paste an image, to test the whole-window handlers.</Text>
           <Dropzone onFiles={(files) => toast.show(`Received ${files.length} file(s): ${files.map((f) => f.name).join(', ')}`)} />
         </Section>
 

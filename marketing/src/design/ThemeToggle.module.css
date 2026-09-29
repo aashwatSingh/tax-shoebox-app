@@ -1,0 +1,73 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.toggle:hover {
+  border-color: var(--accent);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Default (light): offer "Dark". Declared after .icon so it wins on source
+   order; the dark rules below win on specificity. */
+.toLight {
+  display: none;
+}
+
+/* Dark, chosen explicitly or by the system with no saved choice: offer "Light". */
+:global(:root[data-theme='dark']) .toDark {
+  display: none;
+}
+:global(:root[data-theme='dark']) .toLight {
+  display: inline-flex;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .toDark {
+    display: none;
+  }
+  :global(:root:not([data-theme='light'])) .toLight {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 30rem) {
+  .label {
+    display: none !important;
+  }
+  .toggle {
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle {
+    transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease,
+      transform 200ms var(--ease-out);
+  }
+  .icon {
+    transition: transform 400ms var(--ease-out);
+  }
+  .toggle:hover .icon {
+    transform: rotate(20deg);
+  }
+  .toggle:active {
+    transform: scale(0.95);
+  }
+}

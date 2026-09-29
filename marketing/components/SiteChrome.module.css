@@ -1,0 +1,108 @@
+.header {
+  /* Solid, not translucent-with-blur: no frosted glass. */
+  background: var(--bg);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 96px;
+  position: relative;
+}
+.bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.home {
+  text-decoration: none;
+  color: var(--text);
+}
+
+.wordmark {
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wordmark > span {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 0.875rem;
+}
+.nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 46rem) {
+  .bar {
+    min-height: 80px;
+  }
+  .nav {
+    gap: 16px;
+  }
+}
+@media (max-width: 30rem) {
+  .nav {
+    gap: 14px;
+    font-size: 0.8rem;
+  }
+  .bar {
+    gap: 12px;
+  }
+  /* Three links plus the toggle don't fit beside the wordmark on a phone. */
+  .nav a:nth-child(2) {
+    display: none;
+  }
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding-block: 32px;
+}
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.footerNote {
+  color: var(--text-faint);
+  font-size: 0.875rem;
+  max-width: 44ch;
+}
+.footerLinks {
+  display: flex;
+  gap: 24px;
+  font-size: 0.875rem;
+}
+.footerLinks a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.footerLinks a:hover {
+  color: var(--accent);
+}
+.copyright {
+  margin-top: 24px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}

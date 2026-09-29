@@ -1,43 +1,47 @@
-import type { Metadata } from 'next';
-import { Inter_Tight } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 
-const interTight = Inter_Tight({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-inter-tight',
-  display: 'swap',
-});
+const DESCRIPTION =
+  'A web app for 1099 workers and small landlords. Drop in, paste, snap or forward receipts and get them read and filed on the right Schedule C line.';
 
 export const metadata: Metadata = {
-  title: 'Tax Shoebox — The careful way to keep your receipts',
-  description:
-    "Year-round receipt capture for 1099 workers and small landlords. Photograph receipts as you go, get a clean Schedule C summary in January.",
+  title: 'Tax Shoebox — Receipts, sorted',
+  description: DESCRIPTION,
   metadataBase: new URL('https://taxshoebox.com'),
   openGraph: {
-    title: 'Tax Shoebox',
-    description:
-      "Year-round receipt capture for 1099 workers. Photograph receipts as you go, get a clean Schedule C summary in January.",
+    title: 'Tax Shoebox — Receipts, sorted',
+    description: DESCRIPTION,
     url: 'https://taxshoebox.com',
     siteName: 'Tax Shoebox',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tax Shoebox',
-    description:
-      'The careful way to keep your receipts. Year-round, ready in January.',
+    title: 'Tax Shoebox — Receipts, sorted',
+    description: DESCRIPTION,
   },
   icons: {
     icon: '/favicon.svg',
   },
 };
 
-export const viewport = {
-  themeColor: '#fdfbfa',
+export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f8fa' },
+    { media: '(prefers-color-scheme: dark)', color: '#111b16' },
+  ],
 };
+
+/**
+ * Applies a saved light/dark choice before first paint so the page never
+ * flashes the wrong theme. With no saved choice the CSS follows the
+ * system preference on its own. Must stay tiny and dependency-free.
+ */
+const THEME_INIT = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -45,7 +49,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={interTight.variable}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

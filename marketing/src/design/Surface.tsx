@@ -14,15 +14,20 @@ type Props = {
 };
 
 const LEVEL_VAR: Record<Level, string> = {
-  0: 'var(--paper-0)',
-  1: 'var(--paper-1)',
-  2: 'var(--paper-2)',
+  0: 'var(--bg)',
+  1: 'var(--surface)',
+  2: 'var(--bg-sunk)',
 };
 
+const RADIUS_VAR = {
+  input: 'var(--radius)',
+  card: 'var(--radius-lg)',
+} as const;
+
 /**
- * A themed container. Hairline OR an ≤8px shadow, never both — brief §6's
- * "ghost card" rule is enforced here by simply never offering a shadow
- * prop. If a view needs elevation, use level 1/2, not a shadow.
+ * A themed container: a 1px line and flat fill, nothing else. There is
+ * deliberately no shadow prop — elevation comes from the surface level
+ * (bg → surface → bg-sunk), the same way the portfolio's panels work.
  */
 export function Surface({
   level = 1,
@@ -39,9 +44,8 @@ export function Surface({
       className={className}
       style={{
         backgroundColor: LEVEL_VAR[level],
-        border: bordered ? '1px solid var(--hairline)' : undefined,
-        borderRadius:
-          radius === 'none' ? undefined : `var(--radius-${radius})`,
+        border: bordered ? '1px solid var(--line)' : undefined,
+        borderRadius: radius === 'none' ? undefined : RADIUS_VAR[radius],
         padding,
         ...style,
       }}

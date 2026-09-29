@@ -1,71 +1,60 @@
 # Tax Shoebox Web — Status
 
-**Phase: Stage 1 (tokens + primitives + kitchen sink) built and verified.
-No real routes built yet.** Working in an isolated worktree/branch
-(`worktree-web-pivot`), not on `master`.
+**Phase: Stage 1 done (tokens, 28 primitives, kitchen sink, landing page), restyled
+to the portfolio aesthetic on 2026-09-28. The authenticated app routes are not
+built.** Working in an isolated worktree, branch `worktree-web-pivot`, not on
+`master`.
 
 ## Done
-- `docs/DESIGN.md` written and approved.
-- Design tokens rewritten in `marketing/app/globals.css` — OKLCH neutrals/
-  brand/accent/semantic colors, motion/z-index scale, radii. The old
-  warm-paper tokens are kept alive under a clearly-marked LEGACY block so
-  the not-yet-rewritten `app/page.tsx` doesn't break; that block gets
-  deleted in the same commit that rewrites the marketing page.
-- Inter Tight wired up via `next/font/google` in `app/layout.tsx` (real
-  self-hosting via Next's font pipeline, not a render-blocking Google
-  Fonts `@import` like the old site had).
-- All 26 primitives from `DESIGN.md` §5 built in `marketing/src/design/`:
-  foundations (Text, Money, Surface, Separator, Stack/Inline, Skeleton),
-  controls (Button, Field, Select, Toggle, SegmentedControl, Dialog,
-  Sheet, Menu, Toast, CommandPalette), domain (Dropzone, ReceiptThumb,
-  ExpenseRow, ExpenseTable, CategoryPill, ConfidenceIndicator,
-  DeductionTotal, EmptyState, FilterBar).
-- `ExpenseTable` is a real hand-rolled virtualizer (no new dependency) —
-  verified at 5,000 rows: only the visible slice mounts, binary-search
-  positioning, a separately-tracked pinned month header that correctly
-  updates (including its subtotal) across month boundaries.
-- Dev-only `/kitchen-sink` route exercises every component/state.
-  Screenshot-verified in the browser, not just typechecked: light mode,
-  dark mode, mobile viewport (375px — confirmed "Take a photo" is the
-  primary CTA there, matching brief §1), Dialog focus-trap + Escape +
-  focus-return, Menu positioning + destructive styling, Toast with Undo
-  action, CommandPalette's global ⌘K/Ctrl+K trigger, and the
-  ExpenseTable virtualization at real scale.
-- Two real bugs found via that verification (not just tsc, which stayed
-  green through both):
-  1. `Toast.tsx` had a classic SSR-portal hydration mismatch — it gated
-     `createPortal` on `typeof document !== 'undefined'` checked
-     synchronously during render, which differs between server and the
-     client's first render. Fixed with a `mounted` flag set in
-     `useEffect`.
-  2. The kitchen-sink theme toggle set `data-theme` on an inner wrapper
-     div; the CSS targets `:root[data-theme]` (i.e. `<html>`), so the
-     toggle was a silent no-op and the page was actually being driven by
-     the browser's `prefers-color-scheme` the whole time. Fixed by
-     setting the attribute on `document.documentElement`.
-- `tsc --noEmit` clean throughout. `next lint` still hits the same
-  pre-existing interactive first-run prompt noted in this repo's
-  `SHIP_BLOCKERS.md` (never configured for the marketing project) — not
-  something this pass introduced, not fixed here.
+- `docs/DESIGN.md` approved, then **revised 2026-09-28**: the visual language
+  moved from umber/cobalt + Inter Tight to the user's portfolio look (cool
+  off-white, near-black green ink, lime panels, Geist, forest-green dark mode).
+  §2–§4, the marketing part of §6, and §9 describe the current system.
+- All tokens live in `marketing/app/globals.css` under the portfolio's own
+  vocabulary (`--bg`, `--surface`, `--text`, `--line`, `--accent`, `--wash`…),
+  light + dark, each pair contrast-checked (table in DESIGN.md §9). The legacy
+  warm-paper token block is gone.
+- Geist + Geist Mono via the `geist` package (Next 14.2.13's `next/font/google`
+  has no Geist).
+- 27 hand-built primitives in `marketing/src/design/` restyled: flat 1px
+  surfaces, 4/6/8px radii, ink-filled primary button that turns green on hover,
+  lime `--wash` for panels. New: `FeaturePanel`, `ThemeToggle`.
+- Landing page `/` rewritten in the portfolio's layout: split-line hero
+  ("Receipts, sorted."), four lime panels (Drop / Paste / Snap / Forward), a
+  sample ledger built as a real `<table>` from the primitives, a forest-green
+  waitlist block, native-`<details>` FAQ. Old waitlist-era copy (iOS-first,
+  "Closed Beta Spring 2026", unsourced stats) is gone.
+- Theme: follows the system with no saved choice; the header toggle saves an
+  explicit choice and an inline script applies it before paint.
+- Verified, not just typechecked: real headless-Chrome renders at 1440px in
+  light and dark, real 375px emulation for mobile, DOM overflow measurement,
+  and a production `next build` (all 3 routes static, exit 0). `tsc` clean.
+- Bugs the verification caught this round (all fixed): theme toggle showed both
+  icons in light mode (CSS source order); category tags lost the space before
+  "· Line"; mobile horizontal overflow at 375px (grid track sized to the ledger
+  table's min-content); unequal panel heights; a table column that shifted for
+  rows marked "personal"; overlays would have used a *light* scrim in dark mode.
 
 ## In flight
-- Nothing mid-edit. Stage 1 is in a clean, verified, committed state.
+- Nothing mid-edit.
 
-## Blocked on you
-- Same three open calls as before, still unresolved: billing scope for
-  `/pricing`, whether vehicle/mileage deduction is in scope at all, and
-  `/pricing`'s timing. Proceeding on DESIGN.md's stated defaults
-  (billing deferred, mileage out of scope) unless told otherwise.
+## Known gaps / caveats
+- The waitlist form works, but with no Supabase env it shows the existing
+  developer-facing message ("Server is not configured. Set NEXT_PUBLIC_SUPABASE_URL…")
+  from `app/actions.ts`. Wording lives in that file, not the UI; worth
+  softening before a public launch.
+- `next lint` was never configured for `marketing/` (interactive first-run
+  prompt) — unchanged, pre-existing.
+- Next.js 14.2.13 carries a published security advisory; a major upgrade is a
+  separate piece of work.
+- Not built: `/pricing` (billing deferred), `/security`, the whole `/app/*`
+  tree, PWA manifest/offline shell.
+- The Expo/iOS app in `app/` was **not** restyled — it is shelved.
 
 ## Next three actions
-1. `/app/capture` — the highest-risk route per the brief's own framing
-   (§1: "if capture is awkward, nothing else matters"). Dropzone,
-   ReceiptThumb, and the forwarding-address display already exist as
-   primitives; this is mostly composition + upload-queue state.
-2. Rewrite `marketing/app/page.tsx` (full rewrite per `DESIGN.md` §6, not
-   a restyle — current copy is entirely pre-launch waitlist content that's
-   now false). Delete the LEGACY token block in the same commit.
-3. Stand up a real Supabase project (or seed fixture data) so the
-   authenticated routes can be verified against real data instead of the
-   kitchen sink's fabricated rows — no `.env.local` exists in either
-   `app/` or `marketing/` in this environment right now.
+1. `/app/capture` — the highest-risk route per the brief. `Dropzone`,
+   `ReceiptThumb` and the forwarding-address display already exist as
+   primitives; this is composition plus upload-queue state.
+2. Stand up a real Supabase project (or fixtures) so the authenticated routes
+   can be verified against data. No `.env.local` exists in `marketing/`.
+3. `/security` page, then the expense list, review, and summary routes.

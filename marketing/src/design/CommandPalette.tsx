@@ -76,7 +76,7 @@ export function CommandPalette({ commands }: Props) {
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        style={{ position: 'absolute', inset: 0, background: 'color-mix(in oklch, var(--ink-0) 45%, transparent)' }}
+        style={{ position: 'absolute', inset: 0, background: 'var(--scrim)' }}
       />
       <div
         ref={containerRef}
@@ -88,9 +88,9 @@ export function CommandPalette({ commands }: Props) {
           position: 'relative',
           width: '100%',
           maxWidth: 480,
-          background: 'var(--paper-1)',
-          border: '1px solid var(--hairline)',
-          borderRadius: 'var(--radius-card)',
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
         }}
         onKeyDown={onListKeyDown}
@@ -107,18 +107,18 @@ export function CommandPalette({ commands }: Props) {
           style={{
             width: '100%',
             border: 'none',
-            borderBottom: '1px solid var(--hairline)',
+            borderBottom: '1px solid var(--line)',
             padding: 'var(--s-4) var(--s-5)',
             fontFamily: 'var(--font-sans)',
             fontSize: '1rem',
             background: 'transparent',
-            color: 'var(--ink-1)',
+            color: 'var(--text)',
             outline: 'none',
           }}
         />
         <div role="listbox" style={{ maxHeight: 320, overflowY: 'auto', padding: 'var(--s-2)' }}>
           {filtered.length === 0 && (
-            <div style={{ padding: 'var(--s-4)', color: 'var(--ink-3)', fontSize: '0.875rem' }}>
+            <div style={{ padding: 'var(--s-4)', color: 'var(--text-faint)', fontSize: '0.875rem' }}>
               No matching commands.
             </div>
           )}
@@ -132,7 +132,7 @@ export function CommandPalette({ commands }: Props) {
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                background: i === activeIndex ? 'var(--paper-2)' : undefined,
+                background: i === activeIndex ? 'var(--bg-sunk)' : undefined,
               }}
               onMouseEnter={() => setActiveIndex(i)}
               onClick={() => {
@@ -142,7 +142,7 @@ export function CommandPalette({ commands }: Props) {
             >
               <span>{c.label}</span>
               {c.hint && (
-                <span style={{ color: 'var(--ink-3)', fontSize: '0.75rem' }}>{c.hint}</span>
+                <span style={{ color: 'var(--text-faint)', fontSize: '0.75rem' }}>{c.hint}</span>
               )}
             </button>
           ))}

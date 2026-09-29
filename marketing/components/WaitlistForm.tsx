@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { joinWaitlist } from '../app/actions';
+import styles from './WaitlistForm.module.css';
 
 const SEGMENTS = [
   { value: 'rideshare', label: 'Rideshare / delivery' },
@@ -12,11 +13,14 @@ const SEGMENTS = [
   { value: 'other', label: 'Something else' },
 ];
 
+/** Designed to sit on the forest-green closing block. */
 export function WaitlistForm({ id }: { id?: string }) {
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [segment, setSegment] = useState<string>('');
+  const emailId = useId();
+  const errorId = useId();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,135 +40,68 @@ export function WaitlistForm({ id }: { id?: string }) {
 
   if (done) {
     return (
-      <div
-        id={id}
-        style={{
-          padding: '32px 28px',
-          background: 'var(--paper-elevated)',
-          border: '1px solid var(--rule)',
-          borderRadius: 'var(--r-lg)',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-flex',
-            width: 56,
-            height: 56,
-            borderRadius: '50%',
-            border: '2px solid var(--success)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--success)',
-            fontSize: 24,
-            marginBottom: 20,
-          }}
-        >
+      <div id={id} className={styles.done} role="status">
+        <span className={styles.check} aria-hidden="true">
           ✓
-        </div>
-        <h3 style={{ marginBottom: 8 }}>You're on the list.</h3>
-        <p style={{ color: 'var(--ink-soft)', maxWidth: 380, margin: '0 auto' }}>
-          We'll email you when Tax Shoebox is ready for testing. Until then —
-          take a photo of one receipt today, just to remember how it feels.
+        </span>
+        <p className={styles.doneTitle}>You&apos;re on the list.</p>
+        <p className={styles.doneBody}>
+          We&apos;ll email you when Tax Shoebox is ready to try. Until then, take a photo of one
+          receipt today, just to remember how it feels.
         </p>
       </div>
     );
   }
 
   return (
-    <form
-      id={id}
-      onSubmit={handleSubmit}
-      style={{
-        padding: '28px 24px',
-        background: 'var(--paper-elevated)',
-        border: '1px solid var(--rule)',
-        borderRadius: 'var(--r-lg)',
-        boxShadow: '0 1px 0 var(--rule), 0 12px 40px -16px rgba(14, 20, 20, 0.08)',
-      }}
-    >
-      <div style={{ marginBottom: 16 }}>
-        <label className="label" htmlFor="email" style={{ display: 'block', marginBottom: 8 }}>
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@work.email"
-          className="input"
-          disabled={pending}
-        />
-      </div>
+    <form id={id} onSubmit={handleSubmit} className={styles.form}>
+      <label className={styles.label} htmlFor={emailId}>
+        Email
+      </label>
+      <input
+        id={emailId}
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="you@work.email"
+        className={styles.input}
+        disabled={pending}
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={error ? true : undefined}
+      />
 
-      <div style={{ marginBottom: 20 }}>
-        <span className="label" style={{ display: 'block', marginBottom: 10 }}>
-          What kind of work? (optional)
-        </span>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 6,
-          }}
-        >
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.label}>What kind of work? (optional)</legend>
+        <div className={styles.chips}>
           {SEGMENTS.map((s) => {
             const active = segment === s.value;
             return (
               <button
                 key={s.value}
                 type="button"
+                aria-pressed={active}
+                className={`${styles.chip} ${active ? styles.chipActive : ''}`}
                 onClick={() => setSegment(active ? '' : s.value)}
-                style={{
-                  padding: '7px 12px',
-                  background: active ? 'var(--ink)' : 'transparent',
-                  color: active ? 'var(--paper)' : 'var(--ink)',
-                  border: `1px solid ${active ? 'var(--ink)' : 'var(--rule)'}`,
-                  borderRadius: '999px',
-                  fontFamily: 'var(--sans)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                }}
               >
                 {s.label}
               </button>
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
-      <button type="submit" className="btn" disabled={pending} style={{ width: '100%' }}>
-        {pending ? 'Saving…' : 'Join the waitlist'}
+      <button type="submit" className={styles.submit} disabled={pending}>
+        {pending ? 'Saving…' : 'Join the waitlist'} <span aria-hidden="true">↗</span>
       </button>
 
       {error && (
-        <p
-          style={{
-            color: 'var(--stamp)',
-            fontSize: 13,
-            marginTop: 12,
-            textAlign: 'center',
-          }}
-        >
+        <p id={errorId} role="alert" className={styles.error}>
           {error}
         </p>
       )}
 
-      <p
-        style={{
-          fontSize: 11,
-          color: 'var(--ink-faint)',
-          marginTop: 14,
-          textAlign: 'center',
-          lineHeight: 1.5,
-        }}
-      >
-        No spam, no list selling. One launch email and an occasional update.
-      </p>
+      <p className={styles.fine}>No spam, no list selling. One launch email and the occasional update.</p>
     </form>
   );
 }

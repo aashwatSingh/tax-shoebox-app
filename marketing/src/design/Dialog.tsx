@@ -50,7 +50,7 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'color-mix(in oklch, var(--ink-0) 45%, transparent)',
+          background: 'var(--scrim)',
         }}
       />
       <div
@@ -61,9 +61,9 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         className="ts-dialog-panel"
         style={{
           position: 'relative',
-          background: 'var(--paper-1)',
-          border: '1px solid var(--hairline)',
-          borderRadius: 'var(--radius-card)',
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          borderRadius: 'var(--radius-lg)',
           padding: 'var(--s-6)',
           width: '100%',
           maxWidth: 440,

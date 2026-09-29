@@ -16,7 +16,7 @@ export function Select({ label, options, id, ...rest }: Props) {
   return (
     <Stack gap={2}>
       <label htmlFor={fieldId}>
-        <Text variant="caption" color="ink2" as="span">
+        <Text variant="caption" color="muted" as="span">
           {label}
         </Text>
       </label>
@@ -42,7 +42,7 @@ export function Select({ label, options, id, ...rest }: Props) {
             pointerEvents: 'none',
           }}
         >
-          <path d="M1 1.5L6 6.5L11 1.5" stroke="var(--ink-2)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M1 1.5L6 6.5L11 1.5" stroke="var(--text-muted)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     </Stack>

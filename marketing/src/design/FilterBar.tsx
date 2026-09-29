@@ -23,7 +23,7 @@ export function FilterBar({ search, onSearchChange, active, onRemove, children }
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div style={{ borderBottom: '1px solid var(--hairline)', paddingBottom: 'var(--s-4)' }}>
+    <div style={{ borderBottom: '1px solid var(--line)', paddingBottom: 'var(--s-4)' }}>
       <Inline gap={3} wrap>
         <input
           className="ts-input"
@@ -54,7 +54,7 @@ export function FilterBar({ search, onSearchChange, active, onRemove, children }
             style={{ cursor: 'pointer', gap: 6 }}
           >
             {f.label}
-            <span aria-hidden="true" style={{ color: 'var(--ink-3)' }}>
+            <span aria-hidden="true" style={{ color: 'var(--text-faint)' }}>
               ×
             </span>
           </button>
@@ -68,7 +68,7 @@ export function FilterBar({ search, onSearchChange, active, onRemove, children }
         </div>
       )}
       {active.length === 0 && !expanded && (
-        <Text variant="caption" color="ink3" style={{ marginTop: 'var(--s-2)' }}>
+        <Text variant="caption" color="faint" style={{ marginTop: 'var(--s-2)' }}>
           No filters applied
         </Text>
       )}

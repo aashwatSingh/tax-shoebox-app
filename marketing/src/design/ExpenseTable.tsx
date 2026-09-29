@@ -100,7 +100,7 @@ export function ExpenseTable({ rows, selectedIds, onToggleSelect, onOpen, height
 
   if (rows.length === 0) {
     return (
-      <Text variant="body" color="ink3" style={{ padding: 'var(--s-6)' }}>
+      <Text variant="body" color="faint" style={{ padding: 'var(--s-6)' }}>
         No expenses match these filters.
       </Text>
     );
@@ -110,14 +110,14 @@ export function ExpenseTable({ rows, selectedIds, onToggleSelect, onOpen, height
     <div
       role="table"
       aria-label="Expenses"
-      style={{ position: 'relative', border: '1px solid var(--hairline)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}
+      style={{ position: 'relative', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}
     >
       {pinned && (
         <div className="ts-expense-header" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 }}>
-          <Text variant="caption" color="ink2">
+          <Text variant="caption" color="muted">
             {pinned.label}
           </Text>
-          <Money cents={pinned.subtotalCents} size="sm" color="ink2" />
+          <Money cents={pinned.subtotalCents} size="sm" color="muted" />
         </div>
       )}
       <div
@@ -133,10 +133,10 @@ export function ExpenseTable({ rows, selectedIds, onToggleSelect, onOpen, height
                 className="ts-expense-header"
                 style={{ position: 'absolute', top: item.offset, left: 0, right: 0 }}
               >
-                <Text variant="caption" color="ink2">
+                <Text variant="caption" color="muted">
                   {item.label}
                 </Text>
-                <Money cents={item.subtotalCents} size="sm" color="ink2" />
+                <Money cents={item.subtotalCents} size="sm" color="muted" />
               </div>
             ) : (
               <ExpenseRow

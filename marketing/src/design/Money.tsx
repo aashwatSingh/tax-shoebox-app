@@ -7,7 +7,7 @@ type Props = {
   /** Show a leading +/- explicitly, e.g. for a running total delta. */
   signed?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  color?: 'ink0' | 'ink1' | 'ink2' | 'positive' | 'negative' | 'inherit';
+  color?: 'text' | 'muted' | 'positive' | 'negative' | 'inherit';
   style?: CSSProperties;
 };
 
@@ -45,7 +45,9 @@ export function Money({
       ? 'var(--positive)'
       : color === 'negative'
       ? 'var(--negative)'
-      : `var(--${color === 'ink0' ? 'ink-0' : color === 'ink1' ? 'ink-1' : 'ink-2'})`;
+      : color === 'muted'
+      ? 'var(--text-muted)'
+      : 'var(--text)';
 
   return (
     <span
@@ -53,9 +55,9 @@ export function Money({
         fontFamily: 'var(--font-sans)',
         fontVariantNumeric: 'tabular-nums',
         fontSize: SIZE_PX[size],
-        fontWeight: size === 'xl' ? 600 : 500,
+        fontWeight: 500,
         color: colorVar,
-        letterSpacing: size === 'xl' ? '-0.02em' : undefined,
+        letterSpacing: size === 'xl' ? '-0.04em' : undefined,
         ...style,
       }}
     >

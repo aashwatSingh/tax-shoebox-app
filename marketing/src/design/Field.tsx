@@ -17,7 +17,7 @@ export function Field({ label, helper, error, id, ...rest }: Props) {
   return (
     <Stack gap={2}>
       <label htmlFor={fieldId}>
-        <Text variant="caption" color="ink2" as="span">
+        <Text variant="caption" color="muted" as="span">
           {label}
         </Text>
       </label>
@@ -33,7 +33,7 @@ export function Field({ label, helper, error, id, ...rest }: Props) {
           {error}
         </Text>
       ) : helper ? (
-        <Text variant="small" color="ink3" id={helperId}>
+        <Text variant="small" color="faint" id={helperId}>
           {helper}
         </Text>
       ) : null}

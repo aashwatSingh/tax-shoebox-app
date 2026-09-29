@@ -28,7 +28,7 @@ export function EmptyState({ title, body, action }: Props) {
       <Text variant="h3" as="p">
         {title}
       </Text>
-      <Text variant="body" color="ink2">
+      <Text variant="body" color="muted">
         {body}
       </Text>
       {action && <div style={{ marginTop: 'var(--s-3)' }}>{action}</div>}

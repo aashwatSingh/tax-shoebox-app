@@ -9,8 +9,8 @@ export function Separator({ orientation = 'horizontal' }: Props) {
       aria-orientation={orientation}
       style={
         orientation === 'horizontal'
-          ? { height: 1, width: '100%', backgroundColor: 'var(--hairline)' }
-          : { width: 1, alignSelf: 'stretch', backgroundColor: 'var(--hairline)' }
+          ? { height: 1, width: '100%', backgroundColor: 'var(--line)' }
+          : { width: 1, alignSelf: 'stretch', backgroundColor: 'var(--line)' }
       }
     />
   );

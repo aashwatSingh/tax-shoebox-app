@@ -65,9 +65,9 @@ export function DeductionTotal({ cents, label = 'Estimated deductible' }: Props)
         style={{
           fontFamily: 'var(--font-sans)',
           fontSize: 'clamp(2.5rem, 6vw, 4rem)',
-          fontWeight: 600,
-          letterSpacing: '-0.02em',
-          color: 'var(--ink-0)',
+          fontWeight: 500,
+          letterSpacing: '-0.045em',
+          color: 'var(--text)',
           fontVariantNumeric: 'tabular-nums',
           lineHeight: 1,
         }}
@@ -75,7 +75,7 @@ export function DeductionTotal({ cents, label = 'Estimated deductible' }: Props)
       >
         {formatted}
       </div>
-      <div style={{ marginTop: 'var(--s-2)', color: 'var(--ink-3)', fontSize: '0.875rem' }}>
+      <div style={{ marginTop: 'var(--s-2)', color: 'var(--text-faint)', fontSize: '0.875rem' }}>
         {label}
       </div>
     </div>

@@ -48,7 +48,7 @@ export function ExpenseRow({ row, selected, onToggleSelect, onOpen, style }: Pro
         style={{ marginRight: 'var(--s-3)' }}
       />
       <div style={{ width: 56, flexShrink: 0 }}>
-        <Text variant="small" color="ink2">
+        <Text variant="small" color="muted">
           {formatDate(row.txnDate)}
         </Text>
       </div>
@@ -69,21 +69,25 @@ export function ExpenseRow({ row, selected, onToggleSelect, onOpen, style }: Pro
         {row.categoryName ? (
           <CategoryPill name={row.categoryName} scheduleCLine={row.categoryLine} />
         ) : (
-          <Text variant="caption" color="ink3">
+          <Text variant="caption" color="faint">
             Uncategorized
           </Text>
         )}
       </div>
-      {!row.isBusiness && (
-        <Text variant="caption" color="ink3" style={{ flexShrink: 0 }}>
-          Personal
-        </Text>
-      )}
+      {/* Always reserve the slot so the category column lines up whether or
+          not a row is marked personal. */}
+      <div style={{ width: 64, flexShrink: 0 }}>
+        {!row.isBusiness && (
+          <Text variant="caption" color="faint">
+            Personal
+          </Text>
+        )}
+      </div>
       <div style={{ width: 96, textAlign: 'right', flexShrink: 0 }}>
         {row.totalCents != null ? (
           <Money cents={row.totalCents} />
         ) : (
-          <Text variant="small" color="ink3">
+          <Text variant="small" color="faint">
             —
           </Text>
         )}

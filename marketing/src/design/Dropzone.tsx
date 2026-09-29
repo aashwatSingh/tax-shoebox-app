@@ -94,7 +94,7 @@ export function Dropzone({ onFiles, accept = 'image/*,application/pdf' }: Props)
             zIndex: 'var(--z-backdrop)',
             background: 'color-mix(in oklch, var(--accent) 10%, transparent)',
             border: '3px dashed var(--accent)',
-            borderRadius: 'var(--radius-card)',
+            borderRadius: 'var(--radius-lg)',
             margin: 'var(--s-4)',
             display: 'flex',
             alignItems: 'center',
@@ -136,7 +136,7 @@ export function Dropzone({ onFiles, accept = 'image/*,application/pdf' }: Props)
             <Text variant="h3" as="p">
               Drag receipts here, paste, or click to browse
             </Text>
-            <Text variant="small" color="ink3">
+            <Text variant="small" color="faint">
               JPG, PNG, HEIC, or PDF — drop a whole batch at once
             </Text>
           </Stack>

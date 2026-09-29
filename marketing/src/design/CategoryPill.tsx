@@ -9,7 +9,9 @@ export function CategoryPill({ name, scheduleCLine, onClick }: Props) {
   const content = (
     <>
       {name}
-      {scheduleCLine && <span style={{ color: 'var(--ink-3)' }}> · Line {scheduleCLine}</span>}
+      {scheduleCLine && (
+        <span style={{ color: 'var(--text-faint)', marginLeft: 6 }}>· Line {scheduleCLine}</span>
+      )}
     </>
   );
 

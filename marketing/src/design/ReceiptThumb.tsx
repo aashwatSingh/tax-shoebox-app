@@ -24,12 +24,12 @@ export function ReceiptThumb({ src, alt, status, size = 64, onClick }: Props) {
     position: 'relative',
     width: size,
     height: size,
-    borderRadius: 'var(--radius-input)',
+    borderRadius: 'var(--radius)',
     overflow: 'hidden',
-    border: '1px solid var(--hairline)',
+    border: '1px solid var(--line)',
     flexShrink: 0,
     padding: 0,
-    background: 'var(--paper-2)',
+    background: 'var(--bg-sunk)',
   };
 
   const content = (
@@ -59,8 +59,8 @@ export function ReceiptThumb({ src, alt, status, size = 64, onClick }: Props) {
             background:
               status === 'failed'
                 ? 'var(--negative)'
-                : 'color-mix(in oklch, var(--ink-0) 70%, transparent)',
-            color: 'white',
+                : 'color-mix(in oklch, var(--text) 78%, transparent)',
+            color: status === 'failed' ? 'var(--on-negative)' : 'var(--bg)',
           }}
         >
           {STATUS_LABEL[status]}

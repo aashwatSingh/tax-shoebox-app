@@ -1,0 +1,111 @@
+.figure {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto;
+  background: var(--surface);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--bg-sunk);
+  border-bottom: 1px solid var(--line);
+}
+.headLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+/* The visible heading above says the same thing; keep it for screen readers. */
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: middle;
+}
+.table thead th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.date {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.merchant {
+  display: block;
+  font-weight: 500;
+}
+.review {
+  display: block;
+  margin-top: 6px;
+}
+.inlineCat {
+  display: none;
+  margin-top: 2px;
+}
+
+.amount {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-top: 1px solid var(--line-strong);
+  background: var(--bg-sunk);
+}
+.table tfoot th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+@media (max-width: 40rem) {
+  .table th,
+  .table td {
+    padding: 14px 14px;
+  }
+  .catCol {
+    display: none;
+  }
+  /* On a phone the category is a plain line under the merchant, not a boxed tag. */
+  .inlineCat {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+}

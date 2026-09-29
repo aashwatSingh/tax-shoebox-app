@@ -1,0 +1,156 @@
+/* Lives on the forest block, so it uses the forest/lime tokens directly. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--forest-muted);
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  background: #22392d;
+  border: 1px solid #8fa898;
+  border-radius: 5px;
+  color: var(--forest-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  outline: none;
+}
+.input::placeholder {
+  color: var(--forest-muted);
+}
+.input:hover {
+  border-color: #b5c5bb;
+}
+.input:focus-visible {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgb(184 243 106 / 0.25);
+}
+.input[aria-invalid='true'] {
+  border-color: #ffb4ab;
+}
+.input:disabled {
+  opacity: 0.6;
+}
+
+.fieldset {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 7px 11px;
+  background: transparent;
+  color: var(--forest-ink);
+  border: 1px solid #8fa898;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--lime);
+}
+.chipActive {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+}
+.chip:focus-visible,
+.submit:focus-visible {
+  outline-color: var(--lime);
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 16px 22px;
+  background: var(--lime);
+  color: var(--lime-ink);
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.submit:hover:not(:disabled) {
+  background: var(--lime-hover);
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  color: #ffb4ab;
+  font-size: 0.875rem;
+}
+.fine {
+  color: var(--forest-muted);
+  font-size: 0.8125rem;
+}
+
+.done {
+  max-width: 460px;
+}
+.check {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--lime);
+  border-radius: 50%;
+  color: var(--lime);
+  margin-bottom: 20px;
+}
+.doneTitle {
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: var(--forest-ink);
+  margin-bottom: 8px;
+}
+.doneBody {
+  color: var(--forest-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .submit {
+    transition: background-color 240ms ease, transform 240ms var(--ease-out);
+  }
+  .submit:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .submit span {
+    display: inline-block;
+    transition: transform 320ms var(--ease-out);
+  }
+  .submit:hover:not(:disabled) span {
+    transform: translate(3px, -3px);
+  }
+  .chip {
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+}

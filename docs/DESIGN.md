@@ -1,10 +1,19 @@
 # Tax Shoebox Web — Design Doc
 
-Status: **awaiting approval — no components built yet.**
+Status: **Stage 1 (tokens, primitives, landing page) built; visual language revised 2026-09-28.**
 
-This covers the pivot from Expo/iOS to a Next.js web app: tokens, type, motion,
-component inventory, route map, and what changes in the backend. Per the
-brief, nothing gets built until this is approved.
+> **Revision, 2026-09-28.** The original brief specified an umber/cobalt palette
+> and Inter Tight. The direction then changed to take the aesthetic of the
+> user's portfolio site (built with Codex; source in `Downloads\portfolio-site`,
+> see its `DESIGN.md` and `src/styles/tokens.css`): a cool off-white page,
+> near-black green ink, lime-green panels, Geist at medium weight, and a
+> forest-green dark mode. §2, §3, §4, the marketing half of §6, and §9 below
+> describe the **current** system and supersede the original text. §0, §1,
+> the component list in §5, the app-route table in §6, §7 and §8 are unchanged.
+>
+> The philosophy of the original brief still holds and is what the portfolio
+> already does: no gradients, glass or glow; one type family; hand-built
+> primitives; content-first motion; contrast verified with a real calculation.
 
 ---
 
@@ -74,157 +83,113 @@ wasn't in your route list; say so if you want one.
 
 ## 2. Design tokens
 
-The marketing site is **plain CSS custom properties in `:root`, not
-Tailwind** (`app/globals.css`) — no `tailwindcss` in `package.json`. Per the
-brief's instruction to use whatever's already there, I'm keeping that
-pattern as the one source of truth rather than introducing Tailwind. It
-already has a `[data-theme="dark"]` block, which I'm extending rather than
-replacing.
+Plain CSS custom properties in `marketing/app/globals.css` (the marketing site
+never used Tailwind, so there is no `@theme` block — `:root` is the one source
+of truth). Values come from the portfolio's `tokens.css`; the additions are the
+semantic colors it never needed and a darker input-border token. Every pair
+below was checked with a luminance calculation (§9), not by eye.
 
-The current tokens are the thing that most needs to change — `--paper:
-#F5F1E8` is a warm parchment cream (L≈0.94, noticeably warm), exactly the
-saturated-AI-default the brief calls out. Replacing the full palette below.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#f7f8fa` | `#111b16` | page |
+| `--bg-sunk` | `#eef2ee` | `#0c140f` | table headers, skeletons |
+| `--surface` | `#ffffff` | `#19271f` | inputs, cards, menus |
+| `--surface-raised` | `#f7f8fa` | `#213328` | reserved |
+| `--text` | `#19241f` | `#edf4ee` | headings and body (one ink, like the portfolio) |
+| `--text-muted` | `#53635a` | `#b4c5b9` | secondary text, **placeholders** |
+| `--text-faint` | `#617069` | `#a0b2a6` | labels and metadata |
+| `--line` | `#d7ded9` | `#34483a` | decorative 1px lines |
+| `--line-strong` | `#b1bfb5` | `#5e7867` | hover borders, button outlines |
+| `--line-input` | `#7d8f84` | `#66806f` | form-control boundary (needs 3:1) |
+| `--accent` | `#487621` | `#bbec88` | links, focus ring, hover, the wordmark period |
+| `--accent-hover` | `#355c19` | `#d0ffab` | |
+| `--wash` / `--wash-ink` | `#bbec88` / `#203d29` | same | lime panels (both themes) |
+| `--forest` (+ `-ink`, `-muted`) | `#1b3026` … | same | closing call-to-action block |
+| `--lime` / `--lime-ink` | `#b8f36a` / `#203025` | same | button on the forest block |
+| `--positive` | `#1c7a4f` | `#6fd6a2` | **confirmed deductible only** |
+| `--warn` | `#b97a0a` | `#e7c074` | icon fill only |
+| `--warn-text` | `#8a5600` | `#e7c074` | **needs review**, as text |
+| `--negative` | `#b3261e` | `#f2948c` | a real error only |
 
-All seed values computed and verified in OKLCH (script + output in §9, not
-eyeballed). Two of the brief's own seed values fail WCAG as literal
-text-on-background pairs — noted and fixed inline, not silently changed.
+Rules that carry over from the brief and are enforced by how the tokens are
+used: semantic colors each mean one thing; `--warn` never renders as text
+(`--warn-text` does); `--text-faint` is for labels and metadata, `--text-muted`
+is the placeholder color; no gradients anywhere except the skeleton shimmer.
 
-```css
-:root {
-  /* Neutrals — true off-white, chroma tilted toward brand hue */
-  --paper-0:   oklch(0.990 0.003  62);  /* #fdfbfa — app background */
-  --paper-1:   oklch(0.972 0.004  62);  /* #f8f5f3 — raised surface */
-  --paper-2:   oklch(0.945 0.005  62);  /* #efece9 — sunken / table header */
-  --hairline:  oklch(0.885 0.006  62);  /* #dcd8d5 — 1px separators, decorative only */
-  --ink-3:     oklch(0.560 0.010  62);  /* #79736f — labels & metadata ONLY, not placeholders */
-  --ink-2:     oklch(0.430 0.012  62);  /* #554e49 — secondary text, placeholders */
-  --ink-1:     oklch(0.220 0.012  62);  /* #1f1915 — body text */
-  --ink-0:     oklch(0.140 0.014  62);  /* #0d0804 — headings */
+**Themes.** With no saved choice the page follows `prefers-color-scheme`. The
+header button saves an explicit `light`/`dark` to `localStorage`, and a tiny
+inline script in `app/layout.tsx` applies it before first paint (no flash). The
+attribute lives on `<html>` — a wrapper element would silently do nothing.
 
-  /* Brand — deep umber */
-  --brand:     oklch(0.360 0.055  62);  /* #52361d */
-  --brand-lo:  oklch(0.280 0.050  62);  /* #3a230c */
-  --brand-hi:  oklch(0.470 0.052  62);  /* #70543c */
+**Shape.** Radii: 4px tags, 6px inputs and buttons, 8px panels, pill only for
+the availability chip. Surfaces are flat: a 1px line and a fill, no shadow.
+Only floating layers (menu, dialog, toast) get a tight contact shadow.
 
-  /* Accent — ink cobalt */
-  --accent:    oklch(0.500 0.150 258);  /* #2460b7 */
-  --accent-hi: oklch(0.580 0.145 258);  /* #3f79ce */
-
-  /* Semantic */
-  --positive:      oklch(0.520 0.110 155); /* #267b4c */
-  --warning:       oklch(0.700 0.130  75); /* #cd9130 — icon fills / bg tints ONLY */
-  --warning-text:  oklch(0.520 0.140  60); /* #a15000 — corrected: --warning fails as text (2.65:1) */
-  --negative:      oklch(0.520 0.170  28); /* #b6322b */
-
-  /* Type, spacing, radii — see §3–4, §6 */
-}
-
-[data-theme="dark"] {
-  --paper-0:  oklch(0.170 0.006  62);  /* #110f0d */
-  --paper-1:  oklch(0.220 0.007  62);  /* #1d1a17 */
-  --paper-2:  oklch(0.270 0.008  62);  /* #292623 */
-  --hairline: oklch(0.320 0.008  62);
-  --ink-3:    oklch(0.600 0.010  62);  /* #857f7a */
-  --ink-2:    oklch(0.780 0.008  62);  /* #bbb6b2 */
-  --ink-1:    oklch(0.920 0.006  62);  /* #e8e4e1 */
-  --ink-0:    oklch(0.970 0.004  62);
-  --accent:      oklch(0.680 0.145 258); /* #5d98f0, raised per brief §3 */
-  --accent-hi:   oklch(0.740 0.140 258);
-  --warning-text: oklch(0.680 0.140  65); /* re-verify — light-mode ratio doesn't carry over */
-}
-```
-
-**Why umber/cobalt, not the obvious thing** — same reasoning the brief gives:
-navy/gold/trust-blue is category reflex; navy-avoiding dark-mode-monospace
-is the equally-saturated anti-reference. Umber (the kraft folder) and
-cobalt (the pen on it) come from the product's own material world, and
-nothing else in this category sits there. This also happens to be a real
-justification for keeping *some* continuity with the existing app's
-"paper/ink/stamp" naming convention — the hue family is related, but the
-lightness/chroma values are corrected to pass the brief's off-white rule,
-which the current `--paper` value does not.
-
-**Marketing vs. app application of these same tokens:**
-- Marketing (Committed): `--brand` and `--brand-lo` carry large surfaces —
-  hero background, section dividers, footer. Big type in `--paper-0` or
-  `--paper-1` sits on top of umber directly (verified §9, 11.0:1 and
-  14.75:1 respectively).
-- App (Restrained): `--paper-0`/`--paper-1`/`--paper-2` for surfaces,
-  `--ink-0`–`--ink-3` for text, `--accent` appears only on the primary
-  action, active nav, focus rings, and links — under 10% of any view, per
-  the brief.
+**Two registers, one system.** Marketing uses the lime panels and the forest
+block at large scale. In-app screens stay quiet: `--bg`/`--surface`/`--bg-sunk`
+plus the ink, with green appearing only on links, focus, hover and the primary
+action's hover state. The primary button is ink-filled and turns green on hover.
 
 ---
 
 ## 3. Typography
 
-Replacing EB Garamond + IBM Plex Sans/Mono with **Inter Tight**, one family,
-300–700, self-hosted variable font. SF Pro is off the table — no iOS app
-means no license basis for it on a website, and the current site doesn't
-use it anyway (it already uses Google-hosted EB Garamond + IBM Plex via
-`@import url(fonts.googleapis.com/...)` — that `@import` line goes away,
-replaced with a self-hosted `@font-face` for Inter Tight to avoid the
-render-blocking external request it currently makes).
+**Geist** (sans) and **Geist Mono**, self-hosted through Vercel's `geist`
+npm package. (`next/font/google` cannot be used: Next 14.2.13's font list
+predates Geist.) One family, medium weight for anything large.
 
-```css
---font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
---font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace; /* IDs, receipt metadata only */
-
-/* Scale — clamp(min, preferred, max) */
-Display   clamp(2.75rem, 6vw + 1rem, 5.5rem)    600  -0.03em  leading 0.95
-H1        clamp(2.25rem, 4vw + 0.5rem, 3.5rem)  600  -0.025em leading 1.05
-H2        clamp(1.75rem, 2vw + 0.75rem, 2.5rem) 600  -0.02em  leading 1.1
-H3        clamp(1.25rem, 1vw + 0.75rem, 1.5rem) 600  -0.01em
-Body-lg   1.125rem  400  leading 1.6
-Body      1rem      400  leading 1.6
-Small     0.875rem  450
-Caption   0.8125rem 500  0.005em
+```
+Display  clamp(5.6rem, 12.6vw, 11.25rem)            500  -0.065em  leading 0.92   marketing hero only
+H1       clamp(2.3rem, 1.82rem + 2.3vw, 4rem)       500  -0.04em   leading 1.05
+H2       clamp(1.86rem, 1.58rem + 1.3vw, 2.8rem)    500  -0.035em  leading 1.1
+H3       clamp(1.18rem, 1.1rem + 0.36vw, 1.38rem)   600  -0.018em  leading 1.2
+Body-lg  1.0625rem 400 / 1.7      Body 1rem 400 / 1.65      Small 0.875rem
+Caption  0.8125rem 500 (form labels)
+Label    Geist Mono 0.75rem, +0.06em, uppercase — real metadata only
+Mono     Geist Mono 0.875rem — IDs, never money
 ```
 
-`font-variant-numeric: tabular-nums` on every `Money`, date, and quantity —
-this is the one rule in the whole brief I'd flag as most likely to get
-missed ad hoc if it isn't baked into the `Money`/`Text` primitives
-themselves (§6), so it's enforced there, not left to call sites to
-remember.
-
-`text-wrap: balance` on h1–h3, `text-wrap: pretty` on prose, 68ch measure
-cap on body copy.
+The portfolio's huge, tightly tracked, split-line headline is the marketing
+hero; in-app screens start at H1. `Label` is used where it names a real thing
+(a Schedule C line, a receipt ID, a section index like `01 /`), not as a
+decorative eyebrow over every section. Every monetary value, date and quantity
+is `font-variant-numeric: tabular-nums`, applied inside `Money` so call sites
+can't forget it. `text-wrap: balance` on headings, `pretty` on prose, 68ch
+measure on body copy.
 
 ---
 
 ## 4. Motion
 
-Curve: `cubic-bezier(0.16, 1, 0.3, 1)` everywhere, no exceptions. Durations
-120/240/400ms per the brief's tiers.
+Exponential ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`; 120/240/400ms tiers;
+nothing over 500ms; no bounce, no perpetual animation, no parallax, no scroll
+hijacking. Content is always visible without JavaScript and without animation
+support — motion only adds to a default that already works.
 
-**What has to change from the current site:** `ScrollReveal.tsx` currently
-gates visibility entirely on an `IntersectionObserver` — content starts at
-`opacity: 0` and only becomes visible once JS runs and the observer fires
-(`app/globals.css` lines 304–314, `.reveal-wrapper { opacity: 0 } .is-visible
-{ opacity: 1 }`). That's precisely the anti-pattern the brief calls out: it
-won't fire in headless renderers or background tabs, so those sections ship
-blank to anything that doesn't run the JS. Replacing with CSS
-`animation-timeline: view()` scroll-driven animations where supported, with
-content visible-by-default and a Motion (Framer Motion) fallback only for
-browsers lacking scroll-timeline support — never a JS-gated default state.
+Built so far:
 
-No smooth-scroll library (none currently installed — good, staying that
-way). Stagger within a group (e.g. the three "how it works" steps), not
-uniformly across every section on the page.
+- The two hero lines rise in with a short stagger (CSS `@keyframes`).
+- Feature panels and the sample ledger reveal on scroll with
+  `animation-timeline: view()` where supported, starting at `opacity: 0.6` — a
+  deliberate floor so a full-page screenshot, print, or reader mode can never
+  show a blank section. Where unsupported, nothing animates.
+- Link arrows nudge on hover/focus; the theme icon rotates; buttons press to
+  `scale(0.98)`; colors cross-fade over 240ms.
+- The FAQ is native `<details>`: keyboard, screen-reader and no-JS behavior come
+  free, closed content is genuinely hidden from assistive tech.
 
-App-route motion is confirmation, not decoration, per brief §5 — upload
-thumbnails animate into their eventual row position, extraction fields
-settle from skeleton to value in reading order with low-confidence fields
-landing last in `--warning-text`, the deduction total counts up over 240ms
-in tabular figures, row deletion collapses rather than fades-and-leaves-a-gap.
+App-route motion (planned) is confirmation, not decoration: the deduction total
+counts up over 240ms in tabular figures (`DeductionTotal`, built), uploads
+settle into their row, row deletion collapses. `prefers-reduced-motion: reduce`
+collapses every duration and disables smooth scrolling, including changes made
+during a visit.
 
-`prefers-reduced-motion: reduce` already has a global override in the
-current `globals.css` (lines 359–364) — keeping that, extending it to cover
-the new scroll-timeline animations too (`animation-timeline` needs an
-explicit `animation: none` fallback under the media query since disabling
-duration alone doesn't stop a timeline-driven animation).
+The old `ScrollReveal` (an `IntersectionObserver` that held sections at
+`opacity: 0` until JS ran — exactly the blank-section anti-pattern) has been
+deleted.
 
 ---
+
 
 ## 5. Component inventory (`src/design/`)
 
@@ -243,11 +208,13 @@ per view), `Field`, `Select`, `Toggle`, `SegmentedControl`, `Dialog`,
 `CategoryPill`, `ConfidenceIndicator`, `DeductionTotal`, `EmptyState`,
 `FilterBar`.
 
-Radii: 12–16px cards/panels, 8px inputs/buttons, pill only for tags.
-Hairline *or* an ≤8px shadow, never both on one element. No side-stripe
-borders (the current site doesn't use these, so nothing to fix there — just
-confirming the new components won't introduce them). Semantic z-index scale.
-Popover/portal for anything that can sit inside a scrollable container.
+Radii and surfaces: see §2 — 4/6/8px, flat 1px lines, shadows only on
+floating layers. No side-stripe borders. Semantic z-index scale. Popover/portal
+for anything that can sit inside a scrollable container.
+
+Added during the restyle: **`FeaturePanel`** (the portfolio's lime project card,
+for marketing) and **`ThemeToggle`** (icon and label swap in pure CSS from the
+document's theme, so server and first client render match).
 
 ---
 
@@ -270,29 +237,24 @@ Popover/portal for anything that can sit inside a scrollable container.
 
 ### Marketing routes (unauthenticated — Committed)
 
-| Route | Notes |
+| Route | Status |
 |---|---|
-| `/` | Full rewrite, not restyle — current copy is entirely pre-launch waitlist ("Closed Beta · Spring 2026," "Launching iOS first," "Android follows") which is now false. Real screen capture of the product, not an abstract mockup. |
-| `/pricing` | Given billing is deferred, this is either omitted for now or states plainly that the product is free during this phase — your call, flagging rather than deciding. |
-| `/security` | New page, doesn't exist today. Honest, specific: Supabase RLS, private storage bucket + signed URLs, what Mindee/Anthropic/Postmark each see (already precisely enumerated in this repo's own `SHIP_BLOCKERS.md` §3 privacy table from the iOS audit — reusable almost verbatim). |
+| `/` | **Built (2026-09-28)** in the portfolio's layout: split-line hero ("Receipts, sorted."), `01 / Four ways in` (four lime panels: Drop, Paste, Snap, Forward), `02 / What you get` (a real semantic `<table>` built from `Money`, `CategoryPill` and `ConfidenceIndicator`, labeled sample data), a forest-green waitlist block, and `03 / Questions`. Copy was rewritten because the old waitlist copy ("Closed Beta · Spring 2026", "Launching iOS first", unsourced statistics) was no longer true; claims were kept to what the backend actually does. |
+| `/pricing` | Not built. Billing is deferred, so this is omitted until there is something honest to say. |
+| `/security` | Not built. Honest, specific: RLS, private bucket + signed URLs, what Mindee/Anthropic/Postmark each see (`SHIP_BLOCKERS.md` §3 already enumerates this). |
 
-**Existing marketing components, kept vs. replaced:**
-- `Wordmark.tsx` — **keep the concept** (a drawn shoebox mark is a real
-  asset, not a stock illustration), re-token: swap hardcoded `EB Garamond`
-  and `#8B2E1F` for `var(--font-sans)` and `var(--brand)`.
-- `ScrollReveal.tsx` — replace per §4.
-- `ThemeToggle.tsx` — logic is fine (localStorage + `data-theme` attribute,
-  matches the token structure above); swap the 🌙/☀️ emoji for a proper
-  icon.
-- `FAQ.tsx`, `WaitlistForm.tsx` — component mechanics are reusable
-  (`.faq-body` grid-template-rows trick is a good expand/collapse
-  pattern), content needs a full rewrite once `/sign-up` is real and this
-  isn't a waitlist anymore.
-- The tracked-uppercase `.label` eyebrow class, the numbered `Step`
-  component's giant ghost "01"/"02"/"03" numerals, the three identical
-  `Stat` cards, and the decorative `repeating-linear-gradient` stripe
-  down the hero's edge (`page.tsx` lines 165–178) all directly match
-  things the brief prohibits — dropped, not restyled.
+**What happened to the old marketing components:** `Wordmark` was redrawn as
+"shoebox." with an accent period (echoing the portfolio's `as.`);
+`ThemeToggle` moved into `src/design/` and lost its emoji; `FAQ` became native
+`<details>` rows; `WaitlistForm` was re-skinned for the forest block and kept
+its `joinWaitlist` server action; `ScrollReveal` and `ReceiptIllustration` were
+deleted. The tracked-uppercase eyebrow class, ghost numerals, identical stat
+cards, stripe-gradient edge and paper-grain texture are gone.
+
+Note on the portfolio reference: it does use small mono labels and `01 /`
+section indices. They are kept here because they label real things (sections,
+Schedule C lines), which is different from the decorative eyebrow-over-every-
+heading pattern the original brief rejected.
 
 ---
 
@@ -318,63 +280,53 @@ as core scope, not a stretch goal.
 
 ## 9. Contrast verification
 
-Computed via a real OKLCH → linear-sRGB → WCAG relative-luminance script
-(not eyeballed), full output below.
+Computed with a real sRGB → linear → WCAG relative-luminance calculation
+(scratch scripts, not eyeballed). Thresholds: 4.5:1 text, 3:1 non-text UI.
 
 ```
-paper0       #fdfbfa   paper1     #f8f5f3   paper2   #efece9
-hairline     #dcd8d5   ink3       #79736f   ink2     #554e49
-ink1         #1f1915   ink0       #0d0804
-brand        #52361d   brandLo    #3a230c   brandHi  #70543c
-accent       #2460b7   accentHi   #3f79ce
-positive     #267b4c   warning    #cd9130   warningText #a15000
-negative     #b6322b
+LIGHT
+text / bg                         15.05   text / surface                  15.99
+text-muted / bg                    5.99   text-muted / surface (placeholder) 6.36
+text-muted / bg-sunk               5.63
+text-faint / bg                    4.90   text-faint / surface             5.21
+text-faint / bg-sunk               4.61
+accent / bg (links)                5.08   accent / surface                 5.40
+white / accent (on-accent)         5.40   bg / text (primary button)      15.05
+wash-ink / wash (lime panel)       8.78
+warn-text / bg  5.79   / surface 6.16   / bg-sunk 5.44
+warn (icon fill) / bg              3.38   (non-text, needs 3)
+negative / bg   6.15   / surface 6.54   white / negative (button) 6.54
+positive / bg   5.01   / surface 5.32   white / positive (toast)   5.32
+line-input / bg 3.22   / white 3.42     (form boundary, needs 3)
 
-LIGHT MODE
-ink1 body on paper0                 16.84:1  PASS (4.5:1)
-ink1 body on paper1                 15.98:1  PASS (4.5:1)
-ink0 heading on paper0              19.35:1  PASS (3:1)
-ink2 secondary on paper0             7.90:1  PASS (4.5:1)
-ink2 as placeholder on paper1        7.49:1  PASS (4.5:1)
-ink3 label/metadata on paper0        4.53:1  PASS (3:1, label use only)
-ink3 AS PLACEHOLDER on paper1        4.30:1  FAIL (4.5:1) — confirmed the
-                                              brief's own warning: ink-3
-                                              must never be a placeholder
-                                              color. Using ink-2 instead.
-white on brand                      11.01:1  PASS (4.5:1)
-white on brandLo                    14.75:1  PASS (4.5:1)
-accent on paper0 (link/focus)        5.92:1  PASS (3:1)
-white text on accent (button)        6.10:1  PASS (4.5:1)
-positive on paper0                   5.07:1  PASS (3:1)
-warning on paper0 (AS TEXT)          2.65:1  FAIL (3:1) — the seed --warning
-                                              value only works as an icon
-                                              fill / background tint, never
-                                              as text color. warningText
-                                              (#a15000) is the corrected
-                                              text variant: 5.57:1, PASS.
-negative on paper0                   5.83:1  PASS (4.5:1)
-hairline on paper0                   1.37:1  N/A — decorative separator,
-                                              not an essential UI boundary,
-                                              exempt under WCAG 1.4.11.
+FOREST BLOCK (both themes)
+forest-ink / forest 12.83     forest-muted / forest 7.79    wash / forest 10.33
+lime-ink / lime (button) 10.63    lime / forest 10.73
+form border #8fa898 / forest 5.49    placeholder / input fill 6.90
+text / input fill 11.36               error #ffb4ab / forest 8.26
 
-DARK MODE (independently re-verified, not assumed from light mode)
-ink1Dark on paper0Dark               15.08:1  PASS (4.5:1)
-ink2Dark on paper0Dark                9.54:1  PASS (4.5:1)
-ink3Dark on paper0Dark                4.84:1  PASS (3:1, label use only)
-ink1Dark on paper1Dark               13.66:1  PASS (4.5:1)
-accentDark on paper0Dark (link)       6.59:1  PASS (3:1)
+DARK
+text / bg 15.75   / surface 13.89   / surface-raised 11.97
+text-muted / bg 9.75   / surface (placeholder) 8.60
+text-faint / bg 7.90   / surface 6.97
+accent / bg 12.97   / surface 11.45     on-accent / accent 12.06
+warn-text / bg 10.22   / surface 9.02
+negative / bg 7.88   / surface 6.95     on-negative / negative 8.09
+positive / bg 9.91   / surface 8.74     on-positive / positive 9.36
+line-input / surface 3.61   / bg 4.10
 ```
 
-Two real fixes came out of this, both noted inline in §2's token block
-rather than silently patched: **`--ink-3` must never be used as a
-placeholder color** (only labels/metadata, exactly as the brief warned, now
-confirmed with a number), and **`--warning` needs a separate, darker
-`--warning-text` value for anything rendered as colored text** — the
-brief's warning seed only survives contrast as an icon fill or background
-tint, not as text.
+Everything passes. The one value that failed on first try was the input
+border: the portfolio's `--line-strong` (`#b1bfb5`) is only 2.76:1 on `--bg`,
+so form controls use the darker `--line-input` instead.
 
 ---
 
-## Next step
 
-Waiting for approval before touching `src/design/` or any route.
+## Next steps
+
+Stage 1 is built and verified: tokens, all primitives, the kitchen sink, and
+the landing page in the revised look. What remains is the authenticated app —
+`/app/capture` first (the brief's highest-risk route), then the routes in §6 —
+plus `/security`, and a real Supabase project so those routes can be tested
+against data instead of the kitchen sink's fabricated rows.
