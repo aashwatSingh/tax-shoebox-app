@@ -1,0 +1,4 @@
+# PGlite is installed here on demand for verify-0009.mjs (see its header).
+node_modules/
+package.json
+package-lock.json
