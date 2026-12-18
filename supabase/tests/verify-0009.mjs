@@ -1,79 +1,18 @@
-// Applies migrations 0001-0009 to PGlite (real Postgres compiled to WASM) on
-// top of minimal stubs for Supabase's auth/storage schemas and roles, then
-// checks what 0009 is supposed to guarantee. No Docker or Supabase needed.
+// Checks migration 0009 against a real Postgres (PGlite, WASM): applies
+// 0001-0008, seeds the bad states 0009 fixes, applies 0009, then checks its
+// guarantees. No Docker or Supabase needed.
 //
 // PGlite is deliberately not a project dependency. From the repo root:
 //   npm install --no-save --prefix supabase/tests @electric-sql/pglite@0.3.16
 //   node supabase/tests/verify-0009.mjs
 // (supabase/tests/.gitignore keeps the installed node_modules out of git.)
-import { PGlite } from '@electric-sql/pglite';
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { applyMigration, applyMigrations, checker, createDb } from './harness.mjs';
 
-const root = process.argv[2] ?? resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const migDir = join(root, 'supabase', 'migrations');
-const db = new PGlite();
-let failures = 0;
-const ok = (msg) => console.log(`  PASS  ${msg}`);
-const bad = (msg) => { failures++; console.log(`  FAIL  ${msg}`); };
+const db = await createDb();
+const t = checker(db);
+const { ok, bad, expectError, expectOk, asUser } = t;
 
-async function expectError(label, sql, code, params = []) {
-  try {
-    await db.query(sql, params);
-    bad(`${label} — expected error ${code}, statement succeeded`);
-  } catch (e) {
-    if (e.code === code) ok(`${label} (${code})`);
-    else bad(`${label} — expected ${code}, got ${e.code}: ${e.message}`);
-  }
-}
-async function expectOk(label, sql, params = []) {
-  try {
-    const r = await db.query(sql, params);
-    ok(label);
-    return r;
-  } catch (e) {
-    bad(`${label} — ${e.code}: ${e.message}`);
-  }
-}
-async function asUser(uid, fn) {
-  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`);
-  try { return await fn(); } finally { await db.exec(`reset role;`); }
-}
-
-// ---- Supabase stubs ------------------------------------------------------
-await db.exec(`
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin bypassrls;
-  create schema auth;
-  create table auth.users (
-    id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb,
-    raw_app_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now()
-  );
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create function auth.role() returns text language sql stable as $$ select current_user::text $$;
-  create schema storage;
-  create table storage.buckets (id text primary key, name text, public boolean,
-    file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(),
-    bucket_id text, name text, owner uuid);
-  alter table storage.objects enable row level security;
-  create function storage.foldername(name text) returns text[] language sql immutable as
-    $$ select string_to_array(name, '/') $$;
-  grant usage on schema public, auth, storage to anon, authenticated, service_role;
-  grant execute on function auth.uid() to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-`);
-
-const files = readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();
-const before = files.filter((f) => f < '0009');
-for (const f of before) {
-  try { await db.exec(readFileSync(join(migDir, f), 'utf8')); }
-  catch (e) { console.log(`migration ${f} failed: ${e.message}`); process.exit(2); }
-}
+const before = await applyMigrations(db, { stopBefore: '0009' });
 console.log(`applied ${before.join(', ')}`);
 
 // ---- Seed state that exists before 0009 ----------------------------------
@@ -90,9 +29,12 @@ await db.exec(`
     ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '${BOB}');
 `);
 
-console.log('\nBefore 0009 (demonstrating the bug):');
-await db.query(`insert into public.vendor_cache (user_id, vendor_normalized, vendor_display, category_id, hit_count)
-  values (null, 'starbucks', 'Starbucks', $1, 5), (null, 'starbucks', 'STARBUCKS #4', $1, 9), (null, 'starbucks', 'Starbucks', $1, 1)`, [cat]);
+console.log('\nBefore 0009 (demonstrating the bugs):');
+await db.query(
+  `insert into public.vendor_cache (user_id, vendor_normalized, vendor_display, category_id, hit_count)
+   values (null, 'starbucks', 'Starbucks', $1, 5), (null, 'starbucks', 'STARBUCKS #4', $1, 9), (null, 'starbucks', 'Starbucks', $1, 1)`,
+  [cat],
+);
 const dupes = (await db.query(`select count(*)::int n from public.vendor_cache where user_id is null and vendor_normalized='starbucks'`)).rows[0].n;
 dupes === 3 ? ok(`old unique(user_id, vendor_normalized) allowed ${dupes} global 'starbucks' rows`) : bad(`expected 3 dupes, got ${dupes}`);
 await asUser(ALICE, () => expectOk(
@@ -105,9 +47,12 @@ ok('seeded a pre-existing 5000-char pain_point (anon key could insert this direc
 // ---- Apply 0009 -----------------------------------------------------------
 console.log('\nApplying 0009:');
 try {
-  await db.exec(readFileSync(join(migDir, '0009_security_and_cache_fixes.sql'), 'utf8'));
+  await applyMigration(db, '0009_security_and_cache_fixes.sql');
   ok('0009 applies on top of duplicate cache rows and an over-long waitlist row');
-} catch (e) { bad(`0009 exec failed: ${e.message}`); process.exit(1); }
+} catch (e) {
+  bad(`0009 failed: ${e.message}`);
+  t.finish();
+}
 
 console.log('\nvendor_cache:');
 const kept = (await db.query(`select hit_count from public.vendor_cache where user_id is null and vendor_normalized='starbucks'`)).rows;
@@ -149,7 +94,7 @@ const cnt = (await db.query(`select count from public.ai_usage_daily where user_
 cnt === 2 ? ok('refused call did not increment the counter (still 2)') : bad(`counter is ${cnt}`);
 await db.exec(`reset role`);
 await asUser(ALICE, async () => {
-  await expectError('a signed-in user cannot call consume_ai_quota (could burn others\' quota)',
+  await expectError("a signed-in user cannot call consume_ai_quota (could burn others' quota)",
     `select public.consume_ai_quota('${BOB}', 'ocr', 50)`, '42501');
   const rows = (await db.query(`select user_id from public.ai_usage_daily`)).rows;
   rows.every((r) => r.user_id === ALICE) && rows.length > 0 ? ok('Alice sees only her own usage rows') : bad(`saw ${JSON.stringify(rows)}`);
@@ -163,5 +108,4 @@ await db.exec(`reset role`);
 console.log('\nreceipts.category_error:');
 await expectOk('column exists and is writable', `update public.receipts set category_error = 'categorization_unavailable' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'`);
 
-console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL CHECKS PASSED');
-process.exit(failures ? 1 : 0);
+t.finish();

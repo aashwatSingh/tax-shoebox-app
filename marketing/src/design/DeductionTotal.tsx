@@ -19,7 +19,7 @@ function easeOutExpo(t: number): number {
 export function DeductionTotal({ cents, label = 'Estimated deductible' }: Props) {
   const [displayCents, setDisplayCents] = useState(cents);
   const prevCents = useRef(cents);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const from = prevCents.current;
