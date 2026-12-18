@@ -1,0 +1,329 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.search {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  color: var(--text-faint);
+}
+.search > svg {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
+}
+.search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 42px;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color var(--duration-micro) ease, box-shadow var(--duration-micro) ease;
+}
+.search input::placeholder {
+  color: var(--text-muted);
+}
+.search input:hover {
+  border-color: var(--text-muted);
+}
+.search input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
+}
+.searchKey {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .searchKey {
+    display: none;
+  }
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.select {
+  height: 44px;
+  max-width: 100%;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius);
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23977f69' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 13px center;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  appearance: none;
+  cursor: pointer;
+}
+.select:hover {
+  border-color: var(--accent);
+}
+
+/* The status control is a horizontal strip that can scroll on a phone. */
+@media (max-width: 40rem) {
+  .filters {
+    width: 100%;
+  }
+  .filters > :first-child {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.clear {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+}
+
+.empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.empty h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+.empty p {
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* ----------------------------------------------------------------- table */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  text-align: left;
+  font-weight: 400;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.num {
+  text-align: right !important;
+}
+.monthRow th,
+.monthRow td {
+  padding: 22px 12px 8px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.monthRow td {
+  color: var(--text-muted);
+}
+.row {
+  cursor: pointer;
+  transition: background-color var(--duration-micro) ease;
+}
+.row td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.row:hover {
+  background: var(--surface);
+}
+.row:hover .vendor a {
+  color: var(--accent);
+}
+.date {
+  width: 5.5rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vendor {
+  min-width: 0;
+}
+.vendor a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.vendor a:focus-visible {
+  outline-offset: 4px;
+}
+.vendor em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.notes {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  margin-top: 2px;
+  max-width: 38ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category {
+  white-space: nowrap;
+}
+.status {
+  width: 9rem;
+}
+.amount {
+  width: 8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row[data-personal] .amount {
+  color: var(--text-faint);
+  font-weight: 400;
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+.missing {
+  color: var(--text-faint);
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+/* Tablet: drop the status column into the vendor cell's line. */
+@media (max-width: 64rem) and (min-width: 48.01rem) {
+  .notes {
+    max-width: 24ch;
+  }
+}
+
+/* Phone: each row becomes a two-line card. Roles on the elements keep the
+   table semantics when display changes. */
+@media (max-width: 48rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td,
+  .table th {
+    display: block;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .monthRow {
+    display: flex !important;
+    justify-content: space-between;
+    position: sticky;
+    top: 60px;
+    z-index: 1;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .monthRow th,
+  .monthRow td {
+    border: 0;
+    padding: 18px 2px 8px;
+  }
+  .row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'vendor amount'
+      'meta status';
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row td {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+  .vendor {
+    grid-area: vendor;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .notes {
+    display: none;
+  }
+  .amount {
+    grid-area: amount;
+  }
+  .date {
+    grid-area: meta;
+    font-size: 0.8125rem;
+  }
+  .category {
+    grid-area: meta;
+    padding-left: 4.2rem !important;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .category span[class] {
+    font-size: inherit;
+  }
+  .status {
+    grid-area: status;
+    justify-self: end;
+  }
+}

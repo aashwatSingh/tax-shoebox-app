@@ -1,0 +1,103 @@
+'use client';
+
+import { localDateString } from '../ledger/summary.ts';
+import type { Receipt, ReceiptSource } from '../ledger/types.ts';
+import { putImage } from './images.ts';
+import { addReceipts } from './store.ts';
+
+// Turns files from a drop, paste, file picker or camera into receipts. In
+// demo mode nothing reads them: each one arrives as "needs review" with its
+// image attached, and the person fills in vendor, amount and category. With
+// the backend connected, this is where the upload and the process-receipt
+// call go instead.
+
+export const MAX_BYTES = 20 * 1024 * 1024;
+export const ACCEPT = 'image/*,application/pdf';
+const MAX_EDGE = 2400;
+
+export type Rejected = { name: string; reason: string };
+
+function isAccepted(f: File) {
+  return f.type.startsWith('image/') || f.type === 'application/pdf' || /\.(heic|heif|pdf)$/i.test(f.name);
+}
+
+/**
+ * Phone photos are often 4000+ px and several MB; storing them whole would
+ * fill the browser's storage quickly. Shrink anything the browser can decode;
+ * keep the original when it can't (HEIC outside Safari, PDFs).
+ */
+async function shrink(file: File): Promise<Blob> {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 1.5 * 1024 * 1024) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.86));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}
+
+function newId() {
+  return typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function ingestFiles(files: File[], source: ReceiptSource): Promise<{ added: Receipt[]; rejected: Rejected[] }> {
+  const added: Receipt[] = [];
+  const rejected: Rejected[] = [];
+
+  for (const file of files) {
+    const name = file.name && file.name !== 'image.png' ? file.name : 'Pasted image';
+    if (!isAccepted(file)) {
+      rejected.push({ name, reason: 'not an image or PDF' });
+      continue;
+    }
+    if (file.size > MAX_BYTES) {
+      rejected.push({ name, reason: 'larger than 20 MB' });
+      continue;
+    }
+    const blob = await shrink(file);
+    const imageId = newId();
+    try {
+      await putImage(imageId, blob);
+    } catch {
+      rejected.push({ name, reason: "this browser's storage is full or blocked" });
+      continue;
+    }
+    const stamp = new Date().toISOString();
+    added.push({
+      id: newId(),
+      vendor: '',
+      totalCents: null,
+      taxCents: null,
+      // A photo's file date is usually the day it was taken. It's only a
+      // starting point; the receipt still waits for review.
+      date: file.lastModified ? localDateString(new Date(file.lastModified)) : localDateString(new Date()),
+      categoryId: null,
+      suggestion: null,
+      isBusiness: true,
+      notes: '',
+      status: 'needs_review',
+      source,
+      image: { id: imageId, name, type: blob.type || file.type },
+      items: [],
+      payment: null,
+      createdAt: stamp,
+      updatedAt: stamp,
+    });
+  }
+
+  addReceipts(added);
+  return { added, rejected };
+}

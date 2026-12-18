@@ -1,6 +1,16 @@
 # Tax Shoebox Web — Design Doc
 
-Status: **Stage 1 (tokens, primitives, landing page) built; visual language revised 2026-09-28.**
+Status: **Stage 1 built; visual language revised 2026-09-28; walnut palette and
+the `/app` screens (demo mode) built 2026-12-17 on branch `wood-theme-app`.**
+
+> **Revision, 2026-12-17 — walnut.** Same template, new materials: the green
+> palette became walnut, honey oak and brass. Real wood grain appears only on
+> the deep walnut surfaces (app sidebar, phone tab bar, the receipt "desk",
+> closing blocks), drawn in code as an SVG `feTurbulence` tile stretched along
+> one axis — no image files, nothing to download. Everything else stays flat.
+> Token *names* are roles, so `--forest*` became `--deep*` and `--lime*`
+> became `--deep-cta*`. §2, §6 (app routes) and §9 below are current; the
+> 2026-09-28 note that follows is kept for history.
 
 > **Revision, 2026-09-28.** The original brief specified an umber/cobalt palette
 > and Inter Tight. The direction then changed to take the aesthetic of the
@@ -91,25 +101,38 @@ below was checked with a luminance calculation (§9), not by eye.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f7f8fa` | `#111b16` | page |
-| `--bg-sunk` | `#eef2ee` | `#0c140f` | table headers, skeletons |
-| `--surface` | `#ffffff` | `#19271f` | inputs, cards, menus |
-| `--surface-raised` | `#f7f8fa` | `#213328` | reserved |
-| `--text` | `#19241f` | `#edf4ee` | headings and body (one ink, like the portfolio) |
-| `--text-muted` | `#53635a` | `#b4c5b9` | secondary text, **placeholders** |
-| `--text-faint` | `#617069` | `#a0b2a6` | labels and metadata |
-| `--line` | `#d7ded9` | `#34483a` | decorative 1px lines |
-| `--line-strong` | `#b1bfb5` | `#5e7867` | hover borders, button outlines |
-| `--line-input` | `#7d8f84` | `#66806f` | form-control boundary (needs 3:1) |
-| `--accent` | `#487621` | `#bbec88` | links, focus ring, hover, the wordmark period |
-| `--accent-hover` | `#355c19` | `#d0ffab` | |
-| `--wash` / `--wash-ink` | `#bbec88` / `#203d29` | same | lime panels (both themes) |
-| `--forest` (+ `-ink`, `-muted`) | `#1b3026` … | same | closing call-to-action block |
-| `--lime` / `--lime-ink` | `#b8f36a` / `#203025` | same | button on the forest block |
-| `--positive` | `#1c7a4f` | `#6fd6a2` | **confirmed deductible only** |
-| `--warn` | `#b97a0a` | `#e7c074` | icon fill only |
-| `--warn-text` | `#8a5600` | `#e7c074` | **needs review**, as text |
-| `--negative` | `#b3261e` | `#f2948c` | a real error only |
+| `--bg` | `#f6f3ef` | `#15100c` | page (warm paper / dark walnut) |
+| `--bg-sunk` | `#ede7df` | `#0f0b08` | table headers, skeletons |
+| `--surface` | `#fdfbf8` | `#1e1712` | inputs, cards, menus |
+| `--surface-raised` | `#f6f3ef` | `#271e17` | reserved |
+| `--text` | `#2b1d14` | `#f4ebe1` | headings and body (one ink) |
+| `--text-muted` | `#67554a` | `#cbb9a7` | secondary text, **placeholders** |
+| `--text-faint` | `#725f50` | `#b3a08d` | labels and metadata |
+| `--line` | `#e2d9ce` | `#382b21` | decorative 1px lines |
+| `--line-strong` | `#c7b8a6` | `#5a4636` | hover borders, button outlines |
+| `--line-input` | `#8c7864` | `#7e6853` | form-control boundary (needs 3:1) |
+| `--accent` | `#87621d` | `#e3bb68` | links, focus ring, hover, the wordmark period (brass) |
+| `--accent-hover` | `#6c4d14` | `#f0cd88` | |
+| `--accent-wash` | `#efdfba` | `#3b2c15` | suggestion chip, selected state |
+| `--wash` / `--wash-ink` | `#d9a862` / `#2f1d0e` | same | honey-oak panels (both themes) |
+| `--deep` (+ `-ink`, `-muted`, `-line`) | `#2a1b12` … | `#2d1d13` … | walnut: sidebar, tab bar, desk, closing blocks |
+| `--deep-cta` / `--deep-cta-ink` | `#e2b65e` / `#24170b` | same | brass button on walnut |
+| `--chart` / `--chart-track` | `#9b6f25` / `#efe6d8` | `#b8873f` / `#2c2219` | the one data color (validated, see §9) |
+| `--positive` | `#2f6a3e` | `#7fcf95` | **confirmed deductible only** |
+| `--warn` | `#c8661a` | `#f0a35e` | icon fill only |
+| `--warn-text` | `#9b4a08` | `#f0a35e` | **needs review**, as text |
+| `--negative` | `#a3302a` | `#f2958a` | a real error only |
+
+**Wood grain.** `--grain-h` / `--grain-v` are data-URI SVG tiles (1200×600 and
+600×1200): `feTurbulence` `fractalNoise` with a stretched `baseFrequency`
+(`0.0028 0.105`), two `feColorMatrix` layers (dark streaks and light figure),
+`stitchTiles` so the tile repeats without seams. `.ts-walnut` / `.ts-walnut-v`
+put a tile over `--deep`. Grain never goes under body copy on light surfaces.
+A component that sets its own `background` shorthand will wipe the grain out —
+use `background-color` next to these classes.
+
+**Paper.** The receipt slip on the review screen is the one fixed-color object
+(`#fbf8f1` paper, `#2f2620` ink) in both themes, because paper is paper.
 
 Rules that carry over from the brief and are enforced by how the tokens are
 used: semantic colors each mean one thing; `--warn` never renders as text
@@ -125,10 +148,11 @@ attribute lives on `<html>` — a wrapper element would silently do nothing.
 the availability chip. Surfaces are flat: a 1px line and a fill, no shadow.
 Only floating layers (menu, dialog, toast) get a tight contact shadow.
 
-**Two registers, one system.** Marketing uses the lime panels and the forest
+**Two registers, one system.** Marketing uses the oak panels and the walnut
 block at large scale. In-app screens stay quiet: `--bg`/`--surface`/`--bg-sunk`
-plus the ink, with green appearing only on links, focus, hover and the primary
-action's hover state. The primary button is ink-filled and turns green on hover.
+plus the ink, with brass appearing only on links, focus, hover and the primary
+action's hover state; walnut frames the screen (sidebar, tab bar) rather than
+filling it. The primary button is ink-filled and turns brass on hover.
 
 ---
 
@@ -222,6 +246,31 @@ document's theme, so server and first client render match).
 
 ### App routes (authenticated — Restrained)
 
+**Built 2026-12-17, in demo mode.** The screens run entirely in the browser:
+`src/lib/demo/store.ts` keeps receipts in `localStorage` (`shoebox.demo.v1`)
+and images in IndexedDB, seeded with 47 sample receipts for a freelance
+photographer. Uploads are stored but not read; the UI says so. All money math,
+filters, Schedule C totals and CSV export are pure functions in
+`src/lib/ledger/` with unit tests, so they carry over unchanged when the store
+is swapped for Supabase. **The switch point** is `useLedger()` and its writers
+(`addReceipts`, `updateReceipt`, `removeReceipt`, `restoreReceipt`): replace
+those with Supabase queries + `process-receipt`, keep the views.
+
+| Built route | What it does |
+|---|---|
+| `/app` | Year total as a confident line of type, an oak "waiting on you" panel, Schedule C bars (top 6 + "N more lines"), a monthly column chart with a table view, latest receipts, walnut closing block → Export. |
+| `/app/receipts` | URL-driven filters (search, status, category, year; `/` focuses search), a real `<table>` grouped by month with subtotals; rows become two-line cards under 48rem with table roles kept. |
+| `/app/receipts/[id]` | The receipt on a walnut desk beside the form. Suggestion chip with "Use it" (live keyword guesser stands in for `categorize-receipt`), meals 50% helper, inline validation, Confirm → next unreviewed, delete with Undo, `J`/`K` when nothing is unsaved. |
+| `/app/capture` | Drop zone, file picker, camera input (the main button on touch), paste anywhere in the app, drag anywhere in the window, forwarding address shown as an example. |
+| `/app/export` | Schedule C table with deductible column, review warnings, summary CSV + per-receipt CSV (UTF-8 BOM, formula-injection-safe), print stylesheet for Save as PDF. |
+| `/app/settings` | Theme (system/light/dark), restore samples / delete everything (dialog-confirmed), account and about. |
+
+Layout: fixed walnut sidebar at ≥64rem; below that a sticky top bar and a
+walnut bottom tab bar with safe-area padding (`viewportFit: 'cover'`). Toasts
+rise above the tab bar; Undo toasts stay 8s and pause on hover/focus.
+
+The original plan, kept for the backend wiring:
+
 | Route | Backend it hits | Notes |
 |---|---|---|
 | `/app/capture` | `email_addresses`/`ensure_email_address()`, Storage upload, `process-receipt` | Whole-window dropzone, global paste handler, mobile camera input, forwarding address with copy button — all four ingress paths equal weight, per brief §1. Background upload queue, non-blocking. |
@@ -283,50 +332,57 @@ as core scope, not a stretch goal.
 Computed with a real sRGB → linear → WCAG relative-luminance calculation
 (scratch scripts, not eyeballed). Thresholds: 4.5:1 text, 3:1 non-text UI.
 
+Walnut palette, 2026-12-17 (78 pairs checked, all pass):
+
 ```
-LIGHT
-text / bg                         15.05   text / surface                  15.99
-text-muted / bg                    5.99   text-muted / surface (placeholder) 6.36
-text-muted / bg-sunk               5.63
-text-faint / bg                    4.90   text-faint / surface             5.21
-text-faint / bg-sunk               4.61
-accent / bg (links)                5.08   accent / surface                 5.40
-white / accent (on-accent)         5.40   bg / text (primary button)      15.05
-wash-ink / wash (lime panel)       8.78
-warn-text / bg  5.79   / surface 6.16   / bg-sunk 5.44
-warn (icon fill) / bg              3.38   (non-text, needs 3)
-negative / bg   6.15   / surface 6.54   white / negative (button) 6.54
-positive / bg   5.01   / surface 5.32   white / positive (toast)   5.32
-line-input / bg 3.22   / white 3.42     (form boundary, needs 3)
+LIGHT                     on bg   on surface  on bg-sunk
+text                      14.73   15.78       13.27
+text-muted (placeholder)   6.38    6.83        5.75
+text-faint (labels)        5.47    5.86        4.93
+accent (links)             5.00    5.36        4.51   <- tightest pair
+warn-text                  5.62    6.02        5.06
+negative                   6.30    6.75        5.67
+positive                   5.84    6.25        5.26
+line-input (needs 3)       3.81    4.08        3.43
+warn icon (needs 3)        3.53    3.79
+on-accent / accent 5.53     bg / text (primary button) 14.73
+wash-ink / wash (oak panel) 7.47    text / accent-wash 12.37
 
-FOREST BLOCK (both themes)
-forest-ink / forest 12.83     forest-muted / forest 7.79    wash / forest 10.33
-lime-ink / lime (button) 10.63    lime / forest 10.73
-form border #8fa898 / forest 5.49    placeholder / input fill 6.90
-text / input fill 11.36               error #ffb4ab / forest 8.26
+DARK                      on bg   on surface  on raised
+text                      16.03   15.02       13.87
+text-muted                 9.93    9.30        8.59
+text-faint                 7.50    7.02        6.49
+accent                    10.41    9.75        9.01
+warn-text                  9.09    8.52        7.87
+line-input (needs 3)       3.59    3.36        3.11
 
-DARK
-text / bg 15.75   / surface 13.89   / surface-raised 11.97
-text-muted / bg 9.75   / surface (placeholder) 8.60
-text-faint / bg 7.90   / surface 6.97
-accent / bg 12.97   / surface 11.45     on-accent / accent 12.06
-warn-text / bg 10.22   / surface 9.02
-negative / bg 7.88   / surface 6.95     on-negative / negative 8.09
-positive / bg 9.91   / surface 8.74     on-positive / positive 9.36
-line-input / surface 3.61   / bg 4.10
+WALNUT (flat --deep)      light   dark
+deep-ink                  14.22   13.86
+deep-muted                 8.62    8.40
+brass (deep-cta)           8.77    8.55
+deep-cta-ink / brass button 9.22
+waitlist field border #7d6d60 / walnut 3.33 (needs 3)
 ```
 
-Everything passes. The one value that failed on first try was the input
-border: the portfolio's `--line-strong` (`#b1bfb5`) is only 2.76:1 on `--bg`,
-so form controls use the darker `--line-input` instead.
+**Over the grain.** Text on `.ts-walnut` sits over light streaks too, so it was
+measured against pixels sampled from rendered screenshots of bare wood
+(sidebar and landing waitlist block, both themes). Against the 99th-percentile
+grain pixel: deep-ink ≥ 9.7, deep-muted ≥ 5.9, brass ≥ 6.0. Against the single
+brightest streak pixel: deep-ink 7.4, brass 4.58, deep-muted 4.49 — a hair
+under 4.5 on one pixel row, so muted text on walnut is kept to short helper
+lines.
+
+**Chart color.** `--chart` was run through the dataviz palette validator:
+`#9b6f25` on the light surface and `#b8873f` on the dark one pass lightness
+band, chroma floor and contrast. (`#d9a862`, the oak panel color, failed the
+dark lightness band, which is why bars aren't panel-colored.)
 
 ---
 
 
 ## Next steps
 
-Stage 1 is built and verified: tokens, all primitives, the kitchen sink, and
-the landing page in the revised look. What remains is the authenticated app —
-`/app/capture` first (the brief's highest-risk route), then the routes in §6 —
-plus `/security`, and a real Supabase project so those routes can be tested
-against data instead of the kitchen sink's fabricated rows.
+The app screens exist and work end to end in demo mode (§6). What remains:
+a real Supabase project, sign-in, and swapping the demo store for queries at
+the switch point in §6; then `/app/categories` (learned vendor rules),
+onboarding, the PWA manifest (§7) and `/security`.

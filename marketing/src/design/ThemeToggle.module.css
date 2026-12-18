@@ -56,6 +56,27 @@
   }
 }
 
+/* Icon only: the phone top bar. */
+.compact .label {
+  display: none !important;
+}
+.compact {
+  padding: 0;
+}
+
+/* On the walnut sidebar. */
+.deep {
+  background: transparent;
+  color: var(--deep-ink);
+  border-color: var(--deep-line);
+}
+.deep:hover {
+  border-color: var(--deep-cta);
+}
+.deep:focus-visible {
+  outline-color: var(--deep-cta);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .toggle {
     transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease,

@@ -1,0 +1,455 @@
+/* App chrome. Desktop (≥ 64rem): a walnut sidebar with vertical grain.
+   Below that: a plain top bar and a walnut tab bar at the bottom, sized for
+   thumbs and clear of the iPhone home indicator. */
+
+.shell {
+  min-height: 100dvh;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 16px;
+  top: 16px;
+  z-index: var(--z-tooltip);
+  background: var(--surface);
+  color: var(--text);
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* ------------------------------------------------------------- sidebar */
+
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 256px;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 16px 20px;
+    border-right: 1px solid var(--deep-line);
+    z-index: var(--z-sticky);
+    overflow-y: auto;
+  }
+  .column {
+    margin-left: 256px;
+  }
+}
+
+.brand,
+.topBrand {
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand {
+  color: var(--deep-ink);
+  font-size: 30px;
+  padding: 4px 12px 0;
+  margin-bottom: 36px;
+}
+.brand > span,
+.topBrand > span {
+  color: var(--deep-cta);
+}
+.topBrand > span {
+  color: var(--accent);
+}
+
+.sideNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sideLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: var(--deep-muted);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color var(--duration-standard) ease, color var(--duration-standard) ease;
+}
+.sideLink svg {
+  flex: none;
+  transition: color var(--duration-standard) ease, transform var(--duration-standard) var(--ease-out);
+}
+.sideLink:hover {
+  color: var(--deep-ink);
+  background: rgb(255 240 220 / 0.05);
+}
+.sideLink[aria-current='page'] {
+  color: var(--deep-ink);
+  background: rgb(255 240 220 / 0.09);
+  box-shadow: inset 0 0 0 1px var(--deep-line);
+}
+.sideLink[aria-current='page'] svg {
+  color: var(--deep-cta);
+}
+.sideLink:focus-visible {
+  outline-color: var(--deep-cta);
+}
+.count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--deep-cta);
+  color: var(--deep-cta-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sideFoot {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.demoCard {
+  border: 1px solid var(--deep-line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--deep-muted);
+  background: rgb(0 0 0 / 0.14);
+}
+.demoTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--deep-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.demoTitle i,
+.demoPill i,
+.banner i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--deep-cta);
+  flex: none;
+}
+.demoCard a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--deep-cta);
+  text-decoration-color: rgb(226 182 94 / 0.4);
+}
+.demoCard a:hover {
+  text-decoration-color: var(--deep-cta);
+}
+.sideRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+.siteLink {
+  color: var(--deep-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.siteLink:hover {
+  color: var(--deep-ink);
+}
+
+/* ------------------------------------------------------- column + topbar */
+
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.topBrand {
+  color: var(--text);
+  font-size: 24px;
+}
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demoPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.demoPill i {
+  background: var(--accent);
+}
+
+@media (min-width: 64rem) {
+  .topbar {
+    display: none;
+  }
+}
+
+/* The demo note: a single quiet line, desktop only (phones get the pill). */
+.banner {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px clamp(24px, 4vw, 56px);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .banner i {
+    background: var(--accent);
+  }
+  .banner strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  padding: 28px max(20px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  outline: none;
+}
+@media (min-width: 40rem) {
+  .main {
+    padding-inline: 32px;
+  }
+}
+@media (min-width: 64rem) {
+  .main {
+    padding: 44px clamp(24px, 4vw, 56px) 72px;
+  }
+}
+
+/* --------------------------------------------------------------- tabbar */
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+    max(6px, env(safe-area-inset-left));
+  border-top: 1px solid var(--deep-line);
+}
+@media (min-width: 64rem) {
+  .tabbar {
+    display: none;
+  }
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  border-radius: var(--radius);
+  color: var(--deep-muted);
+  text-decoration: none;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-standard) ease;
+}
+.tab[aria-current='page'] {
+  color: var(--deep-ink);
+}
+.tab[aria-current='page'] .tabIcon {
+  color: var(--deep-cta);
+}
+.tab:focus-visible {
+  outline-color: var(--deep-cta);
+  outline-offset: -2px;
+}
+.tabIcon {
+  position: relative;
+  display: inline-flex;
+}
+.tabAdd .tabIcon {
+  width: 40px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--deep-cta);
+  color: var(--deep-cta-ink);
+}
+.tabAdd[aria-current='page'] .tabIcon {
+  color: var(--deep-cta-ink);
+  background: var(--deep-cta-hover);
+}
+.dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--deep-cta);
+  box-shadow: 0 0 0 2px var(--deep);
+}
+
+/* Toasts sit above the tab bar on phones. */
+@media (max-width: 63.99rem) {
+  :global(body:has([data-app-shell])) {
+    --toast-offset: calc(66px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ------------------------------------------------------------ drop overlay */
+
+.dropOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+  pointer-events: none;
+}
+.dropCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 56px;
+  border: 1px dashed var(--deep-cta);
+  border-radius: var(--radius-lg);
+  background: var(--deep);
+  color: var(--deep-ink);
+  text-align: center;
+  box-shadow: var(--shadow-2);
+}
+.dropCard svg {
+  color: var(--deep-cta);
+  margin-bottom: 6px;
+}
+.dropCard p {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.dropCard span {
+  color: var(--deep-muted);
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pageIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .page {
+    animation: pageIn 360ms var(--ease-out) both;
+  }
+  @keyframes overlayIn {
+    from {
+      opacity: 0;
+    }
+  }
+  .dropOverlay {
+    animation: overlayIn 160ms ease-out;
+  }
+  .dropCard {
+    animation: pageIn 280ms var(--ease-out);
+  }
+  .tab:active .tabIcon {
+    transform: scale(0.92);
+  }
+  .tabIcon {
+    transition: transform 160ms var(--ease-out), background-color var(--duration-standard) ease;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sideLink:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+/* Printing (the export summary): only the page content. */
+@media print {
+  .sidebar,
+  .topbar,
+  .banner,
+  .tabbar,
+  .skip {
+    display: none !important;
+  }
+  .column {
+    margin-left: 0 !important;
+  }
+  .main {
+    padding: 0 !important;
+    max-width: none;
+  }
+  .page {
+    animation: none !important;
+  }
+}

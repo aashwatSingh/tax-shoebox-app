@@ -44,9 +44,14 @@ export default function Home() {
                   paste or forward receipts; the reading and sorting happen in the background, and
                   every field stays yours to correct.
                 </p>
-                <a className={styles.primary} href="#waitlist">
-                  Join the waitlist <span aria-hidden="true">↓</span>
-                </a>
+                <div className={styles.ctas}>
+                  <a className={styles.primary} href="#waitlist">
+                    Join the waitlist <span aria-hidden="true">↓</span>
+                  </a>
+                  <a className={styles.secondary} href="/app">
+                    Try the demo <span aria-hidden="true">→</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -162,9 +167,9 @@ export default function Home() {
         {/* WAITLIST */}
         <section id="waitlist" className={styles.contactSection}>
           <div className="wrap">
-            <div className={styles.contact}>
+            <div className={`${styles.contact} ts-walnut`}>
               <div className={styles.contactCopy}>
-                <p className={styles.forestMeta}>Private beta</p>
+                <p className={styles.deepMeta}>Private beta</p>
                 <h2>Get on the list.</h2>
                 <p>
                   Access opens in small groups. Leave your email and, if you like, what kind of work

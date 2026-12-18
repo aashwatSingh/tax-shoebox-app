@@ -1,4 +1,4 @@
-/* Lives on the forest block, so it uses the forest/lime tokens directly. */
+/* Lives on the walnut closing block, so it uses the --deep-* tokens directly. */
 .form {
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--forest-muted);
+  color: var(--deep-muted);
   margin-bottom: 8px;
   padding: 0;
 }
@@ -22,26 +22,26 @@
   width: 100%;
   height: 48px;
   padding: 0 16px;
-  background: #22392d;
-  border: 1px solid #8fa898;
+  background: rgb(255 240 220 / 0.06);
+  border: 1px solid #7d6d60; /* 3.3:1 on walnut */
   border-radius: 5px;
-  color: var(--forest-ink);
+  color: var(--deep-ink);
   font-family: var(--font-sans);
   font-size: 1rem;
   outline: none;
 }
 .input::placeholder {
-  color: var(--forest-muted);
+  color: var(--deep-muted);
 }
 .input:hover {
-  border-color: #b5c5bb;
+  border-color: #a39182;
 }
 .input:focus-visible {
-  border-color: var(--lime);
-  box-shadow: 0 0 0 3px rgb(184 243 106 / 0.25);
+  border-color: var(--deep-cta);
+  box-shadow: 0 0 0 3px rgb(226 182 94 / 0.3);
 }
 .input[aria-invalid='true'] {
-  border-color: #ffb4ab;
+  border-color: #f2958a;
 }
 .input:disabled {
   opacity: 0.6;
@@ -60,24 +60,24 @@
 .chip {
   padding: 7px 11px;
   background: transparent;
-  color: var(--forest-ink);
-  border: 1px solid #8fa898;
+  color: var(--deep-ink);
+  border: 1px solid #7d6d60;
   border-radius: 4px;
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   cursor: pointer;
 }
 .chip:hover {
-  border-color: var(--lime);
+  border-color: var(--deep-cta);
 }
 .chipActive {
-  background: var(--lime);
-  border-color: var(--lime);
-  color: var(--lime-ink);
+  background: var(--deep-cta);
+  border-color: var(--deep-cta);
+  color: var(--deep-cta-ink);
 }
 .chip:focus-visible,
 .submit:focus-visible {
-  outline-color: var(--lime);
+  outline-color: var(--deep-cta);
 }
 
 .submit {
@@ -86,8 +86,8 @@
   justify-content: center;
   gap: 15px;
   padding: 16px 22px;
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--deep-cta);
+  color: var(--deep-cta-ink);
   border: none;
   border-radius: 5px;
   font-family: var(--font-sans);
@@ -96,7 +96,7 @@
   cursor: pointer;
 }
 .submit:hover:not(:disabled) {
-  background: var(--lime-hover);
+  background: var(--deep-cta-hover);
 }
 .submit:disabled {
   opacity: 0.6;
@@ -104,11 +104,11 @@
 }
 
 .error {
-  color: #ffb4ab;
+  color: #f2958a;
   font-size: 0.875rem;
 }
 .fine {
-  color: var(--forest-muted);
+  color: var(--deep-muted);
   font-size: 0.8125rem;
 }
 
@@ -121,19 +121,19 @@
   height: 44px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--lime);
+  border: 1px solid var(--deep-cta);
   border-radius: 50%;
-  color: var(--lime);
+  color: var(--deep-cta);
   margin-bottom: 20px;
 }
 .doneTitle {
   font-size: 1.6rem;
   letter-spacing: -0.03em;
-  color: var(--forest-ink);
+  color: var(--deep-ink);
   margin-bottom: 8px;
 }
 .doneBody {
-  color: var(--forest-muted);
+  color: var(--deep-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {

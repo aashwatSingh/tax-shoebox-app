@@ -1,0 +1,321 @@
+/* --------------------------------------------------------- category bars */
+
+.bars {
+  display: flex;
+  flex-direction: column;
+}
+.barRow,
+.restRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.bars li:last-child > * {
+  border-bottom: 0;
+}
+.barName {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.9375rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.barLine {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+.barTrack {
+  height: 12px;
+  display: flex;
+}
+.bar {
+  height: 100%;
+  background: var(--chart);
+  border-radius: 0 4px 4px 0;
+  transform-origin: left center;
+}
+.barValue {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: right;
+  min-width: 6.5rem;
+}
+.restRow {
+  grid-template-columns: 1fr auto;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.tip,
+.colTip {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  pointer-events: none;
+  opacity: 0;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  white-space: nowrap;
+  transition: opacity 140ms ease, transform 200ms var(--ease-out);
+}
+.tip {
+  right: 0;
+  bottom: calc(100% - 4px);
+  transform: translateY(4px);
+}
+.barRow:hover .tip,
+.barRow:focus-visible .tip {
+  opacity: 1;
+  transform: none;
+}
+.barRow:hover .barName {
+  color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .barRow {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'name value' 'bar bar';
+    row-gap: 8px;
+    padding: 12px 0;
+  }
+  .barName {
+    grid-area: name;
+  }
+  .barValue {
+    grid-area: value;
+    min-width: 0;
+  }
+  .barTrack {
+    grid-area: bar;
+    height: 10px;
+  }
+  .tip {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------- month columns */
+
+.columnsFig {
+  margin: 0;
+}
+.plot {
+  position: relative;
+  height: 220px;
+  padding-left: 44px;
+}
+.axis {
+  position: absolute;
+  inset: 0 0 26px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.grid {
+  position: relative;
+  border-top: 1px solid var(--line);
+  height: 0;
+}
+.grid > span {
+  position: absolute;
+  left: 0;
+  top: -0.62em;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  padding-right: 6px;
+}
+.columns {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+.col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+  border-radius: var(--radius-sm);
+}
+.colSlot {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.colBar {
+  width: min(24px, 62%);
+  background: var(--chart);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom center;
+  transition: filter 160ms ease;
+}
+.peak {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -4px);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.colLabel {
+  height: 26px;
+  display: flex;
+  align-items: flex-end;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.future {
+  color: var(--text-faint);
+  opacity: 0.6;
+}
+@media (max-width: 30rem) {
+  .colLabelRest {
+    display: none;
+  }
+  .plot {
+    padding-left: 38px;
+  }
+}
+.colTip {
+  bottom: calc(100% - 20px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+.colTip strong {
+  font-weight: 500;
+  opacity: 0.75;
+  font-size: 0.75rem;
+}
+.col:first-child .colTip {
+  left: 0;
+  transform: translate(0, 4px);
+}
+.col:last-child .colTip {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.col:hover .colTip,
+.col:focus-visible .colTip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.col:first-child:hover .colTip,
+.col:first-child:focus-visible .colTip,
+.col:last-child:hover .colTip,
+.col:last-child:focus-visible .colTip {
+  transform: none;
+}
+.col:hover .colBar,
+.col:focus-visible .colBar {
+  filter: brightness(1.12);
+}
+.col:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.table {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+}
+.table summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  width: fit-content;
+}
+.table summary:hover {
+  color: var(--accent);
+}
+.table table {
+  margin-top: 10px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  text-align: left;
+  font-weight: 400;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table thead th {
+  color: var(--text-faint);
+}
+.table thead th:last-child {
+  text-align: right;
+}
+
+/* Bars grow in once, on arrival. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes growX {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes growY {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .bar {
+    animation: growX 700ms var(--ease-out) both;
+  }
+  .colBar {
+    animation: growY 700ms var(--ease-out) both;
+  }
+  .bars li:nth-child(2) .bar,
+  .col:nth-child(2) .colBar {
+    animation-delay: 30ms;
+  }
+  .bars li:nth-child(3) .bar,
+  .col:nth-child(3) .colBar {
+    animation-delay: 60ms;
+  }
+  .bars li:nth-child(4) .bar,
+  .col:nth-child(4) .colBar {
+    animation-delay: 90ms;
+  }
+  .bars li:nth-child(5) .bar,
+  .col:nth-child(5) .colBar {
+    animation-delay: 120ms;
+  }
+  .bars li:nth-child(6) .bar,
+  .col:nth-child(n + 6) .colBar {
+    animation-delay: 150ms;
+  }
+}

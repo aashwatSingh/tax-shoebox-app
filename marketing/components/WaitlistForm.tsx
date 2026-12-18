@@ -13,7 +13,7 @@ const SEGMENTS = [
   { value: 'other', label: 'Something else' },
 ];
 
-/** Designed to sit on the forest-green closing block. */
+/** Designed to sit on the walnut closing block. */
 export function WaitlistForm({ id }: { id?: string }) {
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);

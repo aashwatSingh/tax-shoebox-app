@@ -14,6 +14,9 @@ export function SiteHeader() {
             <a href="#ways">Ways in</a>
             <a href="#sample">Sample</a>
             <a href="#faq">Questions</a>
+            <a href="/app" className={styles.navDemo}>
+              Demo
+            </a>
             <ThemeToggle />
           </nav>
         </div>

@@ -2,12 +2,12 @@ import { ReactNode } from 'react';
 import styles from './FeaturePanel.module.css';
 
 type Props = {
-  /** Mono meta row across the top of the lime block. */
+  /** Mono meta row across the top of the honey-oak block. */
   metaLeft: string;
   metaRight?: string;
-  /** The big word inside the lime block. */
+  /** The big word inside the honey-oak block. */
   title: string;
-  /** Mono meta row across the bottom of the lime block. */
+  /** Mono meta row across the bottom of the honey-oak block. */
   footLeft?: string;
   footRight?: string;
   /** Small mono kind label above the heading below the block. */
@@ -21,7 +21,7 @@ type Props = {
 };
 
 /**
- * A lime block with a huge word in it, and the explanation underneath —
+ * A honey-oak block with a huge word in it, and the explanation underneath —
  * the portfolio's project card. Flat: a 1px line, an 8px corner, no
  * shadow. The arrow only appears when the panel is actually a link, so it
  * never promises something that isn't there.

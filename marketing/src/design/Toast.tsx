@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 type ToastVariant = 'default' | 'success' | 'error';
@@ -27,6 +27,12 @@ export function useToast() {
 
 let idCounter = 0;
 
+// A toast with an action (Undo) gets longer to reach, and none closes while
+// the pointer or keyboard focus is on it.
+const PLAIN_MS = 5000;
+const ACTION_MS = 8000;
+const RESUME_MS = 3000;
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   // Server and the client's FIRST render must agree (both render nothing
@@ -35,6 +41,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // mismatch. Only flip this after mount, via an effect.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const dismiss = useCallback((id: string) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+  const schedule = useCallback(
+    (id: string, ms: number) => {
+      clearTimeout(timers.current.get(id));
+      timers.current.set(id, setTimeout(() => dismiss(id), ms));
+    },
+    [dismiss],
+  );
+  const hold = useCallback((id: string) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+  }, []);
 
   const show = useCallback<ToastContextValue['show']>((message, opts) => {
     const id = `toast-${++idCounter}`;
@@ -46,10 +70,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       onAction: opts?.onAction,
     };
     setToasts((prev) => [...prev, item]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 5000);
-  }, []);
+    schedule(id, item.onAction ? ACTION_MS : PLAIN_MS);
+  }, [schedule]);
 
   return (
     <ToastContext.Provider value={{ show }}>
@@ -61,7 +83,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             aria-atomic="true"
             style={{
               position: 'fixed',
-              bottom: 'var(--s-5)',
+              // The app shell raises this above the phone tab bar.
+              bottom: 'calc(var(--toast-offset, 0px) + var(--s-5))',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 'var(--z-toast)',
@@ -72,7 +95,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             }}
           >
             {toasts.map((t) => (
-              <div key={t.id} className="ts-toast" data-variant={t.variant}>
+              <div
+                key={t.id}
+                className="ts-toast"
+                data-variant={t.variant}
+                onMouseEnter={() => hold(t.id)}
+                onMouseLeave={() => schedule(t.id, RESUME_MS)}
+                onFocus={() => hold(t.id)}
+                onBlur={() => schedule(t.id, RESUME_MS)}
+              >
                 <span>{t.message}</span>
                 {t.actionLabel && t.onAction && (
                   <button
@@ -80,7 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     className="ts-toast-action"
                     onClick={() => {
                       t.onAction?.();
-                      setToasts((prev) => prev.filter((x) => x.id !== t.id));
+                      dismiss(t.id);
                     }}
                   >
                     {t.actionLabel}

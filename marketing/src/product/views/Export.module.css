@@ -1,0 +1,222 @@
+.yearPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.yearPick select {
+  height: 40px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--line-input);
+  border-radius: var(--radius);
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23977f69' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  appearance: none;
+  cursor: pointer;
+}
+.yearPick select:hover {
+  border-color: var(--accent);
+}
+
+.printTitle {
+  display: none;
+}
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.notices li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--warn) 10%, var(--surface));
+  border: 1px solid color-mix(in oklch, var(--warn) 30%, transparent);
+  font-size: 0.9375rem;
+}
+.notices svg {
+  color: var(--warn);
+  flex: none;
+  margin-top: 2px;
+}
+.notices a {
+  color: var(--warn-text);
+  font-weight: 500;
+}
+
+.empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 48px 24px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+.empty h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.empty p {
+  color: var(--text-muted);
+}
+
+.tableWrap {
+  margin-bottom: 40px;
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  min-width: 520px;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.table thead th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border-bottom-color: var(--line-strong);
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.table tbody th a {
+  color: var(--text);
+  text-decoration: none;
+}
+.table tbody th a:hover {
+  color: var(--accent);
+}
+.line {
+  width: 4.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.deductible {
+  font-weight: 500 !important;
+}
+.table tr[data-unc] th a,
+.table tr[data-unc] td {
+  color: var(--warn-text);
+}
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  border-top: 1px solid var(--line-strong);
+  font-weight: 500;
+  padding-top: 16px;
+}
+.footnotes {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+}
+
+.downloads {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--deep-line);
+  padding: clamp(28px, 4vw, 44px);
+}
+.downloads h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.downloads p {
+  color: var(--deep-muted);
+  margin-top: 8px;
+  max-width: 46ch;
+}
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ghost {
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--deep-line);
+  border-radius: var(--radius);
+  background: rgb(255 240 220 / 0.04);
+  color: var(--deep-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;
+}
+.ghost:hover:not(:disabled) {
+  border-color: var(--deep-cta);
+  background: rgb(255 240 220 / 0.08);
+}
+.ghost:focus-visible {
+  outline-color: var(--deep-cta);
+}
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 40rem) {
+  .buttons,
+  .buttons > * {
+    width: 100%;
+  }
+}
+
+.disclaimer {
+  margin-top: 20px;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+}
+
+/* Printing: just the title, the table and its notes. */
+@media print {
+  .printTitle {
+    display: block;
+    font-size: 18pt;
+    font-weight: 500;
+    margin-bottom: 16pt;
+  }
+  .downloads,
+  .yearPick,
+  .notices a {
+    display: none !important;
+  }
+  .table {
+    min-width: 0;
+    font-size: 10.5pt;
+  }
+  .table tbody th a {
+    color: #000;
+  }
+}

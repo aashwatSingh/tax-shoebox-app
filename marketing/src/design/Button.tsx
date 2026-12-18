@@ -1,6 +1,6 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'plain' | 'destructive' | 'deep';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> & {

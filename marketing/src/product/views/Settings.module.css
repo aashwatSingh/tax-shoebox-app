@@ -1,0 +1,70 @@
+.list {
+  border-top: 1px solid var(--line);
+  max-width: 980px;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 48px;
+  align-items: center;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 80px;
+}
+.text h2 {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.text p {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  max-width: 56ch;
+}
+.control {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-height: 44px;
+}
+.linkBtn {
+  height: 44px;
+  padding: 0 var(--s-5);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.plainLink {
+  align-self: center;
+  color: var(--accent);
+  font-size: 0.9375rem;
+}
+.dialogText {
+  color: var(--text-muted);
+}
+@media (max-width: 48rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .control {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 30rem) {
+  .control > button,
+  .control > a {
+    flex: 1 1 100%;
+  }
+}
+
+/* The section the demo pill links to gets a brief brass highlight. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes flash {
+    from {
+      background: color-mix(in oklch, var(--accent-wash) 70%, transparent);
+    }
+  }
+  .row:target {
+    animation: flash 1.6s ease-out;
+  }
+}

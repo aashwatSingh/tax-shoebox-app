@@ -1,5 +1,5 @@
 /* Landing page. Layout rhythm and proportions follow the portfolio site:
-   hero → numbered work → two-column about → forest call-to-action. */
+   hero → numbered work → two-column about → walnut call-to-action. */
 
 .skip {
   position: absolute;
@@ -31,7 +31,7 @@
 .meta,
 .heroFoot,
 .note,
-.forestMeta {
+.deepMeta {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 1px;
@@ -118,6 +118,28 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.secondary {
+  display: inline-flex;
+  gap: 28px;
+  align-items: center;
+  padding: 14px 19px;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: 5px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .heroFoot {
   border-top: 1px solid var(--line);
   padding: 20px 0;
@@ -202,7 +224,7 @@
   margin-bottom: 18px;
 }
 
-/* ------------------------------------------------- closing forest block */
+/* ------------------------------------------------- closing walnut block */
 
 .contactSection {
   padding-bottom: 12px;
@@ -213,15 +235,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 56px;
-  background: var(--forest);
-  color: var(--forest-ink);
+  background-color: var(--deep);
+  color: var(--deep-ink);
   padding: 55px;
   border-radius: 8px;
 }
 .contactCopy {
   max-width: 520px;
 }
-.forestMeta {
+.deepMeta {
   color: var(--wash);
 }
 .contact h2 {
@@ -232,7 +254,7 @@
   margin: 22px 0;
 }
 .contactCopy p:last-child {
-  color: var(--forest-muted);
+  color: var(--deep-muted);
   font-size: 1rem;
 }
 
@@ -332,6 +354,10 @@
     animation-delay: 90ms;
   }
 
+  .secondary > span {
+    display: inline-block;
+    transition: transform 320ms var(--ease-out);
+  }
   .primary > span {
     display: inline-block;
     transition: transform 320ms var(--ease-out);
@@ -366,5 +392,8 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .primary:hover > span {
     transform: translateY(4px);
+  }
+  .secondary:hover > span {
+    transform: translateX(4px);
   }
 }

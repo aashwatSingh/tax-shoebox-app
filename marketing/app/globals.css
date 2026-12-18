@@ -1,63 +1,82 @@
 /* =========================================================================
    Tax Shoebox — design tokens + primitive styles.
 
-   The look is taken from the portfolio site: a cool off-white page, a
-   near-black green ink, hairline lines, lime-green panels, Geist at medium
-   weight. Dark mode is a forest green with a lime accent. See
+   Walnut, honey oak and brass. The page is a quiet warm neutral; walnut is
+   the deep surface (app sidebar, phone tab bar, closing block) and is the
+   only place real grain appears; honey oak is the big panel color; brass is
+   the accent (links, focus, the wordmark period, active nav). See
    docs/DESIGN.md §2–3. Every color pair here was checked against WCAG AA
    with a real luminance calculation (docs/DESIGN.md §9), not by eye.
+
+   Token names are roles, not colors, so a re-theme only swaps values:
+   --wash is the big panel color, --deep is the closing/navigation surface,
+   --deep-cta is the button that sits on it.
 
    This file is the single source of truth. src/design/ primitives and the
    CSS modules reference these tokens and nothing else.
    ========================================================================= */
 
 :root {
-  /* Surfaces */
-  --bg: #f7f8fa;
-  --bg-sunk: #eef2ee;
-  --surface: #ffffff;
-  --surface-raised: #f7f8fa;
+  /* Surfaces — a warm neutral, low chroma, not cream */
+  --bg: #f6f3ef;
+  --bg-sunk: #ede7df;
+  --surface: #fdfbf8;
+  --surface-raised: #f6f3ef;
 
-  /* Ink */
-  --text: #19241f;
-  --text-muted: #53635a;
-  --text-faint: #617069; /* labels and metadata; still ≥4.5:1 */
+  /* Ink — walnut-dark, never pure black */
+  --text: #2b1d14;
+  --text-muted: #67554a;
+  --text-faint: #725f50; /* labels and metadata; still ≥4.5:1 */
 
   /* Structure. --line is decorative; --line-input is the 3:1 boundary used
      on form controls so a field is findable without relying on its fill. */
-  --line: #d7ded9;
-  --line-strong: #b1bfb5;
-  --line-input: #7d8f84;
+  --line: #e2d9ce;
+  --line-strong: #c7b8a6;
+  --line-input: #8c7864;
 
-  /* Accent — green. Links, focus, hover, the period in the wordmark. */
-  --accent: #487621;
-  --accent-hover: #355c19;
-  --accent-wash: #bbec88;
+  /* Accent — brass. Links, focus, hover, the period in the wordmark. */
+  --accent: #87621d;
+  --accent-hover: #6c4d14;
+  --accent-wash: #efdfba;
   --on-accent: #ffffff;
 
-  /* Lime panels (feature panels, the year total) keep their color in both
-     themes; the forest block is the closing call-to-action. */
-  --wash: #bbec88;
-  --wash-ink: #203d29;
-  --forest: #1b3026;
-  --forest-ink: #f2f6ef;
-  --forest-muted: #b5c5bb;
-  --lime: #b8f36a;
-  --lime-hover: #d0ff98;
-  --lime-ink: #203025;
+  /* Honey-oak panels keep their color in both themes. */
+  --wash: #d9a862;
+  --wash-ink: #2f1d0e;
+
+  /* Walnut: the deep surface, with a brass button on it. */
+  --deep: #2a1b12;
+  --deep-ink: #f5ece1;
+  --deep-muted: #cdb7a2;
+  --deep-line: rgb(226 182 94 / 0.22);
+  --deep-cta: #e2b65e;
+  --deep-cta-hover: #efc97f;
+  --deep-cta-ink: #24170b;
+
+  /* Charts: one data color (run through the dataviz palette validator:
+     lightness band, chroma floor, ≥3:1 on --surface) and a track behind it. */
+  --chart: #9b6f25;
+  --chart-track: #efe6d8;
 
   /* Semantic. Each means exactly one thing:
      positive = confirmed deductible, warn = needs your review,
      negative = a real error. --warn is for icon fills only; --warn-text is
-     the darker value that is legal as text. */
-  --positive: #1c7a4f;
+     the darker value that is legal as text. Warn is a burnt orange so it
+     never reads as the brass accent. */
+  --positive: #2f6a3e;
   --on-positive: #ffffff;
-  --warn: #b97a0a;
-  --warn-text: #8a5600;
-  --negative: #b3261e;
+  --warn: #c8661a;
+  --warn-text: #9b4a08;
+  --negative: #a3302a;
   --on-negative: #ffffff;
 
-  --scrim: oklch(0.22 0.03 150 / 0.5);
+  --scrim: oklch(0.2 0.03 55 / 0.5);
+
+  /* Wood grain, drawn by the browser from SVG noise stretched along one
+     axis (no image files). Dark streaks plus faint light figure. Horizontal
+     for wide blocks, vertical for the sidebar. Tiles seamlessly. */
+  --grain-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0028 0.105' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0 0.01 1.35 0 0 0 -0.56'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0044800000000000005 0.0735' numOctaves='3' seed='15' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.74 0 0 0 0 0.5 0 -0.7 0 0 0.27'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' filter='url(%23l)'/%3E%3C/svg%3E");
+  --grain-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='1200'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.105 0.0028' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0 0.01 1.35 0 0 0 -0.56'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.168 0.00196' numOctaves='3' seed='27' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.74 0 0 0 0 0.5 0 -0.7 0 0 0.27'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' filter='url(%23l)'/%3E%3C/svg%3E");
 
   /* Type — Geist, one family. Mono is for IDs and metadata, never money. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -83,8 +102,8 @@
 
   /* Shadows are physical: a tight contact shadow, never a glow. Only
      floating layers (menu, toast, dialog) use one. */
-  --shadow-1: 0 1px 2px oklch(0.24 0.02 150 / 0.06), 0 1px 1px oklch(0.24 0.02 150 / 0.04);
-  --shadow-2: 0 2px 4px oklch(0.24 0.02 150 / 0.07), 0 8px 20px oklch(0.24 0.02 150 / 0.08);
+  --shadow-1: 0 1px 2px oklch(0.25 0.03 55 / 0.07), 0 1px 1px oklch(0.25 0.03 55 / 0.05);
+  --shadow-2: 0 2px 4px oklch(0.25 0.03 55 / 0.08), 0 10px 24px oklch(0.25 0.03 55 / 0.1);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -106,60 +125,97 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #111b16;
-  --bg-sunk: #0c140f;
-  --surface: #19271f;
-  --surface-raised: #213328;
-  --text: #edf4ee;
-  --text-muted: #b4c5b9;
-  --text-faint: #a0b2a6;
-  --line: #34483a;
-  --line-strong: #5e7867;
-  --line-input: #66806f;
-  --accent: #bbec88;
-  --accent-hover: #d0ffab;
-  --accent-wash: #293e23;
-  --on-accent: #162310;
-  --positive: #6fd6a2;
-  --on-positive: #06231a;
-  --warn: #e7c074;
-  --warn-text: #e7c074;
-  --negative: #f2948c;
+  --bg: #15100c;
+  --bg-sunk: #0f0b08;
+  --surface: #1e1712;
+  --surface-raised: #271e17;
+  --text: #f4ebe1;
+  --text-muted: #cbb9a7;
+  --text-faint: #b3a08d;
+  --line: #382b21;
+  --line-strong: #5a4636;
+  --line-input: #7e6853;
+  --accent: #e3bb68;
+  --accent-hover: #f0cd88;
+  --accent-wash: #3b2c15;
+  --on-accent: #1d1409;
+  --deep: #2d1d13;
+  --chart: #b8873f;
+  --chart-track: #2c2219;
+  --positive: #7fcf95;
+  --on-positive: #0b2414;
+  --warn: #f0a35e;
+  --warn-text: #f0a35e;
+  --negative: #f2958a;
   --on-negative: #2a0d0b;
-  --scrim: oklch(0.1 0.02 150 / 0.6);
-  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3);
-  --shadow-2: 0 2px 4px oklch(0 0 0 / 0.3), 0 8px 20px oklch(0 0 0 / 0.35);
+  --scrim: oklch(0.08 0.02 55 / 0.62);
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.35);
+  --shadow-2: 0 2px 4px oklch(0 0 0 / 0.35), 0 10px 24px oklch(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
 /* No saved choice → follow the system. A saved choice (data-theme) wins. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #111b16;
-    --bg-sunk: #0c140f;
-    --surface: #19271f;
-    --surface-raised: #213328;
-    --text: #edf4ee;
-    --text-muted: #b4c5b9;
-    --text-faint: #a0b2a6;
-    --line: #34483a;
-    --line-strong: #5e7867;
-    --line-input: #66806f;
-    --accent: #bbec88;
-    --accent-hover: #d0ffab;
-    --accent-wash: #293e23;
-    --on-accent: #162310;
-    --positive: #6fd6a2;
-    --on-positive: #06231a;
-    --warn: #e7c074;
-    --warn-text: #e7c074;
-    --negative: #f2948c;
+    --bg: #15100c;
+    --bg-sunk: #0f0b08;
+    --surface: #1e1712;
+    --surface-raised: #271e17;
+    --text: #f4ebe1;
+    --text-muted: #cbb9a7;
+    --text-faint: #b3a08d;
+    --line: #382b21;
+    --line-strong: #5a4636;
+    --line-input: #7e6853;
+    --accent: #e3bb68;
+    --accent-hover: #f0cd88;
+    --accent-wash: #3b2c15;
+    --on-accent: #1d1409;
+    --deep: #2d1d13;
+    --chart: #b8873f;
+    --chart-track: #2c2219;
+    --positive: #7fcf95;
+    --on-positive: #0b2414;
+    --warn: #f0a35e;
+    --warn-text: #f0a35e;
+    --negative: #f2958a;
     --on-negative: #2a0d0b;
-    --scrim: oklch(0.1 0.02 150 / 0.6);
-    --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3);
-    --shadow-2: 0 2px 4px oklch(0 0 0 / 0.3), 0 8px 20px oklch(0 0 0 / 0.35);
+    --scrim: oklch(0.08 0.02 55 / 0.62);
+    --shadow-1: 0 1px 2px oklch(0 0 0 / 0.35);
+    --shadow-2: 0 2px 4px oklch(0 0 0 / 0.35), 0 10px 24px oklch(0 0 0 / 0.4);
     color-scheme: dark;
   }
+}
+
+/* Paper is white whatever the screen theme: print in light ink. The extra
+   :root selectors outrank both dark-theme blocks. */
+@media print {
+  :root:root:root {
+    --bg: #ffffff;
+    --bg-sunk: #ffffff;
+    --surface: #ffffff;
+    --text: #1d1510;
+    --text-muted: #4a3c32;
+    --text-faint: #5a4a3d;
+    --line: #d9d0c5;
+    --line-strong: #a89886;
+    --accent: #6c4d14;
+    --warn: #9b4a08;
+    --warn-text: #7a3a06;
+    color-scheme: light;
+  }
+}
+
+/* Walnut surface: base color under the grain tile. */
+.ts-walnut {
+  background-color: var(--deep);
+  background-image: var(--grain-h);
+  color: var(--deep-ink);
+}
+.ts-walnut-v {
+  background-color: var(--deep);
+  background-image: var(--grain-v);
+  color: var(--deep-ink);
 }
 
 /* ------------------------------------------------------------------ base */
@@ -255,6 +311,19 @@ input[type='checkbox'] {
   font-variant-numeric: tabular-nums;
 }
 
+/* Present for screen readers, invisible on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--page);
@@ -299,7 +368,7 @@ input[type='checkbox'] {
 }
 
 /* ---- Button ----
-   Primary is ink-filled and turns green on hover, exactly like the
+   Primary is ink-filled and turns brass on hover, exactly like the
    portfolio's "Explore my work". One primary per view. */
 .ts-btn {
   display: inline-flex;
@@ -356,6 +425,18 @@ input[type='checkbox'] {
 }
 .ts-btn-destructive:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+/* Brass, for buttons that sit on walnut. */
+.ts-btn-deep {
+  background: var(--deep-cta);
+  color: var(--deep-cta-ink);
+}
+.ts-btn-deep:hover:not(:disabled) {
+  background: var(--deep-cta-hover);
+}
+.ts-btn-deep:focus-visible {
+  outline-color: var(--deep-cta);
 }
 
 .ts-spinner {

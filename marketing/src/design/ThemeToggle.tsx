@@ -9,7 +9,7 @@ import styles from './ThemeToggle.module.css';
  * A click saves the choice; the inline script in app/layout.tsx applies it
  * before paint on the next visit.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ tone = 'default', compact = false }: { tone?: 'default' | 'deep'; compact?: boolean }) {
   function toggle() {
     const root = document.documentElement;
     const explicit = root.getAttribute('data-theme');
@@ -26,7 +26,12 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" className={styles.toggle} onClick={toggle} aria-label="Switch between light and dark theme">
+    <button
+      type="button"
+      className={`${styles.toggle} ${tone === 'deep' ? styles.deep : ''} ${compact ? styles.compact : ''}`}
+      onClick={toggle}
+      aria-label="Switch between light and dark theme"
+    >
       <span className={`${styles.icon} ${styles.toDark}`} aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />

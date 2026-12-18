@@ -1,0 +1,175 @@
+/* The desk: walnut with grain, the receipt resting on it. */
+.desk {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--deep-line);
+  min-height: 420px;
+  padding: clamp(24px, 4vw, 48px) 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+@media (max-width: 48rem) {
+  .desk {
+    min-height: 0;
+    padding: 22px 16px;
+  }
+}
+
+/* --------------------------------------------------------------- paper */
+
+/* The shadow lives on a wrapper: clip-path on the slip would cut it off.
+   A contact shadow: the slip is a physical object resting on the desk. */
+.paperWrap {
+  width: min(300px, 100%);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)) drop-shadow(0 10px 18px rgb(0 0 0 / 0.32));
+  transform: rotate(-1.2deg);
+}
+.paper {
+  --ink: #2f2620;
+  --ink-soft: #6e6156;
+  margin: 0;
+  padding: 26px 22px 34px;
+  background: #fbf8f1;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  /* Torn-off bottom edge. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 8px),
+    95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px),
+    65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px),
+    35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px),
+    5% 100%, 0 calc(100% - 8px)
+  );
+}
+.paperVendor {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paperMeta {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  margin-top: 4px;
+}
+.paper hr {
+  border: 0;
+  border-top: 1px dashed #b9ab9b;
+  margin: 14px 0;
+}
+.paper li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.paper li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paperTotal {
+  font-weight: 700;
+  font-size: 13.5px;
+  margin-top: 6px;
+}
+.paperPay {
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+.paperThanks {
+  margin-top: 18px;
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------- photo / file */
+
+.photoLink {
+  display: block;
+  max-width: 100%;
+  cursor: zoom-in;
+  border-radius: var(--radius-sm);
+}
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: min(70vh, 720px);
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 10px 22px rgb(0 0 0 / 0.35);
+}
+@media (max-width: 48rem) {
+  .photo {
+    max-height: 40vh;
+  }
+}
+.photoLoading {
+  width: min(300px, 80%);
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-sm);
+  opacity: 0.25;
+}
+.fileCard {
+  width: min(320px, 100%);
+  padding: 32px 24px;
+  border-radius: var(--radius);
+  background: #fbf8f1;
+  color: #2f2620;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 10px 22px rgb(0 0 0 / 0.35);
+}
+.fileCard svg {
+  color: #87621d;
+  margin-bottom: 6px;
+}
+.fileName {
+  font-weight: 500;
+  word-break: break-all;
+}
+.fileNote {
+  color: #6e6156;
+  font-size: 0.875rem;
+}
+.fileOpen {
+  margin-top: 10px;
+  color: #6c4d14;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(14px) rotate(-3deg);
+    }
+  }
+  .paperWrap {
+    animation: settle 520ms var(--ease-out) both;
+  }
+}
+
+/* Phones: a smaller slip, so the form starts on the first screen.
+   (After the base rules, so it wins.) */
+@media (max-width: 48rem) {
+  .paperWrap {
+    width: min(236px, 100%);
+  }
+  .paper {
+    font-size: 10.5px;
+    padding: 18px 16px 26px;
+  }
+}
