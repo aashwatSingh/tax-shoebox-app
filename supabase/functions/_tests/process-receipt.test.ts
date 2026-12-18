@@ -161,6 +161,14 @@ for (const [label, path] of [
   ['a parent-directory hop', `${ALICE}/../${BOB}/bobs-receipt.jpg`],
   ['the bucket root', 'loose-file.jpg'],
   ['a backslash path', `${ALICE}\\..\\${BOB}\\x.jpg`],
+  // The URL parser turns these into "..", so they must not get through
+  ['a percent-encoded parent hop (%2e%2e)', `${ALICE}/%2e%2e/${BOB}/bobs-receipt.jpg`],
+  ['a mixed-case encoded hop (.%2E)', `${ALICE}/.%2E/${BOB}/bobs-receipt.jpg`],
+  ['an encoded slash (%2F)', `${ALICE}/..%2F${BOB}%2Fbobs-receipt.jpg`],
+  ['a query string', `${ALICE}/x.jpg?/../../${BOB}/bobs-receipt.jpg`],
+  ['a fragment', `${ALICE}/x.jpg#`],
+  ['a dot-only file name', `${ALICE}/...`],
+  ['a nested folder', `${ALICE}/sub/x.jpg`],
 ] as const) {
   test(`image_path pointing at ${label} is refused before any download`, async () => {
     const { db, handler, mindee } = setup();

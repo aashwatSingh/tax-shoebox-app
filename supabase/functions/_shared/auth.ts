@@ -61,14 +61,22 @@ export function canAccessReceipt(caller: Caller, receiptUserId: string): boolean
 
 // receipts.image_path is writable by the receipt's owner (receipts RLS), and
 // the service role can read every user's folder. Before a function downloads
-// a path with the service role, require it to sit inside the owner's own
-// folder: "<user_id>/<file>", no empty, "." or ".." segments, no backslashes.
+// a path with the service role, require it to be exactly "<user_id>/<file>"
+// with a file name from a strict allowlist.
+//
+// An allowlist, not a blocklist: storage-js pastes the path into the request
+// URL unencoded, and the URL parser treats percent-encoded dot segments
+// ("%2e%2e") as "..", so "<me>/%2e%2e/<victim>/x.jpg" would pass a check for
+// literal ".." and still fetch the victim's file. The allowlist also rules
+// out "?", "#" and "\". Legitimate paths are "<user_id>/<receipt_id>.<ext>"
+// (app thumbnails add "_thumb"); the file name must start with a letter or
+// digit, which also rules out "." and "..".
+const STORAGE_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9]+)?$/;
+
 export function isOwnStoragePath(path: unknown, userId: string): boolean {
   if (typeof path !== 'string' || !userId) return false;
-  if (path.includes('\\')) return false;
   const segments = path.split('/');
-  if (segments.length < 2 || segments[0] !== userId) return false;
-  return segments.every((s) => s !== '' && s !== '.' && s !== '..');
+  return segments.length === 2 && segments[0] === userId && STORAGE_FILE_RE.test(segments[1]);
 }
 
 const UUID_RE =
