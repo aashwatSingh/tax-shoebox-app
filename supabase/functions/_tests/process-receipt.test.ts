@@ -156,6 +156,24 @@ test('internal service-role call is accepted and charged to the owner', async ()
   assert.equal(db.quotaCalls('ocr')[0].args.p_user_id, ALICE);
 });
 
+for (const [label, path] of [
+  ["another user's folder", `${BOB}/bobs-receipt.jpg`],
+  ['a parent-directory hop', `${ALICE}/../${BOB}/bobs-receipt.jpg`],
+  ['the bucket root', 'loose-file.jpg'],
+  ['a backslash path', `${ALICE}\\..\\${BOB}\\x.jpg`],
+] as const) {
+  test(`image_path pointing at ${label} is refused before any download`, async () => {
+    const { db, handler, mindee } = setup();
+    db.storageObjects[`${BOB}/bobs-receipt.jpg`] = new Blob(['bob']);
+    db.receipt(RECEIPT).image_path = path; // owner-writable through receipts RLS
+    const { result: res } = await captureErrors(() => handler(post({ receipt_id: RECEIPT }, 'alice-jwt')));
+    assert.equal(res.status, 400);
+    assert.equal(mindee.calls.length, 0);
+    assert.equal(db.quotaCalls('ocr').length, 0);
+    assert.equal(db.receipt(RECEIPT).ocr_status, 'pending');
+  });
+}
+
 test('malformed receipt_id is a 400, not a database error', async () => {
   const { handler } = setup();
   const res = await handler(post({ receipt_id: "x' or 1=1" }, 'alice-jwt'));

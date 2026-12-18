@@ -59,6 +59,18 @@ export function canAccessReceipt(caller: Caller, receiptUserId: string): boolean
   return caller.kind === 'service' || caller.userId === receiptUserId;
 }
 
+// receipts.image_path is writable by the receipt's owner (receipts RLS), and
+// the service role can read every user's folder. Before a function downloads
+// a path with the service role, require it to sit inside the owner's own
+// folder: "<user_id>/<file>", no empty, "." or ".." segments, no backslashes.
+export function isOwnStoragePath(path: unknown, userId: string): boolean {
+  if (typeof path !== 'string' || !userId) return false;
+  if (path.includes('\\')) return false;
+  const segments = path.split('/');
+  if (segments.length < 2 || segments[0] !== userId) return false;
+  return segments.every((s) => s !== '' && s !== '.' && s !== '..');
+}
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

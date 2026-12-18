@@ -19,7 +19,12 @@
 // =========================================================================
 
 import { errorResponse, handleCors, jsonResponse } from '../_shared/cors.ts';
-import { authenticateCaller, canAccessReceipt, isUuid } from '../_shared/auth.ts';
+import {
+  authenticateCaller,
+  canAccessReceipt,
+  isOwnStoragePath,
+  isUuid,
+} from '../_shared/auth.ts';
 import { consumeDailyQuota } from '../_shared/quota.ts';
 import {
   type ParsedReceipt,
@@ -105,6 +110,15 @@ export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
 
     if (!receipt.image_path) {
       return errorResponse('Receipt has no image to process', 400);
+    }
+    // The owner can write image_path; without this a user could point it at
+    // another user's file and have the service role read it for them.
+    if (!isOwnStoragePath(receipt.image_path, receipt.user_id)) {
+      console.error('[process-receipt] image_path outside owner folder', {
+        receiptId,
+        imagePath: receipt.image_path,
+      });
+      return errorResponse('Receipt image is invalid', 400);
     }
 
     // 2. Re-run guard. `force` only counts when the owner sends it.
