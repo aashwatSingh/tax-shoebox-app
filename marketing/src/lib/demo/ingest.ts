@@ -2,7 +2,7 @@
 
 import { localDateString } from '../ledger/summary.ts';
 import type { Receipt, ReceiptSource } from '../ledger/types.ts';
-import { putImage } from './images.ts';
+import { putImage, SAFE_TYPES } from './images.ts';
 import { addReceipts } from './store.ts';
 
 // Turns files from a drop, paste, file picker or camera into receipts. In
@@ -12,13 +12,21 @@ import { addReceipts } from './store.ts';
 // call go instead.
 
 export const MAX_BYTES = 20 * 1024 * 1024;
-export const ACCEPT = 'image/*,application/pdf';
+// Raster images and PDFs only (SAFE_TYPES, in images.ts).
+export const ACCEPT =
+  'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif,application/pdf';
 const MAX_EDGE = 2400;
 
 export type Rejected = { name: string; reason: string };
 
-function isAccepted(f: File) {
-  return f.type.startsWith('image/') || f.type === 'application/pdf' || /\.(heic|heif|pdf)$/i.test(f.name);
+/** The type to store the file under, or null to reject it. Some systems send
+ *  HEIC and PDF with no type at all, so those fall back to the extension. */
+function safeType(f: File): string | null {
+  if (SAFE_TYPES.has(f.type)) return f.type;
+  if (f.type) return null;
+  const ext = /\.(heic|heif|pdf)$/i.exec(f.name)?.[1].toLowerCase();
+  if (ext === 'pdf') return 'application/pdf';
+  return ext ? `image/${ext}` : null;
 }
 
 /**
@@ -27,7 +35,7 @@ function isAccepted(f: File) {
  * keep the original when it can't (HEIC outside Safari, PDFs).
  */
 async function shrink(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
@@ -59,15 +67,18 @@ export async function ingestFiles(files: File[], source: ReceiptSource): Promise
 
   for (const file of files) {
     const name = file.name && file.name !== 'image.png' ? file.name : 'Pasted image';
-    if (!isAccepted(file)) {
-      rejected.push({ name, reason: 'not an image or PDF' });
+    const type = safeType(file);
+    if (!type) {
+      rejected.push({ name, reason: 'not a photo or PDF' });
       continue;
     }
     if (file.size > MAX_BYTES) {
       rejected.push({ name, reason: 'larger than 20 MB' });
       continue;
     }
-    const blob = await shrink(file);
+    const shrunk = await shrink(file);
+    // Stored under a type from the allowlist, never one the file claims.
+    const blob = new Blob([shrunk], { type: shrunk === file ? type : 'image/jpeg' });
     const imageId = newId();
     try {
       await putImage(imageId, blob);
@@ -90,7 +101,7 @@ export async function ingestFiles(files: File[], source: ReceiptSource): Promise
       notes: '',
       status: 'needs_review',
       source,
-      image: { id: imageId, name, type: blob.type || file.type },
+      image: { id: imageId, name, type: blob.type },
       items: [],
       payment: null,
       createdAt: stamp,
