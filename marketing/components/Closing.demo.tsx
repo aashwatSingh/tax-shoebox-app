@@ -1,4 +1,5 @@
 import styles from '../app/page.module.css';
+import { SOURCE_URL } from '../src/site';
 
 const STEPS = [
   {
@@ -33,6 +34,9 @@ export function Closing() {
               nothing online. The steps here describe the backend, which isn&apos;t connected to the
               demo.
             </p>
+            <a className={styles.deepLink} href={SOURCE_URL}>
+              Read the code on GitHub <span aria-hidden="true">→</span>
+            </a>
           </div>
           <ol className={styles.steps}>
             {STEPS.map((step) => (

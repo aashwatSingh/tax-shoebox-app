@@ -1,4 +1,4 @@
-import { isDemoSite } from '../src/site';
+import { isDemoSite, SOURCE_URL } from '../src/site';
 import { Wordmark } from './Wordmark';
 import styles from './SiteChrome.module.css';
 
@@ -15,6 +15,7 @@ export function SiteFooter() {
             <a href="#ways">Ways in</a>
             <a href="#faq">Questions</a>
             {isDemoSite ? <a href="#built">How it works</a> : <a href="#waitlist">Join the waitlist</a>}
+            {isDemoSite && <a href={SOURCE_URL}>Source on GitHub</a>}
           </nav>
         </div>
         <p className={styles.copyright}>© {new Date().getFullYear()} Tax Shoebox</p>

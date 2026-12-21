@@ -253,11 +253,18 @@
   letter-spacing: -0.035em;
   margin: 22px 0;
 }
-.contactCopy p:last-child {
+.contactCopy > p:not(.deepMeta) {
   color: var(--deep-muted);
   font-size: 1rem;
 }
 
+.deepLink {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--deep-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .steps {
   display: grid;
   gap: 22px;

@@ -25,6 +25,15 @@ test('from the landing page to a confirmed receipt', async ({ page }) => {
   await expect(page.getByText('Blue Bottle Coffee')).toHaveCount(0);
 });
 
+test('the landing page links to the source code', async ({ page }) => {
+  await page.goto('./');
+  const links = page.getByRole('link', { name: /github/i });
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('href', 'https://github.com/aashwatSingh/tax-shoebox-app');
+  }
+});
+
 test('the Schedule C export downloads and adds up', async ({ page }) => {
   await page.goto('./app/export/');
   const download = page.waitForEvent('download');
