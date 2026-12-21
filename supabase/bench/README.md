@@ -16,6 +16,9 @@ raw merchant names as they appear on statements, like `AMAZON.COM*P71Q43B63 A`.
 | 20% of vendors | 73.0% | 73.1% |
 | 30% of vendors | 64.0% | 63.4% |
 
+The cache also got smaller: 8,633 entries under the old rule, 7,085 now (18% fewer), with no
+increase in vendors whose receipts fall in mixed merchant categories (3.0% before and after).
+
 An unsure answer (confidence under 0.7) isn't shared, so that vendor is asked about again on
 every receipt. How often Claude is unsure decides the real number, and `live.ts` measures it.
 **It hasn't been run yet**, so there is no cost or accuracy result here.
