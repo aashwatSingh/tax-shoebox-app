@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 import { useToast } from '../design/Toast';
 import { ingestFiles } from '../lib/demo/ingest.ts';
+import { receiptHref } from './links';
 import type { Receipt, ReceiptSource } from '../lib/ledger/types.ts';
 
 /** Adds files as receipts and says what happened, with a Review shortcut. */
@@ -18,7 +19,7 @@ export function useIngest() {
       if (added.length) {
         toast.show(added.length === 1 ? 'Receipt added. It needs a quick look.' : `${added.length} receipts added.`, {
           actionLabel: 'Review',
-          onAction: () => router.push(`/app/receipts/${added[0].id}`),
+          onAction: () => router.push(receiptHref(added[0].id)),
         });
       }
       if (rejected.length) {

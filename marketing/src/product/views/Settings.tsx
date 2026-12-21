@@ -8,6 +8,7 @@ import { SegmentedControl } from '../../design/SegmentedControl';
 import { useToast } from '../../design/Toast';
 import { clearEverything, resetToSample, useLedger } from '../../lib/demo/store.ts';
 import { PageHead } from '../bits';
+import { isDemoSite } from '../../site';
 import styles from './Settings.module.css';
 
 type Theme = 'system' | 'light' | 'dark';
@@ -94,20 +95,22 @@ export function SettingsView() {
           </div>
         </section>
 
-        <section className={styles.row}>
-          <div className={styles.text}>
-            <h2>Account</h2>
-            <p>
-              Accounts aren&apos;t open yet. When they are, you&apos;ll sign in with your email, receipts will be read
-              automatically, and everything will sync between your phone and computer.
-            </p>
-          </div>
-          <div className={styles.control}>
-            <Link href="/#waitlist" className={`ts-btn ts-btn-secondary ${styles.linkBtn}`}>
-              Join the waitlist
-            </Link>
-          </div>
-        </section>
+        {!isDemoSite && (
+          <section className={styles.row}>
+            <div className={styles.text}>
+              <h2>Account</h2>
+              <p>
+                Accounts aren&apos;t open yet. When they are, you&apos;ll sign in with your email, receipts will be read
+                automatically, and everything will sync between your phone and computer.
+              </p>
+            </div>
+            <div className={styles.control}>
+              <Link href="/#waitlist" className={`ts-btn ts-btn-secondary ${styles.linkBtn}`}>
+                Join the waitlist
+              </Link>
+            </div>
+          </section>
+        )}
 
         <section className={styles.row}>
           <div className={styles.text}>
@@ -119,7 +122,7 @@ export function SettingsView() {
           </div>
           <div className={styles.control}>
             <Link href="/" className={styles.plainLink}>
-              taxshoebox.com
+              About Tax Shoebox
             </Link>
           </div>
         </section>

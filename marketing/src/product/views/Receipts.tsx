@@ -17,6 +17,7 @@ import {
 import type { ReceiptStatus } from '../../lib/ledger/types.ts';
 import { CategoryLabel, Kbd, LinkButton, LoadingBlock, PageHead, StatusBadge } from '../bits';
 import { PlusIcon, SearchIcon } from '../icons';
+import { receiptHref } from '../links';
 import styles from './Receipts.module.css';
 
 const STATUS_OPTIONS = [
@@ -221,14 +222,14 @@ export function ReceiptsView() {
                   data-personal={!r.isBusiness || undefined}
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest('a')) return;
-                    router.push(`/app/receipts/${r.id}`);
+                    router.push(receiptHref(r.id));
                   }}
                 >
                   <td role="cell" className={styles.date}>
                     {formatDate(r.date, { year: false })}
                   </td>
                   <td role="cell" className={styles.vendor}>
-                    <Link href={`/app/receipts/${r.id}`}>{r.vendor || <em>Untitled receipt</em>}</Link>
+                    <Link href={receiptHref(r.id)}>{r.vendor || <em>Untitled receipt</em>}</Link>
                     {r.notes && <span className={styles.notes}>{r.notes}</span>}
                   </td>
                   <td role="cell" className={styles.category}>

@@ -112,8 +112,8 @@ type Props = {
 
 /**
  * The one text primitive. Every heading/body/label in the app goes through
- * this rather than a raw <h1>/<p> with inline styles, so the type scale in
- * docs/DESIGN.md §3 has exactly one place it's defined.
+ * this rather than a raw <h1>/<p> with inline styles, so the type scale has
+ * exactly one place it's defined.
  */
 export function Text({
   variant = 'body',

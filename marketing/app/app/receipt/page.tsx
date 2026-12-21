@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
-import { ReviewView } from '../../../../src/product/views/Review';
+import { Suspense } from 'react';
+import { LoadingBlock } from '../../../src/product/bits';
+import { ReviewView } from '../../../src/product/views/Review';
 
 export const metadata: Metadata = { title: 'Review receipt' };
 
 export default function ReviewPage() {
-  return <ReviewView />;
+  // The view reads ?id= from the URL (useSearchParams).
+  return (
+    <Suspense fallback={<LoadingBlock rows={6} />}>
+      <ReviewView />
+    </Suspense>
+  );
 }

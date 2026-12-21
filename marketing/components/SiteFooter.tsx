@@ -1,3 +1,4 @@
+import { isDemoSite } from '../src/site';
 import { Wordmark } from './Wordmark';
 import styles from './SiteChrome.module.css';
 
@@ -13,7 +14,7 @@ export function SiteFooter() {
           <nav className={styles.footerLinks} aria-label="Footer">
             <a href="#ways">Ways in</a>
             <a href="#faq">Questions</a>
-            <a href="#waitlist">Join the waitlist</a>
+            {isDemoSite ? <a href="#built">How it works</a> : <a href="#waitlist">Join the waitlist</a>}
           </nav>
         </div>
         <p className={styles.copyright}>© {new Date().getFullYear()} Tax Shoebox</p>

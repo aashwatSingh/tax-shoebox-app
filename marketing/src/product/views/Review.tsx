@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../design/Button';
 import { Toggle } from '../../design/Toggle';
@@ -22,6 +22,7 @@ import { LOW_CONFIDENCE, type Receipt } from '../../lib/ledger/types.ts';
 import { Kbd, LinkButton, LoadingBlock, StatusBadge } from '../bits';
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon, TrashIcon } from '../icons';
 import { ReceiptVisual } from '../ReceiptVisual';
+import { receiptHref } from '../links';
 import styles from './Review.module.css';
 
 const SOURCE_LABEL: Record<Receipt['source'], string> = {
@@ -33,7 +34,7 @@ const SOURCE_LABEL: Record<Receipt['source'], string> = {
 };
 
 export function ReviewView() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get('id');
   const ledger = useLedger();
 
   if (!ledger) return <LoadingBlock rows={6} />;
@@ -116,7 +117,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
       const to = e.key === 'j' ? next : e.key === 'k' ? prev : null;
       if (to) {
         e.preventDefault();
-        router.push(`/app/receipts/${to}`);
+        router.push(receiptHref(to));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -162,7 +163,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
     const after = nextToReview(sorted, receipt.id);
     if (after) {
       toast.show('Confirmed. Here’s the next one.', { variant: 'success' });
-      router.push(`/app/receipts/${after}`);
+      router.push(receiptHref(after));
     } else {
       toast.show('All caught up. Every receipt is reviewed.', { variant: 'success' });
       router.push('/app/receipts');
@@ -180,7 +181,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
     const removed = removeReceipt(receipt.id);
     if (!removed) return;
     toast.show('Receipt deleted.', { actionLabel: 'Undo', onAction: () => restoreReceipt(removed) });
-    router.push(next ? `/app/receipts/${next}` : prev ? `/app/receipts/${prev}` : '/app/receipts');
+    router.push(next ? receiptHref(next) : prev ? receiptHref(prev) : '/app/receipts');
   }
 
   const cat = categoryById(categoryId);
@@ -200,7 +201,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
             type="button"
             className={styles.step}
             disabled={!prev || dirty}
-            onClick={() => prev && router.push(`/app/receipts/${prev}`)}
+            onClick={() => prev && router.push(receiptHref(prev))}
             aria-label="Previous receipt"
             title={dirty ? 'Save or confirm first' : 'Previous (K)'}
           >
@@ -210,7 +211,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
             type="button"
             className={styles.step}
             disabled={!next || dirty}
-            onClick={() => next && router.push(`/app/receipts/${next}`)}
+            onClick={() => next && router.push(receiptHref(next))}
             aria-label="Next receipt"
             title={dirty ? 'Save or confirm first' : 'Next (J)'}
           >

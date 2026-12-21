@@ -258,6 +258,30 @@
   font-size: 1rem;
 }
 
+.steps {
+  display: grid;
+  gap: 22px;
+  max-width: 460px;
+  counter-reset: step;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  counter-increment: step;
+}
+.steps > li::before {
+  content: counter(step);
+  grid-row: span 2;
+  color: var(--wash);
+}
+.steps strong {
+  font-weight: 500;
+}
+.steps span {
+  color: var(--deep-muted);
+  line-height: 1.6;
+}
+
 /* ---------------------------------------------------------------- mobile */
 
 @media (max-width: 960px) {

@@ -19,7 +19,8 @@ const NAV = [
 ] as const;
 
 function isActive(pathname: string, href: string) {
-  return href === '/app' ? pathname === '/app' : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === '/app/receipts' && pathname === '/app/receipt') return true;
+  return pathname === href;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -31,7 +32,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const pathname = usePathname() ?? '/app';
+  // The GitHub Pages build serves folders, so its paths end in a slash.
+  const pathname = usePathname().replace(/(.)\/$/, '$1');
   const ledger = useLedger();
   const waiting = ledger?.receipts.filter((r) => r.status === 'needs_review').length ?? 0;
 
