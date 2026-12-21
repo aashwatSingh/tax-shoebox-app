@@ -117,7 +117,6 @@ export async function scheduleUnclassifiedTripsNudge(
       data: { route: '/(app)/(tabs)/mileage' },
     },
     trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: tomorrow9am,
     },
   });
@@ -140,10 +139,10 @@ export async function scheduleWeeklyReceiptsNudge(): Promise<void> {
       data: { route: '/(app)/(tabs)' },
     },
     trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
       weekday: 1, // Sunday in expo-notifications (1=Sun..7=Sat)
       hour: 19,
       minute: 0,
+      repeats: true,
     },
   });
 }
@@ -173,7 +172,6 @@ export async function scheduleTrialEndingNudge(
       data: { route: '/(app)/paywall' },
     },
     trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: fireAt,
     },
   });

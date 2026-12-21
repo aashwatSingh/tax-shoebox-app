@@ -4,8 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// SecureStore is encrypted on iOS (Keychain). It has a 2KB limit per item which
-// is fine for JWTs but we chunk just in case Supabase ever inflates the session.
+// Keeps the session in the iOS Keychain instead of plain AsyncStorage.
 const SecureStoreAdapter = {
   getItem: (key: string) => SecureStore.getItemAsync(key),
   setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),

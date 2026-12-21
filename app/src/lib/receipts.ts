@@ -4,6 +4,7 @@ import {
   ReceiptWithCategory,
   ReceiptLineItem,
 } from '@/types/db';
+import { fetchAll } from './fetchAll';
 import { normalizeVendor } from './format';
 
 /**
@@ -58,28 +59,34 @@ export async function attachImageAndProcess(opts: {
 }
 
 /**
- * List receipts for the home screen with optional filters.
+ * Receipts for the home screen and the yearly totals, newest first. Without a
+ * limit this returns every match, however many pages that takes.
  */
-export async function listReceipts(opts?: {
+export async function listReceipts(opts: {
   limit?: number;
   startDate?: string; // YYYY-MM-DD
   endDate?: string;
   categoryId?: string;
-}): Promise<ReceiptWithCategory[]> {
-  let query = supabase
-    .from('receipts_with_category')
-    .select('*')
-    .order('txn_date', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false });
+} = {}): Promise<ReceiptWithCategory[]> {
+  const matching = () => {
+    let query = supabase
+      .from('receipts_with_category')
+      .select('*')
+      .order('txn_date', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .order('id');
+    if (opts.startDate) query = query.gte('txn_date', opts.startDate);
+    if (opts.endDate) query = query.lte('txn_date', opts.endDate);
+    if (opts.categoryId) query = query.eq('category_id', opts.categoryId);
+    return query;
+  };
 
-  if (opts?.limit) query = query.limit(opts.limit);
-  if (opts?.startDate) query = query.gte('txn_date', opts.startDate);
-  if (opts?.endDate) query = query.lte('txn_date', opts.endDate);
-  if (opts?.categoryId) query = query.eq('category_id', opts.categoryId);
-
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []) as ReceiptWithCategory[];
+  if (opts.limit) {
+    const { data, error } = await matching().limit(opts.limit);
+    if (error) throw error;
+    return (data ?? []) as ReceiptWithCategory[];
+  }
+  return fetchAll<ReceiptWithCategory>((from, to) => matching().range(from, to));
 }
 
 /**

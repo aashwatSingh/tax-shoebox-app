@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { ReceiptWithCategory } from '@/types/db';
 import { IncomeEntry } from './income';
 import { ScheduleCSummary } from './scheduleC';
-import { formatMoney, formatShortDate } from './format';
+import { formatMoney } from './format';
 
 // =========================================================================
 // CSV export

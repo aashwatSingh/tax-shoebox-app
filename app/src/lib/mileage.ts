@@ -1,5 +1,8 @@
+import { fetchAll } from './fetchAll';
+import { toLocalISODate } from './format';
+import { Trip } from './mileageDetector';
+import { BusinessTrip } from './scheduleC';
 import { supabase } from './supabase';
-import { Trip, metersToMiles } from './mileageDetector';
 
 export type MileageTrip = {
   id: string;
@@ -95,21 +98,20 @@ export async function deleteTrip(id: string): Promise<void> {
 }
 
 /**
- * Sum total business miles for a year. Used by the dashboard.
+ * Business trips in a tax year, by local calendar date: a drive home on the
+ * evening of December 31 belongs to the year that is ending.
  */
-export async function sumBusinessMilesForYear(year: number): Promise<number> {
-  const start = `${year}-01-01T00:00:00.000Z`;
-  const end = `${year}-12-31T23:59:59.999Z`;
-  const { data, error } = await supabase
-    .from('mileage_trips')
-    .select('distance_meters')
-    .gte('started_at', start)
-    .lte('started_at', end)
-    .eq('is_business', true);
-  if (error) throw error;
-  const totalMeters = (data ?? []).reduce(
-    (sum, t: { distance_meters?: number }) => sum + (t.distance_meters ?? 0),
-    0,
+export async function listBusinessTrips(year: number): Promise<BusinessTrip[]> {
+  const trips = await fetchAll<{ started_at: string; distance_meters: number }>((from, to) =>
+    supabase
+      .from('mileage_trips')
+      .select('started_at, distance_meters')
+      .eq('is_business', true)
+      .gte('started_at', new Date(year, 0, 1).toISOString())
+      .lt('started_at', new Date(year + 1, 0, 1).toISOString())
+      .order('started_at')
+      .order('id')
+      .range(from, to),
   );
-  return metersToMiles(totalMeters);
+  return trips.map((t) => ({ date: toLocalISODate(new Date(t.started_at)), meters: t.distance_meters }));
 }

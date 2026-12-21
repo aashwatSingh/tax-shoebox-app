@@ -25,7 +25,7 @@ export function useNotifications() {
   const { user } = useAuth();
   const { status: subStatus } = useSubscription();
   const router = useRouter();
-  const responseListener = useRef<Notifications.EventSubscription | null>(null);
+  const responseListener = useRef<Notifications.Subscription | null>(null);
 
   // Register + schedule on user change
   useEffect(() => {

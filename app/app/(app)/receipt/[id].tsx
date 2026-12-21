@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,17 +10,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { alert } from '@/lib/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import { useReceipt } from '@/hooks/useReceipt';
-import { useAuth } from '@/hooks/useAuth';
-import { useCategories } from '@/hooks/useCategories';
 import {
   deleteReceipt,
   retryOcr,
-  setCategoryWithLearning,
   updateReceipt,
 } from '@/lib/receipts';
-import { getSignedUrl, deleteReceiptImage } from '@/lib/storage';
+import { deleteReceiptImage } from '@/lib/storage';
 import { Button } from '@/components/Button';
 import { HeaderBar } from '@/components/HeaderBar';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -46,9 +42,7 @@ import { colors, radii, spacing, type } from '@/theme/colors';
 export default function ReceiptDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { user } = useAuth();
   const { receipt, lineItems, loading, refetch } = useReceipt(id);
-  const { categories } = useCategories();
 
   // Local draft state (kept in sync with server via debounced saves)
   const [vendor, setVendor] = useState('');
@@ -66,12 +60,18 @@ export default function ReceiptDetailScreen() {
     setTotalCents(receipt.total_cents);
     setTaxCents(receipt.tax_cents);
     setTxnDate(receipt.txn_date);
+    // Only when the saved row changes, so typing isn't reset on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [receipt?.id, receipt?.updated_at]);
 
-  // Debounce-persist text + money fields
+  // Save text and money fields shortly after typing stops, or right away when
+  // the screen closes first.
+  const pendingSave = useRef<(() => void) | null>(null);
+  useEffect(() => () => pendingSave.current?.(), []);
   useEffect(() => {
     if (!receipt) return;
-    const handle = setTimeout(() => {
+    const save = () => {
+      pendingSave.current = null;
       const patch: Record<string, unknown> = {};
       if (vendor !== (receipt.vendor ?? '')) patch.vendor = vendor;
       if (notes !== (receipt.notes ?? '')) patch.notes = notes;
@@ -81,7 +81,9 @@ export default function ReceiptDetailScreen() {
       updateReceipt(receipt.id, patch).catch((e) =>
         console.warn('Save failed:', e),
       );
-    }, 800);
+    };
+    pendingSave.current = save;
+    const handle = setTimeout(save, 800);
     return () => clearTimeout(handle);
   }, [vendor, notes, totalCents, taxCents, receipt]);
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listReceipts } from '@/lib/receipts';
 import { sumIncomeForYear } from '@/lib/income';
+import { listBusinessTrips } from '@/lib/mileage';
 import { supabase } from '@/lib/supabase';
 import { computeScheduleC, ScheduleCSummary } from '@/lib/scheduleC';
 import { ReceiptWithCategory } from '@/types/db';
@@ -23,10 +24,10 @@ export function useDashboard(year: number) {
       const start = `${year}-01-01`;
       const end = `${year}-12-31`;
 
-      const [yearReceipts, grossIncomeCents, milesAgg] = await Promise.all([
+      const [yearReceipts, grossIncomeCents, businessTrips] = await Promise.all([
         listReceipts({ startDate: start, endDate: end }),
         sumIncomeForYear(year),
-        sumBusinessMilesForYear(year),
+        listBusinessTrips(year),
       ]);
 
       setReceipts(yearReceipts);
@@ -34,7 +35,7 @@ export function useDashboard(year: number) {
         year,
         receipts: yearReceipts,
         grossIncomeCents,
-        businessMiles: milesAgg,
+        businessTrips,
       });
       setSummary(result);
       setError(null);
@@ -94,28 +95,4 @@ export function useDashboard(year: number) {
   }, [user, year]);
 
   return { receipts, summary, loading, error, refetch: fetch };
-}
-
-/**
- * Total business miles for the year, summed from mileage_trips.
- * Trips with is_business=null (unclassified) are excluded.
- */
-async function sumBusinessMilesForYear(year: number): Promise<number> {
-  const start = `${year}-01-01T00:00:00.000Z`;
-  const end = `${year}-12-31T23:59:59.999Z`;
-  const { data, error } = await supabase
-    .from('mileage_trips')
-    .select('distance_meters, is_business')
-    .gte('started_at', start)
-    .lte('started_at', end)
-    .eq('is_business', true);
-  if (error) {
-    console.warn('mileage fetch failed:', error);
-    return 0;
-  }
-  const totalMeters = (data ?? []).reduce(
-    (sum, t: { distance_meters?: number }) => sum + (t.distance_meters ?? 0),
-    0,
-  );
-  return totalMeters / 1609.344; // meters to miles
 }

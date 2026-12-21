@@ -11,7 +11,7 @@ import { HeaderBar } from '@/components/HeaderBar';
 import { Button } from '@/components/Button';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
-const FAQS: Array<{ q: string; a: string }> = [
+const FAQS: { q: string; a: string }[] = [
   {
     q: 'How does the receipt scanner work?',
     a: "When you take a photo of a receipt, we run it through OCR to extract the vendor, total, tax, and date. We then match the vendor against our category database — usually within a second or two. You can always edit any of the parsed fields by tapping into the receipt.",
