@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["functions/**/handler.ts", "functions/_shared/*.ts", "functions/_tests/*.ts"]
+  "include": ["functions/**/handler.ts", "functions/_shared/*.ts", "functions/_tests/*.ts", "bench/*.ts"]
 }

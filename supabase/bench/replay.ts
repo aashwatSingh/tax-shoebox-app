@@ -7,7 +7,7 @@
 // accuracy (bench/live.ts does that). Only a confident answer enters the shared
 // cache, and how often Claude is unsure is unknown here, so the result is shown
 // for several shares of vendors it might be unsure about.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createCategorizeReceiptHandler } from '../functions/categorize-receipt/handler.ts';
 import { normalizeVendor } from '../functions/_shared/types.ts';
 import { FakeSupabase, post, SERVICE_KEY, stubFetch } from '../functions/_tests/fakeSupabase.ts';
@@ -20,6 +20,10 @@ const CATEGORY = { id: 'c0000000-0000-4000-8000-000000000001', name: 'Supplies',
 
 export function readPurchases(period: string): Purchase[] {
   const file = new URL(`data/${period}.jsonl`, import.meta.url);
+  if (!existsSync(file)) {
+    console.error('No data yet. Run this first: node bench/download.mjs');
+    process.exit(1);
+  }
   return readFileSync(file, 'utf8')
     .trim()
     .split('\n')
@@ -30,7 +34,7 @@ export function readPurchases(period: string): Purchase[] {
 }
 
 /** A steady pseudo-random number in [0, 1) for a vendor, so runs repeat exactly. */
-function roll(key: string): number {
+export function roll(key: string): number {
   let hash = 2166136261;
   for (const char of key) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return ((hash ^ (hash >>> 15)) >>> 0) / 2 ** 32;

@@ -28,6 +28,9 @@ forwarded email ──► inbound-email ──► text rules ─┘
 3. **Claude Haiku**, for a vendor nobody has seen. A confident answer goes into the
    shared cache, so the next user's receipt needs no AI call.
 
+On 58,167 real card purchases, up to 87.8% never needed Claude. [How that was measured, and
+what isn't known yet](supabase/bench/README.md).
+
 `revenuecat-webhook` keeps subscriptions in step with the App Store.
 
 ### Decisions worth knowing
