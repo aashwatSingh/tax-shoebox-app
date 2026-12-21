@@ -42,3 +42,11 @@ enabled = true
 client_id = "com.taxshoebox.app"
 # secret comes from env var: SUPABASE_AUTH_EXTERNAL_APPLE_SECRET
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+# Postmark and RevenueCat have no Supabase login. These two functions check a
+# shared secret themselves, so the platform's JWT check must let them through.
+[functions.inbound-email]
+verify_jwt = false
+
+[functions.revenuecat-webhook]
+verify_jwt = false

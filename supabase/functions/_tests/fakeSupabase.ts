@@ -1,6 +1,6 @@
 // In-memory stand-in for the slice of supabase-js the receipt handlers use:
 // from().select/update/insert/delete with eq/is/not/or/limit/maybeSingle,
-// rpc(), auth.getUser(), storage.from().download(), functions.invoke().
+// rpc(), auth.getUser(), storage.from().download/upload, functions.invoke().
 // Only what the handlers call is implemented. Rows are plain objects.
 
 // deno-lint-ignore-file no-explicit-any
@@ -16,6 +16,7 @@ export class FakeSupabase {
     receipt_line_items: [],
     vendor_cache: [],
     categories: [],
+    email_addresses: [],
   };
   /** access token -> user id */
   users: Record<string, string> = {};
@@ -24,6 +25,9 @@ export class FakeSupabase {
   rpcCalls: Array<{ name: string; args: any }> = [];
   quotaUsage: Record<string, number> = {};
   quotaRpcFails = false;
+  uploadsFail = false;
+  /** Answers for RPCs other than consume_ai_quota. */
+  rpcResults: Record<string, Result> = {};
   /** Make the next matching operation return an error. */
   failNext: { table: string; op: string; error: DbError } | null = null;
   /** Called just before an insert runs — lets a test simulate a racing writer. */
@@ -45,6 +49,11 @@ export class FakeSupabase {
         return blob
           ? { data: blob, error: null }
           : { data: null, error: { message: 'Object not found' } };
+      },
+      upload: async (path: string, bytes: Uint8Array, opts: { contentType: string }): Promise<Result> => {
+        if (this.uploadsFail) return { data: null, error: { message: 'storage is down' } };
+        this.storageObjects[path] = new Blob([bytes as BlobPart], { type: opts.contentType });
+        return { data: { path }, error: null };
       },
     }),
   };
@@ -75,7 +84,7 @@ export class FakeSupabase {
       this.quotaUsage[key] = used + 1;
       return { data: true, error: null };
     }
-    return { data: null, error: null };
+    return this.rpcResults[name] ?? { data: null, error: null };
   }
 
   quotaCalls(kind: string) {
@@ -97,12 +106,12 @@ export class FakeSupabase {
     return null;
   }
 
+  /** The unique indexes from migrations 0009 and 0011. */
   uniqueViolation(table: string, row: Row): boolean {
-    if (table !== 'vendor_cache') return false;
-    return this.tables.vendor_cache.some(
-      (r) =>
-        r.vendor_normalized === row.vendor_normalized &&
-        (r.user_id ?? null) === (row.user_id ?? null),
+    const key = { vendor_cache: 'vendor_normalized', receipts: 'inbound_message_id' }[table];
+    if (!key || row[key] == null) return false;
+    return this.tables[table].some(
+      (r) => r[key] === row[key] && (r.user_id ?? null) === (row.user_id ?? null),
     );
   }
 }
@@ -208,8 +217,10 @@ class Query implements PromiseLike<Result> {
             };
           }
         }
-        for (const row of this.payload) rows.push({ id: crypto.randomUUID(), ...row });
-        return { data: null, error: null };
+        const added = this.payload.map((row: Row) => ({ id: crypto.randomUUID(), ...row }));
+        rows.push(...added);
+        if (!this.returning) return { data: null, error: null };
+        return { data: this.mode === 'maybeSingle' ? { ...added[0] } : added, error: null };
       }
       case 'delete': {
         const keep = rows.filter((r) => !this.filters.every((f) => f(r)));
@@ -278,14 +289,24 @@ export function stubFetch(respond: (call: FetchCall) => Response | Promise<Respo
   return { fetch: fn, calls };
 }
 
-/** A fetch that never answers on its own — only the abort signal ends it. */
+/**
+ * A fetch that never answers on its own: only the abort signal ends it.
+ *
+ * AbortSignal.timeout() uses an unref'd timer, so with no real socket open
+ * Node would exit before it fires and cancel every remaining test. The
+ * interval stands in for that socket.
+ */
 export function hangingFetch() {
   return stubFetch(
     ({ init }) =>
       new Promise<Response>((_resolve, reject) => {
         const signal = init.signal;
-        if (!signal) return; // no timeout wired up: hangs forever (test times out)
-        signal.addEventListener('abort', () => reject(signal.reason));
+        if (!signal) throw new Error('hangingFetch: the caller set no timeout');
+        const socket = setInterval(() => {}, 1_000);
+        signal.addEventListener('abort', () => {
+          clearInterval(socket);
+          reject(signal.reason);
+        });
       }),
   );
 }

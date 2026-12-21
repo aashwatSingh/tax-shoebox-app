@@ -275,6 +275,20 @@ test('Mindee hanging is cut off by the timeout and the receipt is marked failed'
   assert.match(logs, /TimeoutError/);
 });
 
+test('an edit made while OCR is running is kept', async () => {
+  const { db } = setup();
+  const mindee = stubFetch(() => {
+    Object.assign(db.receipt(RECEIPT), { vendor: 'My Vendor', total_cents: 999 });
+    return Response.json({
+      document: { inference: { prediction: { supplier_name: { value: 'OCR Vendor' }, total_amount: { value: 12.5 }, date: { value: '2026-03-01' } } } },
+    });
+  });
+  const res = await makeHandler(db, mindee.fetch)(post({ receipt_id: RECEIPT }, 'alice-jwt'));
+  assert.equal(res.status, 200);
+  const r = db.receipt(RECEIPT);
+  assert.deepEqual([r.vendor, r.total_cents, r.txn_date], ['My Vendor', 999, '2026-03-01']);
+});
+
 test('database load error is logged, client gets a generic message', async () => {
   const { db, handler } = setup();
   db.failNext = { table: 'receipts', op: 'select', error: { message: 'relation "receipts" secret detail' } };

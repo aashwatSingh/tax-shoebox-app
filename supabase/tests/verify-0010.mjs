@@ -1,7 +1,6 @@
 // Checks migration 0010 (waitlist rate limit) against a real Postgres
 // (PGlite). Setup is the same as verify-0009.mjs:
-//   npm install --no-save --prefix supabase/tests @electric-sql/pglite@0.3.16
-//   node supabase/tests/verify-0010.mjs
+//   cd supabase && npm test
 import { applyMigrations, checker, createDb } from './harness.mjs';
 
 const db = await createDb();

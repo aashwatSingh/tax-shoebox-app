@@ -1,0 +1,15 @@
+{
+  "name": "tax-shoebox-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"functions/_tests/*.test.ts\" && npm run test:db",
+    "test:db": "node tests/verify-0009.mjs && node tests/verify-0010.mjs && node tests/verify-0011.mjs && node tests/verify-rls.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.16",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
