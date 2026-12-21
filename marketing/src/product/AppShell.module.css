@@ -1,5 +1,5 @@
-/* App chrome. Desktop (≥ 64rem): a walnut sidebar with vertical grain.
-   Below that: a plain top bar and a walnut tab bar at the bottom, sized for
+/* App chrome. Desktop (≥ 64rem): a black sidebar with numbered
+   links. Below that: a plain top bar and a black tab bar at the bottom, sized for
    thumbs and clear of the iPhone home indicator. */
 
 .shell {
@@ -18,7 +18,6 @@
   color: var(--text);
   padding: 12px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
 }
 
 /* ------------------------------------------------------------- sidebar */
@@ -35,6 +34,7 @@
     display: flex;
     flex-direction: column;
     padding: 28px 16px 20px;
+    background: var(--deep);
     border-right: 1px solid var(--deep-line);
     z-index: var(--z-sticky);
     overflow-y: auto;
@@ -46,15 +46,17 @@
 
 .brand,
 .topBrand {
-  font-weight: 600;
-  letter-spacing: -0.07em;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
   line-height: 1;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
 .brand {
   color: var(--deep-ink);
-  font-size: 30px;
+  font-size: 26px;
   padding: 4px 12px 0;
   margin-bottom: 36px;
 }
@@ -77,12 +79,12 @@
   gap: 12px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: var(--radius);
   color: var(--deep-muted);
   text-decoration: none;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   transition: background-color var(--duration-standard) ease, color var(--duration-standard) ease;
 }
 .sideLink svg {
@@ -91,12 +93,11 @@
 }
 .sideLink:hover {
   color: var(--deep-ink);
-  background: rgb(255 240 220 / 0.05);
+  background: rgb(237 237 237 / 0.05);
 }
 .sideLink[aria-current='page'] {
   color: var(--deep-ink);
-  background: rgb(255 240 220 / 0.09);
-  box-shadow: inset 0 0 0 1px var(--deep-line);
+  background: rgb(237 237 237 / 0.09);
 }
 .sideLink[aria-current='page'] svg {
   color: var(--deep-cta);
@@ -104,16 +105,21 @@
 .sideLink:focus-visible {
   outline-color: var(--deep-cta);
 }
-.count {
+.index {
   margin-left: auto;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
+  color: var(--deep-muted);
+}
+.sideLink[aria-current='page'] .index {
+  color: var(--deep-cta);
+}
+.count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
   background: var(--deep-cta);
   color: var(--deep-cta-ink);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -129,12 +135,10 @@
 }
 .demoCard {
   border: 1px solid var(--deep-line);
-  border-radius: var(--radius-lg);
   padding: 16px;
   font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--deep-muted);
-  background: rgb(0 0 0 / 0.14);
 }
 .demoTitle {
   display: flex;
@@ -143,7 +147,7 @@
   color: var(--deep-ink);
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 1px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -152,7 +156,6 @@
 .banner i {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--deep-cta);
   flex: none;
 }
@@ -160,7 +163,7 @@
   display: inline-block;
   margin-top: 10px;
   color: var(--deep-cta);
-  text-decoration-color: rgb(226 182 94 / 0.4);
+  text-decoration-color: rgb(255 0 128 / 0.5);
 }
 .demoCard a:hover {
   text-decoration-color: var(--deep-cta);
@@ -205,7 +208,7 @@
 }
 .topBrand {
   color: var(--text);
-  font-size: 24px;
+  font-size: 20px;
 }
 .topRight {
   display: flex;
@@ -219,7 +222,6 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
   font-size: 0.8125rem;
   color: var(--text-muted);
   text-decoration: none;
@@ -260,7 +262,7 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1480px;
   padding: 28px max(20px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
   outline: none;
@@ -287,6 +289,7 @@
   padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
     max(6px, env(safe-area-inset-left));
   border-top: 1px solid var(--deep-line);
+  background: var(--deep);
 }
 @media (min-width: 64rem) {
   .tabbar {
@@ -300,12 +303,12 @@
   justify-content: center;
   gap: 3px;
   min-height: 54px;
-  border-radius: var(--radius);
   color: var(--deep-muted);
   text-decoration: none;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-standard) ease;
 }
@@ -328,7 +331,6 @@
   height: 30px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
   background: var(--deep-cta);
   color: var(--deep-cta-ink);
 }
@@ -342,7 +344,6 @@
   right: -4px;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background: var(--deep-cta);
   box-shadow: 0 0 0 2px var(--deep);
 }
@@ -373,7 +374,6 @@
   gap: 6px;
   padding: 40px 56px;
   border: 1px dashed var(--deep-cta);
-  border-radius: var(--radius-lg);
   background: var(--deep);
   color: var(--deep-ink);
   text-align: center;
@@ -384,9 +384,11 @@
   margin-bottom: 6px;
 }
 .dropCard p {
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
 }
 .dropCard span {
   color: var(--deep-muted);

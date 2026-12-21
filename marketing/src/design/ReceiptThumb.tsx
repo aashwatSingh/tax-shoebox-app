@@ -24,7 +24,6 @@ export function ReceiptThumb({ src, alt, status, size = 64, onClick }: Props) {
     position: 'relative',
     width: size,
     height: size,
-    borderRadius: 'var(--radius)',
     overflow: 'hidden',
     border: '1px solid var(--line)',
     flexShrink: 0,
@@ -42,7 +41,7 @@ export function ReceiptThumb({ src, alt, status, size = 64, onClick }: Props) {
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
         />
       ) : (
-        <Skeleton width={size} height={size} radius="input" />
+        <Skeleton width={size} height={size} />
       )}
       {status && status !== 'done' && (
         <span
@@ -55,7 +54,6 @@ export function ReceiptThumb({ src, alt, status, size = 64, onClick }: Props) {
             fontWeight: 600,
             textAlign: 'center',
             padding: '2px 4px',
-            borderRadius: 4,
             background:
               status === 'failed'
                 ? 'var(--negative)'

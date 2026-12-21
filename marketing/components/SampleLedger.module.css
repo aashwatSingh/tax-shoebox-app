@@ -1,6 +1,5 @@
 .figure {
   border: 1px solid var(--line);
-  border-radius: 8px;
   overflow-x: auto;
   background: var(--surface);
 }
@@ -15,7 +14,7 @@
 .headLabel {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 1px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
@@ -44,7 +43,7 @@
 .table thead th {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 1px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 400;
   color: var(--text-faint);
@@ -64,7 +63,7 @@
 }
 .merchant {
   display: block;
-  font-weight: 500;
+  font-weight: 600;
 }
 .review {
   display: block;
@@ -88,7 +87,7 @@
 .table tfoot th {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 1px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 400;
   color: var(--text-muted);

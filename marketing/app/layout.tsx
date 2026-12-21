@@ -1,7 +1,18 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import { Archivo, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+
+// Downloaded at build time and served from this site, so the CSP's
+// font-src 'self' holds.
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
+const instrument = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: 'italic',
+  variable: '--font-instrument',
+  display: 'swap',
+});
 
 const DESCRIPTION =
   'A web app for 1099 workers and small landlords. Drop in, paste, snap or forward receipts and get them read and filed on the right Schedule C line.';
@@ -31,8 +42,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f3ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#15100c' },
+    { media: '(prefers-color-scheme: light)', color: '#ededed' },
+    { media: '(prefers-color-scheme: dark)', color: '#050505' },
   ],
 };
 
@@ -51,14 +62,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${archivo.variable} ${jetbrains.variable} ${instrument.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <div className="ts-grain" aria-hidden="true" />
+      </body>
     </html>
   );
 }

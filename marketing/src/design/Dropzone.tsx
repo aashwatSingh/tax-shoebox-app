@@ -94,7 +94,6 @@ export function Dropzone({ onFiles, accept = 'image/*,application/pdf' }: Props)
             zIndex: 'var(--z-backdrop)',
             background: 'color-mix(in oklch, var(--accent) 10%, transparent)',
             border: '3px dashed var(--accent)',
-            borderRadius: 'var(--radius-lg)',
             margin: 'var(--s-4)',
             display: 'flex',
             alignItems: 'center',

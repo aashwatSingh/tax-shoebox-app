@@ -62,15 +62,8 @@ export function DeductionTotal({ cents, label = 'Estimated deductible' }: Props)
   return (
     <div>
       <div
-        style={{
-          fontFamily: 'var(--font-sans)',
-          fontSize: 'clamp(2.5rem, 6vw, 4rem)',
-          fontWeight: 500,
-          letterSpacing: '-0.045em',
-          color: 'var(--text)',
-          fontVariantNumeric: 'tabular-nums',
-          lineHeight: 1,
-        }}
+        className="ts-figure"
+        style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)', color: 'var(--text)' }}
         aria-live="polite"
       >
         {formatted}

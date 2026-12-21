@@ -1,7 +1,19 @@
 # Tax Shoebox Web — Design Doc
 
-Status: **Stage 1 built; visual language revised 2026-09-28; walnut palette and
-the `/app` screens (demo mode) built 2026-12-17 on branch `wood-theme-app`.**
+Status: **Stage 1 built; the `/app` screens (demo mode) built 2026-12-17;
+visual language moved to the Obsidian system 2026-12-21.**
+
+> **Revision, 2026-12-21 — Obsidian.** The walnut, oak and brass materials are
+> replaced by a new design system: obsidian and bone, violet light, a pink
+> signal, oversized Archivo Expanded type, mono file-path labels, square
+> corners and bracketed buttons. Layout, copy, routes and behavior did not
+> change. Token names stayed (they are roles). §2, §3, §4, the landing half of
+> §6 and §9 below are current; the two older notes are kept for history.
+>
+> This deliberately drops two rules of the original brief: "no gradients or
+> glow" (violet light is now the one decorative element, on the landing hero,
+> tiles and closing blocks only) and "one type family" (there are three, each
+> with one job).
 
 > **Revision, 2026-12-17 — walnut.** Same template, new materials: the green
 > palette became walnut, honey oak and brass. Real wood grain appears only on
@@ -95,122 +107,125 @@ wasn't in your route list; say so if you want one.
 
 Plain CSS custom properties in `marketing/app/globals.css` (the marketing site
 never used Tailwind, so there is no `@theme` block — `:root` is the one source
-of truth). Values come from the portfolio's `tokens.css`; the additions are the
-semantic colors it never needed and a darker input-border token. Every pair
-below was checked with a luminance calculation (§9), not by eye.
+of truth). Every pair below was checked with a luminance calculation (§9), not
+by eye.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f6f3ef` | `#15100c` | page (warm paper / dark walnut) |
-| `--bg-sunk` | `#ede7df` | `#0f0b08` | table headers, skeletons |
-| `--surface` | `#fdfbf8` | `#1e1712` | inputs, cards, menus |
-| `--surface-raised` | `#f6f3ef` | `#271e17` | reserved |
-| `--text` | `#2b1d14` | `#f4ebe1` | headings and body (one ink) |
-| `--text-muted` | `#67554a` | `#cbb9a7` | secondary text, **placeholders** |
-| `--text-faint` | `#725f50` | `#b3a08d` | labels and metadata |
-| `--line` | `#e2d9ce` | `#382b21` | decorative 1px lines |
-| `--line-strong` | `#c7b8a6` | `#5a4636` | hover borders, button outlines |
-| `--line-input` | `#8c7864` | `#7e6853` | form-control boundary (needs 3:1) |
-| `--accent` | `#87621d` | `#e3bb68` | links, focus ring, hover, the wordmark period (brass) |
-| `--accent-hover` | `#6c4d14` | `#f0cd88` | |
-| `--accent-wash` | `#efdfba` | `#3b2c15` | suggestion chip, selected state |
-| `--wash` / `--wash-ink` | `#d9a862` / `#2f1d0e` | same | honey-oak panels (both themes) |
-| `--deep` (+ `-ink`, `-muted`, `-line`) | `#2a1b12` … | `#2d1d13` … | walnut: sidebar, tab bar, desk, closing blocks |
-| `--deep-cta` / `--deep-cta-ink` | `#e2b65e` / `#24170b` | same | brass button on walnut |
-| `--chart` / `--chart-track` | `#9b6f25` / `#efe6d8` | `#b8873f` / `#2c2219` | the one data color (validated, see §9) |
-| `--positive` | `#2f6a3e` | `#7fcf95` | **confirmed deductible only** |
-| `--warn` | `#c8661a` | `#f0a35e` | icon fill only |
-| `--warn-text` | `#9b4a08` | `#f0a35e` | **needs review**, as text |
-| `--negative` | `#a3302a` | `#f2958a` | a real error only |
+| `--bg` | `#ededed` | `#050505` | page (bone / obsidian) |
+| `--bg-sunk` | `#e2e2e4` | `#0c0c0e` | table headers, skeletons |
+| `--surface` | `#f7f7f7` | `#0c0c0e` | inputs, cards, menus |
+| `--surface-raised` | `#ffffff` | `#141417` | reserved |
+| `--text` | `#050505` | `#ededed` | headings and body (one ink) |
+| `--text-muted` | `#505056` | `#b4b4b9` | secondary text, **placeholders** |
+| `--text-faint` | `#5c5c63` | `#96969c` | labels and metadata |
+| `--line` | `#cbcbd0` | `#262629` | decorative 1px lines |
+| `--line-strong` | `#a2a2a8` | `#4a4a50` | table rules, menus |
+| `--line-input` | `#76767c` | `#6e6e75` | form-control and button boundary (needs 3:1) |
+| `--accent` | `#be005f` | `#ff0080` | the signal: links, focus, active, the wordmark period |
+| `--accent-wash` | `#e2d2f6` | `#240046` | suggestion chip, selected state (violet) |
+| `--wash` / `--wash-ink` | `#240046` / `#ededed` | same | small violet fills |
+| `--deep` (+ `-ink`, `-muted`, `-line`) | `#050505` … | same | sidebar, tab bar, desk, closing blocks: black in both themes |
+| `--deep-cta` / `--deep-cta-ink` | `#ff0080` / `#050505` | same | the one pink button on a black block |
+| `--volt` / `--signal` | `#8b00ff` / `#ff0080` | same | light: blooms, tiles, glitch slices. Never text |
+| `--chart` / `--chart-track` | `#7600d9` / `#dcdce0` | `#8b00ff` / `#1c1c20` | the one data color |
+| `--positive` | `#006842` | `#3ddc97` | **confirmed deductible only** |
+| `--warn` | `#a86200` | `#ffb800` | icon fill only |
+| `--warn-text` | `#7d4c00` | `#ffb800` | **needs review**, as text |
+| `--negative` | `#ba1226` | `#ff5c6c` | a real error only |
 
-**Wood grain.** `--grain-h` / `--grain-v` are data-URI SVG tiles (1200×600 and
-600×1200): `feTurbulence` `fractalNoise` with a stretched `baseFrequency`
-(`0.0028 0.105`), two `feColorMatrix` layers (dark streaks and light figure),
-`stitchTiles` so the tile repeats without seams. `.ts-walnut` / `.ts-walnut-v`
-put a tile over `--deep`. Grain never goes under body copy on light surfaces.
-A component that sets its own `background` shorthand will wipe the grain out —
-use `background-color` next to these classes.
+**Surfaces with light in them.** `.ts-deep` (closing blocks, the receipt desk)
+is obsidian with a violet bloom in one corner. `.ts-tile` (feature tiles, the
+"waiting on you" panel) adds scanlines. `.ts-bloom` is the still picture behind
+the hero's smoke. A component that sets its own `background` shorthand wipes
+these out — use `background-color` next to these classes.
+
+**`.ts-night`** keeps a block on the dark tokens whatever the page theme is. The
+hero, tiles, sidebar and tab bar use it, so their buttons and text need no
+special cases in light mode.
 
 **Paper.** The receipt slip on the review screen is the one fixed-color object
-(`#fbf8f1` paper, `#2f2620` ink) in both themes, because paper is paper.
+(`#f4f4f2` paper, `#111113` ink) in both themes, because paper is paper.
 
 Rules that carry over from the brief and are enforced by how the tokens are
 used: semantic colors each mean one thing; `--warn` never renders as text
 (`--warn-text` does); `--text-faint` is for labels and metadata, `--text-muted`
-is the placeholder color; no gradients anywhere except the skeleton shimmer.
+is the placeholder color.
 
 **Themes.** With no saved choice the page follows `prefers-color-scheme`. The
 header button saves an explicit `light`/`dark` to `localStorage`, and a tiny
 inline script in `app/layout.tsx` applies it before first paint (no flash). The
 attribute lives on `<html>` — a wrapper element would silently do nothing.
 
-**Shape.** Radii: 4px tags, 6px inputs and buttons, 8px panels, pill only for
-the availability chip. Surfaces are flat: a 1px line and a fill, no shadow.
-Only floating layers (menu, dialog, toast) get a tight contact shadow.
+**Shape.** Square corners everywhere. Surfaces are flat: a 1px line and a fill.
+Only floating layers (menu, dialog, toast) cast a shadow. A static film grain
+(`.ts-grain`) covers the page at 5% and is skipped in print.
 
-**Two registers, one system.** Marketing uses the oak panels and the walnut
-block at large scale. In-app screens stay quiet: `--bg`/`--surface`/`--bg-sunk`
-plus the ink, with brass appearing only on links, focus, hover and the primary
-action's hover state; walnut frames the screen (sidebar, tab bar) rather than
-filling it. The primary button is ink-filled and turns brass on hover.
+**Two registers, one system.** The landing page is loud: smoke, chrome type,
+tiles. In-app screens stay quiet: black or bone, hairlines, one big title, and
+pink only on links, focus, the active nav item, counts and the hover state of
+the primary button. The primary button is ink-filled and turns pink on hover.
 
 ---
 
 ## 3. Typography
 
-**Geist** (sans) and **Geist Mono**, self-hosted through Vercel's `geist`
-npm package. (`next/font/google` cannot be used: Next 14.2.13's font list
-predates Geist.) One family, medium weight for anything large.
+**Archivo** (variable, width axis), **JetBrains Mono** and **Instrument Serif
+Italic** through `next/font/google`, which downloads them at build time and
+serves them from this site, so the CSP's `font-src 'self'` holds.
 
 ```
-Display  clamp(5.6rem, 12.6vw, 11.25rem)            500  -0.065em  leading 0.92   marketing hero only
-H1       clamp(2.3rem, 1.82rem + 2.3vw, 4rem)       500  -0.04em   leading 1.05
-H2       clamp(1.86rem, 1.58rem + 1.3vw, 2.8rem)    500  -0.035em  leading 1.1
-H3       clamp(1.18rem, 1.1rem + 0.36vw, 1.38rem)   600  -0.018em  leading 1.2
-Body-lg  1.0625rem 400 / 1.7      Body 1rem 400 / 1.65      Small 0.875rem
-Caption  0.8125rem 500 (form labels)
-Label    Geist Mono 0.75rem, +0.06em, uppercase — real metadata only
-Mono     Geist Mono 0.875rem — IDs, never money
+Display  min(11.2vw, 10.4rem)                 900 expanded  -0.035em  leading 0.88   landing hero only
+H1       clamp(2.1rem, 1.2rem + 3.6vw, 4.75rem)  900 expanded  -0.035em  leading 0.94
+H2       clamp(1.6rem, 1.2rem + 1.7vw, 2.8rem)   900 expanded
+H3       clamp(1.05rem, 1rem + 0.3vw, 1.25rem)   800 expanded  -0.02em
+Figure   .ts-figure, 900 expanded, tabular       the year total, large money
+Editorial .ts-editorial, Instrument Serif Italic  one line of prose per screen
+Body     1rem 400 / 1.65      Small 0.875rem
+Label    JetBrains Mono 0.75rem, +0.12em, uppercase — labels, buttons, table heads
+Mono     JetBrains Mono 0.875rem — IDs, never money
 ```
 
-The portfolio's huge, tightly tracked, split-line headline is the marketing
-hero; in-app screens start at H1. `Label` is used where it names a real thing
-(a Schedule C line, a receipt ID, a section index like `01 /`), not as a
-decorative eyebrow over every section. Every monetary value, date and quantity
-is `font-variant-numeric: tabular-nums`, applied inside `Money` so call sites
-can't forget it. `text-wrap: balance` on headings, `pretty` on prose, 68ch
-measure on body copy.
+Headings are uppercase through CSS, so the markup and screen readers keep the
+normal case. Every page and landing section opens with a file-path label on a
+hairline, `01 // /overview` (`.ts-label .ts-path`), which names a real place:
+the index is the nav order. Every monetary value, date and quantity is
+`font-variant-numeric: tabular-nums`, applied inside `Money` so call sites
+can't forget it.
+
+Buttons are bracketed with `::before`/`::after`. The brackets carry empty CSS
+alt text (`content: '[' / ''`), otherwise a screen reader reads them out as part
+of the button's name. Small and plain buttons have none.
 
 ---
 
 ## 4. Motion
 
-Exponential ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`; 120/240/400ms tiers;
-nothing over 500ms; no bounce, no perpetual animation, no parallax, no scroll
-hijacking. Content is always visible without JavaScript and without animation
-support — motion only adds to a default that already works.
+Exponential ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`; 120/240/400ms tiers.
+Content is always visible without JavaScript and without animation support —
+motion only adds to a default that already works.
 
-Built so far:
-
-- The two hero lines rise in with a short stagger (CSS `@keyframes`).
-- Feature panels and the sample ledger reveal on scroll with
+- **Smoke** (landing hero): a WebGL shader in `components/smoke.ts`, no
+  dependencies. It draws at 60% resolution, pauses offscreen and in hidden tabs,
+  and does not start without a GPU, with Save-Data or with reduced motion; the
+  `.ts-bloom` picture stays instead. To force it in a headless browser set
+  `localStorage["smoke:gl"] = "force"`.
+- **Glitch** (`Glitch`, `.ts-glitch-host`): two pink and violet slices, 600ms,
+  once per hover or focus. Page titles split and settle once on arrival
+  (420ms). Nothing glitches on its own.
+- **Pulse**: the small pink "live" square is the only looping animation in the
+  app.
+- Feature tiles and the sample ledger reveal on scroll with
   `animation-timeline: view()` where supported, starting at `opacity: 0.6` — a
   deliberate floor so a full-page screenshot, print, or reader mode can never
-  show a blank section. Where unsupported, nothing animates.
-- Link arrows nudge on hover/focus; the theme icon rotates; buttons press to
-  `scale(0.98)`; colors cross-fade over 240ms.
+  show a blank section.
 - The FAQ is native `<details>`: keyboard, screen-reader and no-JS behavior come
   free, closed content is genuinely hidden from assistive tech.
 
-App-route motion (planned) is confirmation, not decoration: the deduction total
-counts up over 240ms in tabular figures (`DeductionTotal`, built), uploads
-settle into their row, row deletion collapses. `prefers-reduced-motion: reduce`
-collapses every duration and disables smooth scrolling, including changes made
-during a visit.
-
-The old `ScrollReveal` (an `IntersectionObserver` that held sections at
-`opacity: 0` until JS ran — exactly the blank-section anti-pattern) has been
-deleted.
+App motion is confirmation, not decoration: the deduction total counts up over
+240ms in tabular figures (`DeductionTotal`), chart bars grow once.
+`prefers-reduced-motion: reduce` collapses every duration and disables smooth
+scrolling, including changes made during a visit.
 
 ---
 
@@ -232,11 +247,11 @@ per view), `Field`, `Select`, `Toggle`, `SegmentedControl`, `Dialog`,
 `CategoryPill`, `ConfidenceIndicator`, `DeductionTotal`, `EmptyState`,
 `FilterBar`.
 
-Radii and surfaces: see §2 — 4/6/8px, flat 1px lines, shadows only on
+Shape and surfaces: see §2 — square corners, flat 1px lines, shadows only on
 floating layers. No side-stripe borders. Semantic z-index scale. Popover/portal
 for anything that can sit inside a scrollable container.
 
-Added during the restyle: **`FeaturePanel`** (the portfolio's lime project card,
+Added during the restyle: **`FeaturePanel`** (a violet tile with one huge word,
 for marketing) and **`ThemeToggle`** (icon and label swap in pure CSS from the
 document's theme, so server and first client render match).
 
@@ -258,15 +273,15 @@ those with Supabase queries + `process-receipt`, keep the views.
 
 | Built route | What it does |
 |---|---|
-| `/app` | Year total as a confident line of type, an oak "waiting on you" panel, Schedule C bars (top 6 + "N more lines"), a monthly column chart with a table view, latest receipts, walnut closing block → Export. |
+| `/app` | Year total as a confident line of type, a violet "waiting on you" panel, Schedule C bars (top 6 + "N more lines"), a monthly column chart with a table view, latest receipts, black closing block → Export. |
 | `/app/receipts` | URL-driven filters (search, status, category, year; `/` focuses search), a real `<table>` grouped by month with subtotals; rows become two-line cards under 48rem with table roles kept. |
-| `/app/receipts/[id]` | The receipt on a walnut desk beside the form. Suggestion chip with "Use it" (live keyword guesser stands in for `categorize-receipt`), meals 50% helper, inline validation, Confirm → next unreviewed, delete with Undo, `J`/`K` when nothing is unsaved. |
+| `/app/receipts/[id]` | The receipt on a black desk beside the form. Suggestion chip with "Use it" (live keyword guesser stands in for `categorize-receipt`), meals 50% helper, inline validation, Confirm → next unreviewed, delete with Undo, `J`/`K` when nothing is unsaved. |
 | `/app/capture` | Drop zone, file picker, camera input (the main button on touch), paste anywhere in the app, drag anywhere in the window, forwarding address shown as an example. |
 | `/app/export` | Schedule C table with deductible column, review warnings, summary CSV + per-receipt CSV (UTF-8 BOM, formula-injection-safe), print stylesheet for Save as PDF. |
 | `/app/settings` | Theme (system/light/dark), restore samples / delete everything (dialog-confirmed), account and about. |
 
-Layout: fixed walnut sidebar at ≥64rem; below that a sticky top bar and a
-walnut bottom tab bar with safe-area padding (`viewportFit: 'cover'`). Toasts
+Layout: fixed black sidebar at ≥64rem; below that a sticky top bar and a
+black bottom tab bar with safe-area padding (`viewportFit: 'cover'`). Toasts
 rise above the tab bar; Undo toasts stay 8s and pause on hover/focus.
 
 The original plan, kept for the backend wiring:
@@ -288,20 +303,19 @@ The original plan, kept for the backend wiring:
 
 | Route | Status |
 |---|---|
-| `/` | **Built (2026-09-28)** in the portfolio's layout: split-line hero ("Receipts, sorted."), `01 / Four ways in` (four lime panels: Drop, Paste, Snap, Forward), `02 / What you get` (a real semantic `<table>` built from `Money`, `CategoryPill` and `ConfidenceIndicator`, labeled sample data), a forest-green waitlist block, and `03 / Questions`. Copy was rewritten because the old waitlist copy ("Closed Beta · Spring 2026", "Launching iOS first", unsourced statistics) was no longer true; claims were kept to what the backend actually does. |
+| `/` | **Built (2026-09-28), restyled 2026-12-21:** smoke hero ("Receipts, sorted."), `01 // /ways-in` (four violet tiles: Drop, Paste, Snap, Forward), `02 // /what-you-get` (sample ledger built from the real primitives), waitlist block, `03 // /questions`. Copy was rewritten in September because the old waitlist copy ("Closed Beta · Spring 2026", "Launching iOS first", unsourced statistics) was no longer true; claims were kept to what the backend actually does. |
 | `/pricing` | Not built. Billing is deferred, so this is omitted until there is something honest to say. |
 | `/security` | Not built. Honest, specific: RLS, private bucket + signed URLs, what Mindee/Anthropic/Postmark each see (`SHIP_BLOCKERS.md` §3 already enumerates this). |
 
 **What happened to the old marketing components:** `Wordmark` was redrawn as
-"shoebox." with an accent period (echoing the portfolio's `as.`);
+"SHOEBOX." with a pink period;
 `ThemeToggle` moved into `src/design/` and lost its emoji; `FAQ` became native
-`<details>` rows; `WaitlistForm` was re-skinned for the forest block and kept
+`<details>` rows; `WaitlistForm` was re-skinned for the black block and kept
 its `joinWaitlist` server action; `ScrollReveal` and `ReceiptIllustration` were
 deleted. The tracked-uppercase eyebrow class, ghost numerals, identical stat
 cards, stripe-gradient edge and paper-grain texture are gone.
 
-Note on the portfolio reference: it does use small mono labels and `01 /`
-section indices. They are kept here because they label real things (sections,
+Small mono labels and section indices are used here because they label real things (sections,
 Schedule C lines), which is different from the decorative eyebrow-over-every-
 heading pattern the original brief rejected.
 
@@ -332,50 +346,42 @@ as core scope, not a stretch goal.
 Computed with a real sRGB → linear → WCAG relative-luminance calculation
 (scratch scripts, not eyeballed). Thresholds: 4.5:1 text, 3:1 non-text UI.
 
-Walnut palette, 2026-12-17 (78 pairs checked, all pass):
+Obsidian palette, 2026-12-21 (72 pairs checked, all pass):
 
 ```
 LIGHT                     on bg   on surface  on bg-sunk
-text                      14.73   15.78       13.27
-text-muted (placeholder)   6.38    6.83        5.75
-text-faint (labels)        5.47    5.86        4.93
-accent (links)             5.00    5.36        4.51   <- tightest pair
-warn-text                  5.62    6.02        5.06
-negative                   6.30    6.75        5.67
-positive                   5.84    6.25        5.26
-line-input (needs 3)       3.81    4.08        3.43
-warn icon (needs 3)        3.53    3.79
-on-accent / accent 5.53     bg / text (primary button) 14.73
-wash-ink / wash (oak panel) 7.47    text / accent-wash 12.37
+text                      17.41   19.02       15.75
+text-muted (placeholder)   6.84    7.47        6.19
+text-faint (labels)        5.67    6.19        5.13
+accent (links)             5.35    5.84        4.84
+warn-text                  6.17    6.75        5.59
+negative                   5.60    6.12        5.07
+positive                   5.86    6.41        5.31
+line-input (needs 3)       3.86    4.21
+warn icon (needs 3)                4.44
+chart (needs 3)                    7.07
+on-accent / accent 6.26     bg / text (primary button) 17.41     text / accent-wash 14.35
 
-DARK                      on bg   on surface  on raised
-text                      16.03   15.02       13.87
-text-muted                 9.93    9.30        8.59
-text-faint                 7.50    7.02        6.49
-accent                    10.41    9.75        9.01
-warn-text                  9.09    8.52        7.87
-line-input (needs 3)       3.59    3.36        3.11
+DARK                      on bg   on surface  on bg-sunk
+text                      17.41   16.69       16.69
+text-muted (placeholder)   9.87    9.46        9.46
+text-faint (labels)        6.93    6.64        6.64
+accent (links)             5.40    5.18        5.18
+warn-text                 11.75   11.27       11.27
+negative                   6.79    6.51        6.51
+positive                  11.53   11.06       11.06
+line-input (needs 3)       4.03    3.86
+warn icon (needs 3)               11.27
+chart (needs 3)                    3.30
+on-accent / accent 5.40     bg / text (primary button) 17.41     text / accent-wash 15.42
 
-WALNUT (flat --deep)      light   dark
-deep-ink                  14.22   13.86
-deep-muted                 8.62    8.40
-brass (deep-cta)           8.77    8.55
-deep-cta-ink / brass button 9.22
-waitlist field border #7d6d60 / walnut 3.33 (needs 3)
+OBSIDIAN (--deep, same in both themes)
+deep-ink 17.41   deep-muted 8.37   pink (deep-cta) 5.40   deep-cta-ink / pink button 5.40
+wash-ink / wash 15.42
 ```
 
-**Over the grain.** Text on `.ts-walnut` sits over light streaks too, so it was
-measured against pixels sampled from rendered screenshots of bare wood
-(sidebar and landing waitlist block, both themes). Against the 99th-percentile
-grain pixel: deep-ink ≥ 9.7, deep-muted ≥ 5.9, brass ≥ 6.0. Against the single
-brightest streak pixel: deep-ink 7.4, brass 4.58, deep-muted 4.49 — a hair
-under 4.5 on one pixel row, so muted text on walnut is kept to short helper
-lines.
-
-**Chart color.** `--chart` was run through the dataviz palette validator:
-`#9b6f25` on the light surface and `#b8873f` on the dark one pass lightness
-band, chroma floor and contrast. (`#d9a862`, the oak panel color, failed the
-dark lightness band, which is why bars aren't panel-colored.)
+`--volt` on obsidian is about 3.4:1, enough for bars and shapes but not for
+text, which is why nothing is ever written in violet.
 
 ---
 

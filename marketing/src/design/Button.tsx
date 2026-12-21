@@ -15,7 +15,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> & {
 
 const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 44, lg: 52 };
 const PAD_X: Record<ButtonSize, string> = { sm: 'var(--s-4)', md: 'var(--s-5)', lg: 'var(--s-6)' };
-const FONT: Record<ButtonSize, string> = { sm: '0.875rem', md: '0.9375rem', lg: '1rem' };
+const FONT: Record<ButtonSize, string> = { sm: '0.6875rem', md: '0.75rem', lg: '0.8125rem' };
 
 /**
  * One primary per view — that's a discipline call sites have to make, not
@@ -40,6 +40,7 @@ export function Button({
       {...rest}
       disabled={isDisabled}
       className={`ts-btn ts-btn-${variant}`}
+      data-size={size}
       style={{
         height: HEIGHT[size],
         paddingLeft: PAD_X[size],

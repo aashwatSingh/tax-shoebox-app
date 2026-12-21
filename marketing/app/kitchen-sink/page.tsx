@@ -168,7 +168,7 @@ function KitchenSinkInner() {
           <Stack gap={2} style={{ maxWidth: 300 }}>
             <Skeleton height={16} />
             <Skeleton height={16} width="70%" />
-            <Skeleton height={40} radius="card" />
+            <Skeleton height={40} />
           </Stack>
         </Section>
 

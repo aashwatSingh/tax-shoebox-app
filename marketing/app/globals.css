@@ -1,12 +1,13 @@
 /* =========================================================================
    Tax Shoebox — design tokens + primitive styles.
 
-   Walnut, honey oak and brass. The page is a quiet warm neutral; walnut is
-   the deep surface (app sidebar, phone tab bar, closing block) and is the
-   only place real grain appears; honey oak is the big panel color; brass is
-   the accent (links, focus, the wordmark period, active nav). See
-   docs/DESIGN.md §2–3. Every color pair here was checked against WCAG AA
-   with a real luminance calculation (docs/DESIGN.md §9), not by eye.
+   The Obsidian look: black dominates, type is oversized Archivo Expanded,
+   labels are JetBrains Mono file paths, corners are square and lines are
+   hairlines. Violet is light and chart fill, never small text. Pink is the
+   signal: focus, links, what is active or waiting. Light is the daylight
+   counterpart, black ink on bone. See docs/DESIGN.md §2–4. Every color pair
+   here was checked against WCAG AA with a real luminance calculation
+   (docs/DESIGN.md §9), not by eye.
 
    Token names are roles, not colors, so a re-theme only swaps values:
    --wash is the big panel color, --deep is the closing/navigation surface,
@@ -17,70 +18,69 @@
    ========================================================================= */
 
 :root {
-  /* Surfaces — a warm neutral, low chroma, not cream */
-  --bg: #f6f3ef;
-  --bg-sunk: #ede7df;
-  --surface: #fdfbf8;
-  --surface-raised: #f6f3ef;
+  /* Surfaces */
+  --bg: #ededed;
+  --bg-sunk: #e2e2e4;
+  --surface: #f7f7f7;
+  --surface-raised: #ffffff;
 
-  /* Ink — walnut-dark, never pure black */
-  --text: #2b1d14;
-  --text-muted: #67554a;
-  --text-faint: #725f50; /* labels and metadata; still ≥4.5:1 */
+  /* Ink */
+  --text: #050505;
+  --text-muted: #505056;
+  --text-faint: #5c5c63; /* labels and metadata; still ≥4.5:1 */
 
   /* Structure. --line is decorative; --line-input is the 3:1 boundary used
      on form controls so a field is findable without relying on its fill. */
-  --line: #e2d9ce;
-  --line-strong: #c7b8a6;
-  --line-input: #8c7864;
+  --line: #cbcbd0;
+  --line-strong: #a2a2a8;
+  --line-input: #76767c;
 
-  /* Accent — brass. Links, focus, hover, the period in the wordmark. */
-  --accent: #87621d;
-  --accent-hover: #6c4d14;
-  --accent-wash: #efdfba;
+  /* Accent — signal pink, darkened here so it passes as text. */
+  --accent: #be005f;
+  --accent-hover: #98004c;
+  --accent-wash: #e2d2f6;
   --on-accent: #ffffff;
 
-  /* Honey-oak panels keep their color in both themes. */
-  --wash: #d9a862;
-  --wash-ink: #2f1d0e;
+  /* Violet panels keep their color in both themes. */
+  --wash: #240046;
+  --wash-ink: #ededed;
 
-  /* Walnut: the deep surface, with a brass button on it. */
-  --deep: #2a1b12;
-  --deep-ink: #f5ece1;
-  --deep-muted: #cdb7a2;
-  --deep-line: rgb(226 182 94 / 0.22);
-  --deep-cta: #e2b65e;
-  --deep-cta-hover: #efc97f;
-  --deep-cta-ink: #24170b;
+  /* Obsidian: the deep surface, black in both themes, with a pink button. */
+  --deep: #050505;
+  --deep-ink: #ededed;
+  --deep-muted: #a6a6a6;
+  --deep-line: rgb(237 237 237 / 0.16);
+  --deep-cta: #ff0080;
+  --deep-cta-hover: #ff4da6;
+  --deep-cta-ink: #050505;
 
-  /* Charts: one data color (run through the dataviz palette validator:
-     lightness band, chroma floor, ≥3:1 on --surface) and a track behind it. */
-  --chart: #9b6f25;
-  --chart-track: #efe6d8;
+  /* Light, for glows, tiles and glitch slices only. */
+  --volt: #8b00ff;
+  --signal: #ff0080;
+
+  /* Charts: one data color (≥3:1 on --surface) and a track behind it. */
+  --chart: #7600d9;
+  --chart-track: #dcdce0;
 
   /* Semantic. Each means exactly one thing:
      positive = confirmed deductible, warn = needs your review,
      negative = a real error. --warn is for icon fills only; --warn-text is
-     the darker value that is legal as text. Warn is a burnt orange so it
-     never reads as the brass accent. */
-  --positive: #2f6a3e;
+     the darker value that is legal as text. */
+  --positive: #006842;
   --on-positive: #ffffff;
-  --warn: #c8661a;
-  --warn-text: #9b4a08;
-  --negative: #a3302a;
+  --warn: #a86200;
+  --warn-text: #7d4c00;
+  --negative: #ba1226;
   --on-negative: #ffffff;
 
-  --scrim: oklch(0.2 0.03 55 / 0.5);
+  --scrim: rgb(0 0 0 / 0.72);
 
-  /* Wood grain, drawn by the browser from SVG noise stretched along one
-     axis (no image files). Dark streaks plus faint light figure. Horizontal
-     for wide blocks, vertical for the sidebar. Tiles seamlessly. */
-  --grain-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0028 0.105' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0 0.01 1.35 0 0 0 -0.56'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0044800000000000005 0.0735' numOctaves='3' seed='15' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.74 0 0 0 0 0.5 0 -0.7 0 0 0.27'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' filter='url(%23l)'/%3E%3C/svg%3E");
-  --grain-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='1200'%3E%3Cfilter id='d' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.105 0.0028' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0 0.01 1.35 0 0 0 -0.56'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.168 0.00196' numOctaves='3' seed='27' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.74 0 0 0 0 0.5 0 -0.7 0 0 0.27'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23d)'/%3E%3Crect width='100%' height='100%' filter='url(%23l)'/%3E%3C/svg%3E");
-
-  /* Type — Geist, one family. Mono is for IDs and metadata, never money. */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, 'Cascadia Code', monospace;
+  /* Type. Archivo carries everything; its expanded black cut is the display
+     face. Mono is for labels, metadata and controls, never money. The serif
+     is for one line of prose per screen. */
+  --font-sans: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: var(--font-instrument), Georgia, serif;
 
   /* Space — 4px base */
   --s-1: 4px;
@@ -94,16 +94,10 @@
   --s-9: 96px;
   --s-10: 128px;
 
-  /* Radii — small and square-ish, like the portfolio */
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-lg: 8px;
-  --radius-pill: 999px;
-
-  /* Shadows are physical: a tight contact shadow, never a glow. Only
-     floating layers (menu, toast, dialog) use one. */
-  --shadow-1: 0 1px 2px oklch(0.25 0.03 55 / 0.07), 0 1px 1px oklch(0.25 0.03 55 / 0.05);
-  --shadow-2: 0 2px 4px oklch(0.25 0.03 55 / 0.08), 0 10px 24px oklch(0.25 0.03 55 / 0.1);
+  /* Corners are square and surfaces are flat. Only floating layers (menu,
+     toast, dialog) cast a shadow. */
+  --shadow-2: 0 24px 64px rgb(0 0 0 / 0.28);
+  --field-grain: 0.05;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -124,98 +118,130 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --bg: #15100c;
-  --bg-sunk: #0f0b08;
-  --surface: #1e1712;
-  --surface-raised: #271e17;
-  --text: #f4ebe1;
-  --text-muted: #cbb9a7;
-  --text-faint: #b3a08d;
-  --line: #382b21;
-  --line-strong: #5a4636;
-  --line-input: #7e6853;
-  --accent: #e3bb68;
-  --accent-hover: #f0cd88;
-  --accent-wash: #3b2c15;
-  --on-accent: #1d1409;
-  --deep: #2d1d13;
-  --chart: #b8873f;
-  --chart-track: #2c2219;
-  --positive: #7fcf95;
-  --on-positive: #0b2414;
-  --warn: #f0a35e;
-  --warn-text: #f0a35e;
-  --negative: #f2958a;
-  --on-negative: #2a0d0b;
-  --scrim: oklch(0.08 0.02 55 / 0.62);
-  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.35);
-  --shadow-2: 0 2px 4px oklch(0 0 0 / 0.35), 0 10px 24px oklch(0 0 0 / 0.4);
+/* .ts-night keeps a block on the dark tokens whatever the page theme is. */
+:root[data-theme='dark'],
+.ts-night {
+  --bg: #050505;
+  --bg-sunk: #0c0c0e;
+  --surface: #0c0c0e;
+  --surface-raised: #141417;
+  --text: #ededed;
+  --text-muted: #b4b4b9;
+  --text-faint: #96969c;
+  --line: #262629;
+  --line-strong: #4a4a50;
+  --line-input: #6e6e75;
+  --accent: #ff0080;
+  --accent-hover: #ff4da6;
+  --accent-wash: #240046;
+  --on-accent: #050505;
+  --chart: #8b00ff;
+  --chart-track: #1c1c20;
+  --positive: #3ddc97;
+  --on-positive: #04150d;
+  --warn: #ffb800;
+  --warn-text: #ffb800;
+  --negative: #ff5c6c;
+  --on-negative: #1c0205;
+  --scrim: rgb(0 0 0 / 0.8);
+  --shadow-2: 0 24px 64px rgb(0 0 0 / 0.6);
+  --field-grain: 0.055;
   color-scheme: dark;
 }
 
 /* No saved choice → follow the system. A saved choice (data-theme) wins. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #15100c;
-    --bg-sunk: #0f0b08;
-    --surface: #1e1712;
-    --surface-raised: #271e17;
-    --text: #f4ebe1;
-    --text-muted: #cbb9a7;
-    --text-faint: #b3a08d;
-    --line: #382b21;
-    --line-strong: #5a4636;
-    --line-input: #7e6853;
-    --accent: #e3bb68;
-    --accent-hover: #f0cd88;
-    --accent-wash: #3b2c15;
-    --on-accent: #1d1409;
-    --deep: #2d1d13;
-    --chart: #b8873f;
-    --chart-track: #2c2219;
-    --positive: #7fcf95;
-    --on-positive: #0b2414;
-    --warn: #f0a35e;
-    --warn-text: #f0a35e;
-    --negative: #f2958a;
-    --on-negative: #2a0d0b;
-    --scrim: oklch(0.08 0.02 55 / 0.62);
-    --shadow-1: 0 1px 2px oklch(0 0 0 / 0.35);
-    --shadow-2: 0 2px 4px oklch(0 0 0 / 0.35), 0 10px 24px oklch(0 0 0 / 0.4);
+    --bg: #050505;
+    --bg-sunk: #0c0c0e;
+    --surface: #0c0c0e;
+    --surface-raised: #141417;
+    --text: #ededed;
+    --text-muted: #b4b4b9;
+    --text-faint: #96969c;
+    --line: #262629;
+    --line-strong: #4a4a50;
+    --line-input: #6e6e75;
+    --accent: #ff0080;
+    --accent-hover: #ff4da6;
+    --accent-wash: #240046;
+    --on-accent: #050505;
+    --chart: #8b00ff;
+    --chart-track: #1c1c20;
+    --positive: #3ddc97;
+    --on-positive: #04150d;
+    --warn: #ffb800;
+    --warn-text: #ffb800;
+    --negative: #ff5c6c;
+    --on-negative: #1c0205;
+    --scrim: rgb(0 0 0 / 0.8);
+    --shadow-2: 0 24px 64px rgb(0 0 0 / 0.6);
+    --field-grain: 0.055;
     color-scheme: dark;
   }
 }
 
-/* Paper is white whatever the screen theme: print in light ink. The extra
+/* Paper is white whatever the screen theme: print in black ink. The extra
    :root selectors outrank both dark-theme blocks. */
 @media print {
   :root:root:root {
     --bg: #ffffff;
     --bg-sunk: #ffffff;
     --surface: #ffffff;
-    --text: #1d1510;
-    --text-muted: #4a3c32;
-    --text-faint: #5a4a3d;
-    --line: #d9d0c5;
-    --line-strong: #a89886;
-    --accent: #6c4d14;
-    --warn: #9b4a08;
-    --warn-text: #7a3a06;
+    --text: #050505;
+    --text-muted: #3f3f45;
+    --text-faint: #505056;
+    --line: #d0d0d4;
+    --line-strong: #8e8e94;
+    --accent: #98004c;
+    --warn: #7d4c00;
+    --warn-text: #7d4c00;
     color-scheme: light;
   }
 }
 
-/* Walnut surface: base color under the grain tile. */
-.ts-walnut {
+.ts-night {
+  color: var(--text);
+}
+
+/* Obsidian with a violet light in the corner. */
+.ts-deep {
   background-color: var(--deep);
-  background-image: var(--grain-h);
+  background-image: radial-gradient(46% 120% at 88% 0%, rgb(139 0 255 / 0.42), transparent 72%),
+    radial-gradient(30% 80% at 100% 100%, rgb(255 0 128 / 0.14), transparent 70%);
   color: var(--deep-ink);
 }
-.ts-walnut-v {
-  background-color: var(--deep);
-  background-image: var(--grain-v);
-  color: var(--deep-ink);
+
+/* A violet tile: scanlines over a bloom, the site's "locked file" cover. */
+.ts-tile {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(0deg, rgb(237 237 237 / 0.035) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 90% at 20% 100%, rgb(139 0 255 / 0.55), transparent 62%),
+    radial-gradient(60% 60% at 95% 5%, rgb(255 0 128 / 0.16), transparent 70%);
+  color: var(--text);
+}
+
+/* The still picture behind the smoke canvas (components/SmokeBackdrop.tsx):
+   what shows without WebGL or with reduced motion. */
+.ts-bloom {
+  background: radial-gradient(42% 58% at 76% 24%, rgb(139 0 255 / 0.5), transparent 72%),
+    radial-gradient(60% 70% at 52% 42%, rgb(36 0 70 / 0.95), transparent 78%),
+    radial-gradient(26% 34% at 96% 62%, rgb(255 0 128 / 0.16), transparent 72%), #050505;
+}
+
+/* Film grain over the whole page. Static, so it costs one paint. */
+.ts-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  pointer-events: none;
+  opacity: var(--field-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print {
+  .ts-grain {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ base */
@@ -243,7 +269,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: 'kern', 'liga', 'calt';
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -257,10 +282,137 @@ body {
 h1,
 h2,
 h3,
-h4 {
-  font-weight: 500;
-  letter-spacing: -0.03em;
+h4,
+.ts-display {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+  text-transform: uppercase;
   text-wrap: balance;
+}
+h3,
+h4 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* Figures: the display cut, without forcing case. */
+.ts-figure {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one italic line per screen. */
+.ts-editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* File-path label on a hairline: 01 // /WAYS-IN */
+.ts-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ts-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--text-faint);
+}
+.ts-path b {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* Large display type on black only: the mid-tones are too dark elsewhere. */
+.ts-chrome {
+  background-image: linear-gradient(178deg, #fff 0%, #d9d9d9 22%, #8e8e8e 46%, #4a4a4e 50%, #b8b8b8 58%, #fff 78%, #9a9a9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Tight tracking makes the box narrower than the last glyph; widen it. */
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+}
+
+/* Glitch: pink and violet slices when the element, or a .ts-glitch-host
+   around it, is hovered or focused. Never loops. */
+.ts-glitch {
+  position: relative;
+  display: inline-block;
+}
+.ts-glitch::before,
+.ts-glitch::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.ts-glitch::before {
+  color: var(--signal);
+}
+.ts-glitch::after {
+  color: var(--volt);
+}
+.ts-glitch-host:hover .ts-glitch::before,
+.ts-glitch-host:focus-visible .ts-glitch::before {
+  opacity: 0.9;
+  animation: ts-slice-a 0.6s steps(2) 1 both;
+}
+.ts-glitch-host:hover .ts-glitch::after,
+.ts-glitch-host:focus-visible .ts-glitch::after {
+  opacity: 0.9;
+  animation: ts-slice-b 0.6s steps(2) 1 both;
+}
+@keyframes ts-slice-a {
+  0% { clip-path: inset(12% 0 70% 0); transform: translate(-0.06em, 0); }
+  20% { clip-path: inset(62% 0 14% 0); transform: translate(0.05em, 0); }
+  40% { clip-path: inset(30% 0 48% 0); transform: translate(-0.08em, 0); }
+  60% { clip-path: inset(80% 0 4% 0); transform: translate(0.03em, 0); }
+  80% { clip-path: inset(44% 0 40% 0); transform: translate(-0.02em, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+@keyframes ts-slice-b {
+  0% { clip-path: inset(70% 0 10% 0); transform: translate(0.06em, 0); }
+  20% { clip-path: inset(8% 0 76% 0); transform: translate(-0.05em, 0); }
+  40% { clip-path: inset(52% 0 30% 0); transform: translate(0.07em, 0); }
+  60% { clip-path: inset(20% 0 66% 0); transform: translate(-0.03em, 0); }
+  80% { clip-path: inset(36% 0 52% 0); transform: translate(0.02em, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+/* The live/waiting marker: a small pink square. */
+.ts-pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--signal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ts-pulse {
+    animation: ts-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes ts-pulse {
+  50% { opacity: 0.25; }
 }
 
 p {
@@ -295,8 +447,8 @@ input[type='checkbox'] {
 }
 
 ::selection {
-  background: var(--accent-wash);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Every interactive element gets this; never outline: none without a
@@ -304,7 +456,6 @@ input[type='checkbox'] {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .tabular-nums {
@@ -368,25 +519,42 @@ input[type='checkbox'] {
 }
 
 /* ---- Button ----
-   Primary is ink-filled and turns brass on hover, exactly like the
-   portfolio's "Explore my work". One primary per view. */
+   Bracketed mono labels. Primary is ink-filled and turns pink on hover;
+   the others invert. One primary per view. */
 .ts-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   border: 1px solid transparent;
-  border-radius: var(--radius);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--duration-standard) ease, color var(--duration-standard) ease,
-    border-color var(--duration-standard) ease, opacity var(--duration-micro) var(--ease-out),
-    transform var(--duration-standard) var(--ease-out);
+    border-color var(--duration-standard) ease, opacity var(--duration-micro) var(--ease-out);
 }
-.ts-btn:active:not(:disabled) {
-  transform: scale(0.98);
+/* Decorative, and silent: without the alt text a screen reader would say
+   "left bracket, Export, right bracket". */
+.ts-btn:not(.ts-btn-plain, [data-size='sm'])::before {
+  content: '[';
+  content: '[' / '';
+  opacity: 0.55;
+  transition: transform 350ms var(--ease-out);
+}
+.ts-btn:not(.ts-btn-plain, [data-size='sm'])::after {
+  content: ']';
+  content: ']' / '';
+  opacity: 0.55;
+  transition: transform 350ms var(--ease-out);
+}
+.ts-btn:hover:not(:disabled)::before {
+  transform: translateX(-0.25em);
+}
+.ts-btn:hover:not(:disabled)::after {
+  transform: translateX(0.25em);
 }
 .ts-btn:disabled {
   opacity: 0.5;
@@ -403,12 +571,14 @@ input[type='checkbox'] {
 }
 
 .ts-btn-secondary {
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
-  border-color: var(--line-strong);
+  border-color: var(--line-input);
 }
 .ts-btn-secondary:hover:not(:disabled) {
-  border-color: var(--accent);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 .ts-btn-plain {
@@ -420,23 +590,25 @@ input[type='checkbox'] {
 }
 
 .ts-btn-destructive {
+  background: transparent;
+  border-color: var(--negative);
+  color: var(--negative);
+}
+.ts-btn-destructive:hover:not(:disabled) {
   background: var(--negative);
   color: var(--on-negative);
 }
-.ts-btn-destructive:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
 
-/* Brass, for buttons that sit on walnut. */
+/* Pink, for the one action on an obsidian block. */
 .ts-btn-deep {
   background: var(--deep-cta);
   color: var(--deep-cta-ink);
 }
 .ts-btn-deep:hover:not(:disabled) {
-  background: var(--deep-cta-hover);
+  background: var(--deep-ink);
 }
 .ts-btn-deep:focus-visible {
-  outline-color: var(--deep-cta);
+  outline-color: var(--deep-ink);
 }
 
 .ts-spinner {
@@ -461,7 +633,6 @@ input[type='checkbox'] {
   padding: 0 var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line-input);
-  border-radius: var(--radius);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   color: var(--text);
@@ -477,7 +648,7 @@ input[type='checkbox'] {
 }
 .ts-input:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .ts-input[aria-invalid='true'] {
   border-color: var(--negative);
@@ -511,7 +682,6 @@ input[type='checkbox'] {
 .ts-toggle-track {
   width: 40px;
   height: 24px;
-  border-radius: var(--radius-pill);
   background: var(--bg-sunk);
   border: 1px solid var(--line-input);
   position: relative;
@@ -524,7 +694,6 @@ input[type='checkbox'] {
   left: 2px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
   background: var(--text-muted);
   transition: transform var(--duration-standard) var(--ease-out), background-color var(--duration-standard) ease;
 }
@@ -544,21 +713,18 @@ input[type='checkbox'] {
 /* ---- SegmentedControl ---- */
 .ts-segmented {
   display: inline-flex;
-  padding: 3px;
-  background: var(--bg-sunk);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  gap: 2px;
+  border: 1px solid var(--line-input);
 }
 .ts-segment {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: var(--s-2) var(--s-4);
-  border-radius: calc(var(--radius) - 2px);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0 var(--s-4);
+  min-height: 42px;
   cursor: pointer;
   transition: background-color var(--duration-micro) var(--ease-out), color var(--duration-micro) var(--ease-out);
 }
@@ -566,9 +732,8 @@ input[type='checkbox'] {
   color: var(--text);
 }
 .ts-segment-active {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-1);
+  background: var(--text);
+  color: var(--bg);
 }
 
 /* ---- Dialog / Sheet ---- */
@@ -615,7 +780,6 @@ input[type='checkbox'] {
   min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   box-shadow: var(--shadow-2);
   padding: var(--s-1);
   animation: ts-dialog-in var(--duration-micro) var(--ease-out);
@@ -630,7 +794,6 @@ input[type='checkbox'] {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .ts-menu-item:hover,
@@ -665,7 +828,6 @@ input[type='checkbox'] {
   background: var(--text);
   color: var(--bg);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   box-shadow: var(--shadow-2);
@@ -690,19 +852,18 @@ input[type='checkbox'] {
   flex-shrink: 0;
 }
 
-/* ---- CategoryPill / filter chip: the portfolio's tag — a 1px line, 4px
-   corners, small type. ---- */
+/* ---- CategoryPill / filter chip: a 1px outline and a mono label. ---- */
 .ts-pill {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 4px 9px;
-  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
   white-space: nowrap;
 }
 button.ts-pill {
@@ -716,7 +877,6 @@ button.ts-pill:hover {
 /* ---- Dropzone ---- */
 .ts-dropzone {
   border: 1px dashed var(--line-input);
-  border-radius: var(--radius-lg);
   padding: var(--s-9) var(--s-5);
   cursor: pointer;
   transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;

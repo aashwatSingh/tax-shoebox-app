@@ -1,5 +1,10 @@
 # Tax Shoebox Web — Status
 
+> **2026-12-21:** the web app (`marketing/`) moved to the Obsidian design system:
+> tokens, primitives, landing page and every `/app` screen, in both themes. See
+> the revision note at the top of `docs/DESIGN.md`. The notes below predate the
+> `/app` demo screens and describe the September look.
+
 **Phase: Stage 1 done (tokens, 28 primitives, kitchen sink, landing page), restyled
 to the portfolio aesthetic on 2026-09-28. The authenticated app routes are not
 built.** Working in an isolated worktree, branch `worktree-web-pivot`, not on

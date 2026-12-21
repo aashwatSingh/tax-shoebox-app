@@ -1,49 +1,64 @@
 /* Shared pieces of every app screen. */
 
 .pageHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
   margin-bottom: 40px;
 }
-.pageHeadText {
-  min-width: 0;
-  max-width: 760px;
-}
-.meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 14px;
-}
-.meta > span {
-  color: var(--accent);
-}
 .title {
-  font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.045em;
-  font-weight: 500;
+  font-size: clamp(2.1rem, 1.2rem + 3.6vw, 4.75rem);
+  margin-top: 20px;
+  overflow-wrap: break-word;
 }
 .title em {
   font-style: normal;
   color: var(--accent);
 }
+.pageHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
 .lede {
-  margin-top: 14px;
-  color: var(--text-muted);
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  max-width: 60ch;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  max-width: 46ch;
 }
 .pageActions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  margin-left: auto;
+}
+@media (max-width: 40rem) {
+  .pageActions {
+    margin-left: 0;
+  }
+}
+/* The title tunes in once: a split of pink and violet that settles. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tune {
+    0% {
+      text-shadow: -0.07em 0 var(--signal), 0.07em 0 var(--volt);
+      transform: translateX(-0.06em);
+    }
+    35% {
+      text-shadow: 0.05em 0 var(--signal), -0.04em 0 var(--volt);
+      transform: translateX(0.04em);
+    }
+    70% {
+      text-shadow: -0.02em 0 var(--signal), 0.02em 0 var(--volt);
+      transform: none;
+    }
+    100% {
+      text-shadow: none;
+    }
+  }
+  .title {
+    animation: tune 420ms steps(4) both;
+  }
 }
 
 .sectionHead {
@@ -54,12 +69,16 @@
   flex-wrap: wrap;
 }
 .sectionHead h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
+  font-weight: 800;
 }
 .sectionHead p {
   color: var(--text-faint);
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .sectionAction {
   margin-left: auto;
@@ -69,22 +88,23 @@
 .linkBtn {
   height: 44px;
   padding: 0 var(--s-5);
-  font-size: 0.9375rem;
+  font-size: 0.75rem;
   text-decoration: none;
-  white-space: nowrap;
 }
 .linkBtnSm {
   height: 36px;
   padding: 0 var(--s-4);
-  font-size: 0.875rem;
+  font-size: 0.6875rem;
 }
 
 .status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .statusWarn {
@@ -110,7 +130,7 @@
   color: var(--text-faint);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.12em;
   white-space: nowrap;
 }
 .suggested {
@@ -126,7 +146,6 @@
   padding: 1px 6px;
   border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
-  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
@@ -142,14 +161,12 @@
 }
 .loading > div {
   height: 18px;
-  border-radius: var(--radius-sm);
 }
 
 /* A plain bordered surface for grouping. Never nested in another card. */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
   padding: 24px;
   min-width: 0;
 }
@@ -159,30 +176,25 @@
   }
 }
 
-/* The honey-oak panel: the template's big flat color block. */
-.oak {
-  background: var(--wash);
-  color: var(--wash-ink);
-  border-radius: var(--radius-lg);
+/* The violet panel: what is waiting on you. Pair with .ts-tile .ts-night. */
+.panel {
+  border: 1px solid var(--line);
   padding: 28px;
 }
 
-/* The walnut closing block. */
+/* The closing block. Pair with .ts-deep. */
 .closing {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
   flex-wrap: wrap;
-  border-radius: var(--radius-lg);
   padding: clamp(28px, 4vw, 48px);
   border: 1px solid var(--deep-line);
 }
 .closing h2 {
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.9rem);
+  max-width: 18ch;
 }
 .closing p {
   color: var(--deep-muted);
@@ -192,7 +204,7 @@
 .closingMeta {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 1px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--deep-cta) !important;
   margin: 0 0 14px !important;

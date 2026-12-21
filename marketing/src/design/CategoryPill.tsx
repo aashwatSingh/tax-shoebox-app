@@ -4,7 +4,7 @@ type Props = {
   onClick?: () => void;
 };
 
-/** Full pill radius is reserved for tags — this is the one place it's used. */
+/** An outlined mono tag. */
 export function CategoryPill({ name, scheduleCLine, onClick }: Props) {
   const content = (
     <>

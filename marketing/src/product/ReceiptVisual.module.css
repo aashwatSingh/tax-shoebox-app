@@ -1,6 +1,5 @@
-/* The desk: walnut with grain, the receipt resting on it. */
+/* The desk: obsidian with a violet light, the receipt resting on it. */
 .desk {
-  border-radius: var(--radius-lg);
   border: 1px solid var(--deep-line);
   min-height: 420px;
   padding: clamp(24px, 4vw, 48px) 20px;
@@ -26,11 +25,11 @@
   transform: rotate(-1.2deg);
 }
 .paper {
-  --ink: #2f2620;
-  --ink-soft: #6e6156;
+  --ink: #111113;
+  --ink-soft: #5c5c63;
   margin: 0;
   padding: 26px 22px 34px;
-  background: #fbf8f1;
+  background: #f4f4f2;
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -59,7 +58,7 @@
 }
 .paper hr {
   border: 0;
-  border-top: 1px dashed #b9ab9b;
+  border-top: 1px dashed #b4b4b9;
   margin: 14px 0;
 }
 .paper li {
@@ -97,7 +96,6 @@
   display: block;
   max-width: 100%;
   cursor: zoom-in;
-  border-radius: var(--radius-sm);
 }
 .photo {
   display: block;
@@ -105,7 +103,6 @@
   max-height: min(70vh, 720px);
   width: auto;
   height: auto;
-  border-radius: var(--radius-sm);
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 10px 22px rgb(0 0 0 / 0.35);
 }
 @media (max-width: 48rem) {
@@ -116,15 +113,13 @@
 .photoLoading {
   width: min(300px, 80%);
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-sm);
   opacity: 0.25;
 }
 .fileCard {
   width: min(320px, 100%);
   padding: 32px 24px;
-  border-radius: var(--radius);
-  background: #fbf8f1;
-  color: #2f2620;
+  background: #f4f4f2;
+  color: #111113;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -133,7 +128,7 @@
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 10px 22px rgb(0 0 0 / 0.35);
 }
 .fileCard svg {
-  color: #87621d;
+  color: #be005f;
   margin-bottom: 6px;
 }
 .fileName {
@@ -141,12 +136,12 @@
   word-break: break-all;
 }
 .fileNote {
-  color: #6e6156;
+  color: #5c5c63;
   font-size: 0.875rem;
 }
 .fileOpen {
   margin-top: 10px;
-  color: #6c4d14;
+  color: #98004c;
   font-weight: 500;
 }
 

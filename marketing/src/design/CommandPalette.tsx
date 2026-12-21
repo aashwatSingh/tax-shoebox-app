@@ -90,7 +90,6 @@ export function CommandPalette({ commands }: Props) {
           maxWidth: 480,
           background: 'var(--surface)',
           border: '1px solid var(--line)',
-          borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
         }}
         onKeyDown={onListKeyDown}

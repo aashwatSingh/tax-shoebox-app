@@ -110,7 +110,7 @@ export function ExpenseTable({ rows, selectedIds, onToggleSelect, onOpen, height
     <div
       role="table"
       aria-label="Expenses"
-      style={{ position: 'relative', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}
+      style={{ position: 'relative', border: '1px solid var(--line)', overflow: 'hidden' }}
     >
       {pinned && (
         <div className="ts-expense-header" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 }}>

@@ -63,7 +63,6 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
           position: 'relative',
           background: 'var(--surface)',
           border: '1px solid var(--line)',
-          borderRadius: 'var(--radius-lg)',
           padding: 'var(--s-6)',
           width: '100%',
           maxWidth: 440,

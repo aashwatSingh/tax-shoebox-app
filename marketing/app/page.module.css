@@ -1,5 +1,5 @@
-/* Landing page. Layout rhythm and proportions follow the portfolio site:
-   hero → numbered work → two-column about → walnut call-to-action. */
+/* Landing page: smoke hero → four ways in → sample ledger → waitlist →
+   questions. Every section opens with a file-path label and a big title. */
 
 .skip {
   position: absolute;
@@ -13,65 +13,46 @@
   color: var(--text);
   padding: 12px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
 }
 
 /* ------------------------------------------------------------------ hero */
 
 .hero {
-  padding-top: 38px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
 }
-.heroTop,
-.heroFoot {
+.heroBody {
+  position: relative;
+  margin-top: auto;
+  padding-top: 72px;
+  padding-bottom: 44px;
+}
+.heroTop {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
-}
-.meta,
-.heroFoot,
-.note,
-.deepMeta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.meta,
-.note {
-  color: var(--text-muted);
+  gap: 12px 18px;
+  flex-wrap: wrap;
 }
 .available {
   display: flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 9px 13px;
-  font-size: 13px;
-  color: var(--text);
-}
-.available i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
+  gap: 10px;
 }
 
+/* Sized so "RECEIPTS," fills the column at every width. */
 .name {
-  font-size: clamp(5.6rem, 12.6vw, 11.25rem);
-  line-height: 0.92;
-  letter-spacing: -0.065em;
-  font-weight: 500;
-  margin: 49px 0 40px -8px;
+  font-size: min(11.3vw, 10.4rem);
+  line-height: 0.88;
+  margin: 22px 0 36px -0.03em;
   text-wrap: initial;
 }
 .name > span {
-  display: inline-block;
-}
-.name > span:last-child {
-  margin-left: 22.8%;
+  display: block;
 }
 .period {
   font-style: normal;
@@ -80,98 +61,44 @@
 
 .heroBottom {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 70px;
-  padding-bottom: 42px;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: end;
+  gap: 32px 70px;
 }
 .tagline {
-  font-size: 1.75rem;
-  line-height: 1.35;
-  letter-spacing: -0.045em;
-  margin-top: 8px;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem);
   max-width: 24ch;
 }
 .intro {
-  max-width: 420px;
+  max-width: 480px;
   justify-self: end;
 }
 .intro > p {
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  line-height: 1.6;
   color: var(--text-muted);
   margin-bottom: 24px;
-}
-.primary {
-  display: inline-flex;
-  gap: 45px;
-  align-items: center;
-  padding: 15px 20px;
-  background: var(--text);
-  color: var(--bg);
-  border-radius: 5px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-}
-.primary:hover {
-  background: var(--accent);
-  color: var(--on-accent);
 }
 .ctas {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
-.secondary {
-  display: inline-flex;
-  gap: 28px;
-  align-items: center;
-  padding: 14px 19px;
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  border-radius: 5px;
-  font-size: 0.875rem;
-  font-weight: 500;
+.cta {
+  height: 52px;
+  padding: 0 22px;
+  font-size: 0.75rem;
   text-decoration: none;
-  transition: border-color 0.2s, color 0.2s;
-}
-.secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.heroFoot {
-  border-top: 1px solid var(--line);
-  padding: 20px 0;
-  color: var(--text-muted);
 }
 
 /* -------------------------------------------------------------- sections */
 
 .work {
-  padding-top: 80px;
+  padding-top: 112px;
   scroll-margin-top: 24px;
 }
-.sectionHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 32px;
-}
-.sectionHeading h2 {
-  font-size: 1.3rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-}
-.sectionHeading h2 > span {
-  color: var(--text-muted);
-  margin-right: 18px;
-  font: 13px var(--font-mono);
-}
-.note {
-  letter-spacing: 0;
-  text-transform: none;
+.sectionTitle {
+  font-size: clamp(2.2rem, 1rem + 5.4vw, 6.5rem);
+  margin: 24px 0 48px;
 }
 
 .grid {
@@ -189,14 +116,13 @@
 }
 
 .about {
-  padding: 92px 0;
+  padding: 112px 0 0;
   scroll-margin-top: 24px;
 }
 .aboutGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 70px;
-  margin-top: 45px;
   align-items: start;
 }
 /* Grid items default to min-width:auto, so a wide child (the ledger table)
@@ -211,10 +137,9 @@
   gap: 56px;
 }
 .aboutGrid h3 {
-  font-size: clamp(2rem, 3.3vw, 2.9rem);
-  line-height: 1.18;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.1rem);
+  line-height: 1.05;
+  text-transform: none;
   margin-bottom: 20px;
 }
 .aboutGrid p {
@@ -224,10 +149,10 @@
   margin-bottom: 18px;
 }
 
-/* ------------------------------------------------- closing walnut block */
+/* ------------------------------------------------- closing block */
 
 .contactSection {
-  padding-bottom: 12px;
+  padding-top: 112px;
   scroll-margin-top: 24px;
 }
 .contact {
@@ -235,22 +160,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 56px;
-  background-color: var(--deep);
-  color: var(--deep-ink);
+  border: 1px solid var(--line);
   padding: 55px;
-  border-radius: 8px;
 }
 .contactCopy {
   max-width: 520px;
 }
 .deepMeta {
-  color: var(--wash);
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .contact h2 {
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.2rem, 1.2rem + 4vw, 5rem);
   margin: 22px 0;
 }
 .contactCopy p:last-child {
@@ -273,61 +195,26 @@
   }
 }
 @media (max-width: 760px) {
-  .heroTop {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .hero {
-    padding-top: 28px;
-  }
-  .name {
-    font-size: clamp(4.4rem, 20vw, 7.5rem);
-    margin: 42px 0 36px -4px;
-  }
-  .name > span:last-child {
-    margin-left: 17%;
-  }
   .heroBottom {
-    gap: 30px;
     grid-template-columns: 1fr;
-  }
-  .tagline {
-    font-size: 1.5rem;
   }
   .intro {
     max-width: 100%;
     justify-self: start;
   }
-  .heroFoot > span:last-child {
-    display: none;
+  .work,
+  .about,
+  .contactSection {
+    padding-top: 72px;
   }
-  .heroFoot {
-    font-size: 10px;
-    letter-spacing: 0.4px;
-  }
-  .work {
-    padding-top: 52px;
-  }
-  .sectionHeading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
+  .sectionTitle {
+    margin-bottom: 32px;
   }
   .grid {
     grid-template-columns: 1fr;
   }
-  .about {
-    padding: 60px 0;
-  }
   .aboutGrid {
-    margin-top: 30px;
     gap: 28px;
-  }
-}
-@media (max-width: 360px) {
-  .name {
-    font-size: clamp(3rem, 22vw, 4.4rem);
   }
 }
 
@@ -354,20 +241,6 @@
     animation-delay: 90ms;
   }
 
-  .secondary > span {
-    display: inline-block;
-    transition: transform 320ms var(--ease-out);
-  }
-  .primary > span {
-    display: inline-block;
-    transition: transform 320ms var(--ease-out);
-  }
-  .primary:active {
-    transform: scale(0.98);
-  }
-  .primary:focus-visible > span {
-    transform: translateY(4px);
-  }
 
   /* Scroll-driven reveal where the browser supports view timelines. Elsewhere
      the content is simply there. */
@@ -387,13 +260,5 @@
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .primary:hover > span {
-    transform: translateY(4px);
-  }
-  .secondary:hover > span {
-    transform: translateX(4px);
   }
 }

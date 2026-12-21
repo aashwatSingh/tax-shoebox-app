@@ -1,6 +1,6 @@
 # Tax Shoebox — Landing Page
 
-Next.js 14 landing page for the Tax Shoebox waitlist. Designed to feel like a careful clerk's notebook, not a generic SaaS pitch — paper-and-ink palette, EB Garamond serif, ledger-stamp red accents, no Tailwind.
+Next.js landing page and waitlist, plus the `/app` demo. The look is the Obsidian design system: black and bone, violet light, a pink signal, Archivo Expanded titles and JetBrains Mono labels. No Tailwind. Tokens, type and motion are described in `../docs/DESIGN.md`.
 
 ## Setup
 
@@ -57,5 +57,5 @@ order by created_at desc;
 
 - Copy: `app/page.tsx`
 - Colors / typography: `app/globals.css` (CSS variables at the top)
-- Receipt illustration: `components/ReceiptIllustration.tsx`
+- Hero background: `components/smoke.ts` (WebGL) and `.ts-bloom` in `app/globals.css` (the still fallback)
 - Wordmark: `components/Wordmark.tsx`

@@ -35,7 +35,7 @@ export function Sheet({ open, onClose, title, side = 'right', children }: Props)
   const panelStyle =
     side === 'right'
       ? { top: 0, right: 0, bottom: 0, width: 'min(420px, 100vw)', borderLeft: '1px solid var(--line)' }
-      : { left: 0, right: 0, bottom: 0, maxHeight: '85vh', borderTop: '1px solid var(--line)', borderTopLeftRadius: 'var(--radius-lg)', borderTopRightRadius: 'var(--radius-lg)' };
+      : { left: 0, right: 0, bottom: 0, maxHeight: '85vh', borderTop: '1px solid var(--line)' };
 
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-dialog)' }}>

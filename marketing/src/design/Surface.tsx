@@ -5,7 +5,6 @@ type Level = 0 | 1 | 2;
 type Props = {
   level?: Level;
   bordered?: boolean;
-  radius?: 'input' | 'card' | 'none';
   padding?: string;
   children: ReactNode;
   style?: CSSProperties;
@@ -19,20 +18,14 @@ const LEVEL_VAR: Record<Level, string> = {
   2: 'var(--bg-sunk)',
 };
 
-const RADIUS_VAR = {
-  input: 'var(--radius)',
-  card: 'var(--radius-lg)',
-} as const;
-
 /**
  * A themed container: a 1px line and flat fill, nothing else. There is
  * deliberately no shadow prop — elevation comes from the surface level
- * (bg → surface → bg-sunk), the same way the portfolio's panels work.
+ * (bg → surface → bg-sunk).
  */
 export function Surface({
   level = 1,
   bordered = true,
-  radius = 'card',
   padding,
   children,
   style,
@@ -45,7 +38,6 @@ export function Surface({
       style={{
         backgroundColor: LEVEL_VAR[level],
         border: bordered ? '1px solid var(--line)' : undefined,
-        borderRadius: radius === 'none' ? undefined : RADIUS_VAR[radius],
         padding,
         ...style,
       }}

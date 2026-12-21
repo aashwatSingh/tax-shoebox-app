@@ -5,7 +5,7 @@ import { LOW_CONFIDENCE, type Receipt } from '../lib/ledger/types.ts';
 import { AlertIcon, CheckIcon } from './icons';
 import ui from './ui.module.css';
 
-/** "01 / Overview" meta line, the title, an optional lede and actions. */
+/** The "01 // /overview" label, the title at full width, then a ruled row with the lede and actions. */
 export function PageHead({
   index,
   label,
@@ -21,14 +21,18 @@ export function PageHead({
 }) {
   return (
     <header className={ui.pageHead}>
-      <div className={ui.pageHeadText}>
-        <p className={ui.meta}>
-          <span>{index} /</span> {label}
-        </p>
-        <h1 className={ui.title}>{title}</h1>
-        {lede && <p className={ui.lede}>{lede}</p>}
-      </div>
-      {actions && <div className={ui.pageActions}>{actions}</div>}
+      <p className="ts-label ts-path">
+        <span>
+          <b>{index}</b> {'//'} /{label.toLowerCase().replaceAll(' ', '-')}
+        </span>
+      </p>
+      <h1 className={ui.title}>{title}</h1>
+      {(lede || actions) && (
+        <div className={ui.pageHeadRow}>
+          {lede && <p className={`ts-editorial ${ui.lede}`}>{lede}</p>}
+          {actions && <div className={ui.pageActions}>{actions}</div>}
+        </div>
+      )}
     </header>
   );
 }
@@ -54,7 +58,7 @@ type LinkButtonProps = {
 /** A link that looks like a Button, for navigation (never a <button> that routes). */
 export function LinkButton({ href, children, variant = 'secondary', size = 'md', icon }: LinkButtonProps) {
   return (
-    <Link href={href} className={`ts-btn ts-btn-${variant} ${ui.linkBtn} ${size === 'sm' ? ui.linkBtnSm : ''}`}>
+    <Link href={href} className={`ts-btn ts-btn-${variant} ${ui.linkBtn} ${size === 'sm' ? ui.linkBtnSm : ''}`} data-size={size}>
       {icon}
       <span>{children}</span>
     </Link>
