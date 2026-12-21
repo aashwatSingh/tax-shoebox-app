@@ -90,16 +90,41 @@ export function parseMoneyToCents(input: string): number | null {
 }
 
 /**
- * Vendor name normalization for cache lookups. MUST match the server-side
- * implementation in supabase/functions/_shared/types.ts.
+ * Normalize a vendor name into its vendor_cache key.
+ *
+ * "Staples #221", "STAPLES 00102186" and "The Staples Store" are one vendor,
+ * and so are "AMAZON.COM*P71Q43B63" and "AMAZON.COM*FH5164X13": the end is an
+ * order code. "SQ *JOE'S CAFE" and "PAYPAL *ANNA" name a payment processor
+ * first, so what follows it is always kept.
+ *
+ * The app and the server each have a copy of this function, because each is
+ * built on its own. They MUST match, or a user's corrections are saved under
+ * keys the server never looks up (_tests/normalizeVendor.test.ts checks).
  */
 export function normalizeVendor(raw: string | null | undefined): string {
   if (!raw) return '';
-  return raw
+  const words = raw
     .toLowerCase()
-    .replace(/[#\d]+/g, ' ')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '') // accents
+    .replace(/\bwww\.|\.(com|org|net|gov|edu|io)\b/g, ' ')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+  const named = words.filter((word, i) => i === 0 || !isOrderCode(word));
+  const kept = PROCESSOR.test(named.join(' ')) ? words : named;
+  return kept
+    .join(' ')
+    .replace(/\d+/g, ' ')
     .replace(/\b(llc|inc|corp|co|store|the|a|an)\b/g, ' ')
-    .replace(/[^\w\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Nothing but a processor's name or its short prefix ("sq", "tst", "in"). */
+const PROCESSOR = /^([a-z]{1,3}|paypal|venmo|cash app)$/;
+
+/** Letters and digits mixed, unless it is a word with a store number: "market12". */
+function isOrderCode(word: string): boolean {
+  return word.length >= 5 && /[a-z]/.test(word) && /\d/.test(word) && !/^[a-z]{4,}\d+$/.test(word);
 }
