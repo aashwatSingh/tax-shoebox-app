@@ -3,7 +3,7 @@
 .cameraCta {
   width: 100%;
   height: 60px;
-  font-size: 1.0625rem;
+  font-size: 0.8125rem;
   margin-bottom: 14px;
 }
 @media (min-width: 48rem) and (pointer: fine) {
@@ -22,7 +22,6 @@
   min-height: 280px;
   padding: 40px 24px;
   border: 1.5px dashed var(--line-input);
-  border-radius: var(--radius-lg);
   background: var(--surface);
   cursor: pointer;
   transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease,
@@ -50,7 +49,6 @@
 .dropIcon {
   width: 60px;
   height: 60px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--wash);
@@ -63,9 +61,12 @@
   transform: translateY(-3px);
 }
 .dropTitle {
-  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.4rem, 1rem + 1.8vw, 2.6rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 .dropNote {
   color: var(--text-muted);
@@ -104,8 +105,8 @@
   margin-bottom: 12px;
 }
 .way h2 {
-  font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  font-weight: 800;
   margin-bottom: 6px;
 }
 .way p {
@@ -166,7 +167,6 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--bg-sunk);
   margin-bottom: 6px;

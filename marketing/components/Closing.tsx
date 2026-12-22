@@ -7,9 +7,11 @@ export function Closing() {
   return (
     <section id="waitlist" className={styles.contactSection}>
       <div className="wrap">
-        <div className={`${styles.contact} ts-walnut`}>
+        <div className={`${styles.contact} ts-deep`}>
           <div className={styles.contactCopy}>
-            <p className={styles.deepMeta}>Private beta</p>
+            <p className={`ts-label ${styles.deepMeta}`}>
+              <i className="ts-pulse" aria-hidden="true" /> Private beta
+            </p>
             <h2>Get on the list.</h2>
             <p>
               Access opens in small groups. Leave your email and, if you like, what kind of work you

@@ -61,7 +61,7 @@ export function OverviewView() {
     return (
       <>
         <PageHead index="01" label="Overview" title={<>An empty shoebox<em>.</em></>} />
-        <div className={`${ui.closing} ts-walnut`}>
+        <div className={`${ui.closing} ts-deep`}>
           <div>
             <p className={ui.closingMeta}>Start here</p>
             <h2>Add your first receipt.</h2>
@@ -81,7 +81,7 @@ export function OverviewView() {
 
       <section className={styles.hero} aria-label={`${year} totals`}>
         <p className={styles.heroLabel}>Business expenses in {year}</p>
-        <p className={styles.heroNumber}>{formatCents(summary.grossCents)}</p>
+        <p className={`ts-figure ${styles.heroNumber}`}>{formatCents(summary.grossCents)}</p>
         <p className={styles.heroSub}>
           {formatCents(summary.deductibleCents)} of it deductible
           {halfOff > 0 && <> after the 50% meals rule</>}, across {summary.businessCount}{' '}
@@ -96,9 +96,11 @@ export function OverviewView() {
       </section>
 
       {summary.needsReviewCount > 0 && firstWaiting && (
-        <section className={`${ui.oak} ${styles.review}`}>
+        <section className={`${ui.panel} ${styles.review} ts-tile ts-night`}>
           <div>
-            <p className={styles.oakMeta}>Waiting on you</p>
+            <p className={styles.panelMeta}>
+              <i className="ts-pulse" aria-hidden="true" /> Waiting on you
+            </p>
             <h2>
               {summary.needsReviewCount} {summary.needsReviewCount === 1 ? 'receipt needs' : 'receipts need'} a quick look.
             </h2>
@@ -153,7 +155,7 @@ export function OverviewView() {
         </ul>
       </section>
 
-      <section className={`${ui.closing} ts-walnut`}>
+      <section className={`${ui.closing} ts-deep`}>
         <div>
           <p className={ui.closingMeta}>For tax time</p>
           <h2>Hand your accountant one tidy file.</h2>

@@ -162,7 +162,7 @@ export function ExportView() {
         </div>
       )}
 
-      <section className={`${styles.downloads} ts-walnut`}>
+      <section className={`${styles.downloads} ts-deep`}>
         <div>
           <h2>Take it with you.</h2>
           <p>CSV files open in Excel, Numbers and Google Sheets. Printing gives you a one-page summary.</p>

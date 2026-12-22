@@ -25,9 +25,11 @@ export function Closing() {
   return (
     <section id="built" className={styles.contactSection}>
       <div className="wrap">
-        <div className={`${styles.contact} ts-walnut`}>
+        <div className={`${styles.contact} ts-deep`}>
           <div className={styles.contactCopy}>
-            <p className={styles.deepMeta}>Portfolio demo</p>
+            <p className={`ts-label ${styles.deepMeta}`}>
+              <i className="ts-pulse" aria-hidden="true" /> Portfolio demo
+            </p>
             <h2>What happens to a receipt.</h2>
             <p>
               This page is the real front end with sample data. It runs in your browser and saves

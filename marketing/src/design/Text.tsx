@@ -22,50 +22,47 @@ export type TextColor =
   | 'negative'
   | 'inherit';
 
-// Geist at weight 500 with tight tracking is the whole look: big type is
-// medium, never bold, and gets quieter through letter-spacing not color.
+const DISPLAY: CSSProperties = {
+  fontWeight: 900,
+  fontStretch: '125%',
+  letterSpacing: '-0.035em',
+  lineHeight: 0.94,
+  textTransform: 'uppercase',
+};
+
+// Archivo's expanded black cut is the whole look: big type is loud, and
+// everything that isn't a title stays plain and small.
 const VARIANT_STYLE: Record<TextVariant, CSSProperties> = {
   // Marketing hero only. In-app screens start at h1.
-  display: {
-    fontSize: 'clamp(5.6rem, 12.6vw, 11.25rem)',
-    fontWeight: 500,
-    letterSpacing: '-0.065em',
-    lineHeight: 0.92,
-  },
-  h1: {
-    fontSize: 'clamp(2.3rem, 1.82rem + 2.3vw, 4rem)',
-    fontWeight: 500,
-    letterSpacing: '-0.04em',
-    lineHeight: 1.05,
-  },
-  h2: {
-    fontSize: 'clamp(1.86rem, 1.58rem + 1.3vw, 2.8rem)',
-    fontWeight: 500,
-    letterSpacing: '-0.035em',
-    lineHeight: 1.1,
-  },
+  display: { ...DISPLAY, fontSize: 'min(11.2vw, 10.4rem)', lineHeight: 0.86 },
+  h1: { ...DISPLAY, fontSize: 'clamp(2.1rem, 1.2rem + 3.4vw, 4.4rem)' },
+  h2: { ...DISPLAY, fontSize: 'clamp(1.6rem, 1.2rem + 1.7vw, 2.8rem)' },
   h3: {
-    fontSize: 'clamp(1.18rem, 1.1rem + 0.36vw, 1.38rem)',
-    fontWeight: 600,
-    letterSpacing: '-0.018em',
-    lineHeight: 1.2,
+    ...DISPLAY,
+    fontSize: 'clamp(1.05rem, 1rem + 0.3vw, 1.25rem)',
+    fontWeight: 800,
+    letterSpacing: '-0.02em',
+    lineHeight: 1.15,
   },
   bodyLg: { fontSize: '1.0625rem', fontWeight: 400, lineHeight: 1.7 },
   body: { fontSize: '1rem', fontWeight: 400, lineHeight: 1.65 },
   small: { fontSize: '0.875rem', fontWeight: 400, lineHeight: 1.5 },
+  // Form labels.
   caption: {
-    fontSize: '0.8125rem',
-    fontWeight: 500,
-    letterSpacing: '0.005em',
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.75rem',
+    fontWeight: 400,
+    letterSpacing: '0.12em',
     lineHeight: 1.4,
+    textTransform: 'uppercase',
   },
-  // Metadata: receipt IDs, Schedule C lines, section indices. Mono, small,
-  // mildly tracked — used where it names a real thing, not as decoration.
+  // Metadata: receipt IDs, Schedule C lines, section indices. Used where it
+  // names a real thing, not as decoration.
   label: {
     fontFamily: 'var(--font-mono)',
     fontSize: '0.75rem',
     fontWeight: 400,
-    letterSpacing: '0.06em',
+    letterSpacing: '0.12em',
     lineHeight: 1.4,
     textTransform: 'uppercase',
   },

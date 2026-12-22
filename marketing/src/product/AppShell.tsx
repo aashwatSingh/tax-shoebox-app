@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Glitch } from '../design/Glitch';
 import { ThemeToggle } from '../design/ThemeToggle';
 import { ToastProvider } from '../design/Toast';
 import { collectOrphanImages, useLedger } from '../lib/demo/store.ts';
@@ -47,22 +48,25 @@ function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <aside className={`${styles.sidebar} ts-walnut-v`} aria-label="App">
+      <aside className={`${styles.sidebar} ts-night`} aria-label="App">
         <Link href="/app" className={styles.brand} aria-label="Tax Shoebox overview">
           shoebox<span aria-hidden="true">.</span>
         </Link>
         <nav className={styles.sideNav} aria-label="Main">
-          {NAV.map(({ href, label, Icon }) => {
+          {NAV.map(({ href, label, Icon }, i) => {
             const active = isActive(pathname, href);
             return (
-              <Link key={href} href={href} className={styles.sideLink} aria-current={active ? 'page' : undefined}>
-                <Icon size={20} />
-                <span>{label}</span>
+              <Link key={href} href={href} className={`ts-glitch-host ${styles.sideLink}`} aria-current={active ? 'page' : undefined}>
+                <Icon size={18} />
+                <Glitch>{label}</Glitch>
                 {href === '/app/receipts' && waiting > 0 && (
                   <span className={styles.count} aria-label={`${waiting} need review`}>
                     {waiting}
                   </span>
                 )}
+                <span className={styles.index} aria-hidden="true">
+                  0{i + 1}
+                </span>
               </Link>
             );
           })}
@@ -112,7 +116,7 @@ function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav className={`${styles.tabbar} ts-walnut`} aria-label="Main">
+      <nav className={`${styles.tabbar} ts-night`} aria-label="Main">
         {NAV.map(({ href, short, Icon }) => {
           const active = isActive(pathname, href);
           const add = href === '/app/capture';

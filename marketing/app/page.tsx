@@ -3,6 +3,7 @@ import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { FeaturePanel } from '../src/design/FeaturePanel';
 import { SampleLedger } from '../components/SampleLedger';
+import { SmokeBackdrop } from '../components/SmokeBackdrop';
 import { Closing } from '@/components/Closing';
 import { FAQ } from '../components/FAQ';
 import { isDemoSite } from '../src/site';
@@ -14,29 +15,31 @@ export default function Home() {
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
-      <SiteHeader />
 
       <main id="main">
-        {/* HERO */}
-        <section className={styles.hero}>
-          <div className="wrap">
+        {/* HERO: always dark, whatever the theme */}
+        <section className={`${styles.hero} ts-night`}>
+          <SmokeBackdrop />
+          <SiteHeader />
+          <div className={`wrap ${styles.heroBody}`}>
             <div className={styles.heroTop}>
-              <p className={styles.meta}>Tax receipts / Schedule C</p>
-              <p className={styles.available}>
-                <i aria-hidden="true" />
+              <p className="ts-label">Tax receipts / Schedule C</p>
+              <p className={`ts-label ${styles.available}`}>
+                <i className="ts-pulse" aria-hidden="true" />
                 {isDemoSite ? 'Portfolio demo, sample data' : 'Private beta, waitlist open'}
               </p>
             </div>
 
             <h1 className={styles.name}>
-              <span>Receipts,</span>
+              <span>Receipts,</span>{' '}
               <span>
-                sorted<em className={styles.period}>.</em>
+                <span className="ts-chrome">sorted</span>
+                <em className={styles.period}>.</em>
               </span>
             </h1>
 
             <div className={styles.heroBottom}>
-              <p className={styles.tagline}>
+              <p className={`ts-editorial ${styles.tagline}`}>
                 Drop one in and it&apos;s read, filed on the right Schedule C line, and waiting for
                 January.
               </p>
@@ -47,25 +50,20 @@ export default function Home() {
                   every field stays yours to correct.
                 </p>
                 <div className={styles.ctas}>
-                  <Link className={styles.primary} href="/app">
+                  <Link className={`ts-btn ts-btn-primary ${styles.cta}`} href="/app">
                     Try the demo <span aria-hidden="true">→</span>
                   </Link>
                   {isDemoSite ? (
-                    <a className={styles.secondary} href="#built">
+                    <a className={`ts-btn ts-btn-secondary ${styles.cta}`} href="#built">
                       How it works <span aria-hidden="true">↓</span>
                     </a>
                   ) : (
-                    <a className={styles.secondary} href="#waitlist">
+                    <a className={`ts-btn ts-btn-secondary ${styles.cta}`} href="#waitlist">
                       Join the waitlist <span aria-hidden="true">↓</span>
                     </a>
                   )}
                 </div>
               </div>
-            </div>
-
-            <div className={styles.heroFoot}>
-              <span>Built for 1099 workers and small landlords</span>
-              <span>Scroll to explore ↓</span>
             </div>
           </div>
         </section>
@@ -73,17 +71,18 @@ export default function Home() {
         {/* WAYS IN */}
         <section id="ways" className={styles.work}>
           <div className="wrap">
-            <div className={styles.sectionHeading}>
-              <h2>
-                <span>01 /</span>Four ways in
-              </h2>
-              <p className={styles.note}>However a receipt shows up, it lands in the same place.</p>
-            </div>
+            <p className="ts-label ts-path">
+              <span>
+                <b>01</b> {'//'} /ways-in
+              </span>
+              <span>However a receipt shows up, it lands in the same place.</span>
+            </p>
+            <h2 className={styles.sectionTitle}>Four ways in</h2>
 
             <div className={styles.grid}>
               <div className={`${styles.reveal} ${styles.cell}`}>
                 <FeaturePanel
-                  metaLeft="</>"
+                  metaLeft="/in/drop"
                   metaRight="Way 01"
                   title="Drop"
                   footLeft="Desktop · batch"
@@ -97,7 +96,7 @@ export default function Home() {
               </div>
               <div className={`${styles.reveal} ${styles.cell}`}>
                 <FeaturePanel
-                  metaLeft="</>"
+                  metaLeft="/in/paste"
                   metaRight="Way 02"
                   title="Paste"
                   footLeft="Desktop · clipboard"
@@ -111,7 +110,7 @@ export default function Home() {
               </div>
               <div className={`${styles.reveal} ${styles.cell}`}>
                 <FeaturePanel
-                  metaLeft="</>"
+                  metaLeft="/in/snap"
                   metaRight="Way 03"
                   title="Snap"
                   footLeft="Phone · camera"
@@ -125,7 +124,7 @@ export default function Home() {
               </div>
               <div className={`${styles.reveal} ${styles.cell}`}>
                 <FeaturePanel
-                  metaLeft="</>"
+                  metaLeft="/in/forward"
                   metaRight="Way 04"
                   title="Forward"
                   footLeft="Email · forwarding"
@@ -144,16 +143,17 @@ export default function Home() {
         {/* SAMPLE */}
         <section id="sample" className={styles.about}>
           <div className="wrap">
-            <div className={styles.sectionHeading}>
-              <h2>
-                <span>02 /</span>What you get
-              </h2>
-              <p className={styles.note}>Sample data, for illustration.</p>
-            </div>
+            <p className="ts-label ts-path">
+              <span>
+                <b>02</b> {'//'} /what-you-get
+              </span>
+              <span>Sample data, for illustration.</span>
+            </p>
+            <h2 className={styles.sectionTitle}>What you get</h2>
 
             <div className={`${styles.aboutGrid} ${styles.sampleGrid}`}>
               <div className={styles.reveal}>
-                <h3>Read, filed, and yours to correct.</h3>
+                <h3 className="ts-editorial">Read, filed, and yours to correct.</h3>
                 <p>
                   Each receipt is read for merchant, date, total and tax, then matched to a Schedule C
                   line. Merchants you&apos;ve corrected before are remembered, so the same coffee
@@ -177,14 +177,15 @@ export default function Home() {
         {/* FAQ */}
         <section id="faq" className={styles.about}>
           <div className="wrap">
-            <div className={styles.sectionHeading}>
-              <h2>
-                <span>03 /</span>Questions
-              </h2>
-            </div>
+            <p className="ts-label ts-path">
+              <span>
+                <b>03</b> {'//'} /questions
+              </span>
+            </p>
+            <h2 className={styles.sectionTitle}>Questions</h2>
             <div className={styles.aboutGrid}>
               <div>
-                <h3>Straight answers.</h3>
+                <h3 className="ts-editorial">Straight answers.</h3>
                 <p>What it does, what it doesn&apos;t, and where your receipts go.</p>
               </div>
               <div>

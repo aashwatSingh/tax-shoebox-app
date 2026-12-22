@@ -9,9 +9,8 @@
   height: 40px;
   padding: 0 34px 0 14px;
   border: 1px solid var(--line-input);
-  border-radius: var(--radius);
   background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23977f69' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2388888e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
     no-repeat right 12px center;
   color: var(--text);
   font: inherit;
@@ -38,7 +37,6 @@
   gap: 12px;
   align-items: flex-start;
   padding: 14px 16px;
-  border-radius: var(--radius);
   background: color-mix(in oklch, var(--warn) 10%, var(--surface));
   border: 1px solid color-mix(in oklch, var(--warn) 30%, transparent);
   font-size: 0.9375rem;
@@ -55,14 +53,12 @@
 
 .empty {
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-lg);
   padding: 48px 24px;
   text-align: center;
   margin-bottom: 40px;
 }
 .empty h2 {
   font-size: 1.5rem;
-  letter-spacing: -0.03em;
   margin-bottom: 8px;
 }
 .empty p {
@@ -89,7 +85,7 @@
 .table thead th {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
   border-bottom-color: var(--line-strong);
@@ -143,14 +139,11 @@
   justify-content: space-between;
   gap: 28px;
   flex-wrap: wrap;
-  border-radius: var(--radius-lg);
   border: 1px solid var(--deep-line);
   padding: clamp(28px, 4vw, 44px);
 }
 .downloads h2 {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
-  font-weight: 400;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.6rem);
 }
 .downloads p {
   color: var(--deep-muted);
@@ -166,18 +159,18 @@
   height: 44px;
   padding: 0 18px;
   border: 1px solid var(--deep-line);
-  border-radius: var(--radius);
-  background: rgb(255 240 220 / 0.04);
+  background: rgb(237 237 237 / 0.04);
   color: var(--deep-ink);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;
 }
 .ghost:hover:not(:disabled) {
   border-color: var(--deep-cta);
-  background: rgb(255 240 220 / 0.08);
+  background: rgb(237 237 237 / 0.08);
 }
 .ghost:focus-visible {
   outline-color: var(--deep-cta);
@@ -204,7 +197,7 @@
   .printTitle {
     display: block;
     font-size: 18pt;
-    font-weight: 500;
+    font-weight: 900;
     margin-bottom: 16pt;
   }
   .downloads,

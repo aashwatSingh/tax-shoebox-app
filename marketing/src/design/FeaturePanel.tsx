@@ -1,13 +1,14 @@
 import { ReactNode } from 'react';
+import { Glitch } from './Glitch';
 import styles from './FeaturePanel.module.css';
 
 type Props = {
-  /** Mono meta row across the top of the honey-oak block. */
+  /** Mono meta row across the top of the tile. */
   metaLeft: string;
   metaRight?: string;
-  /** The big word inside the honey-oak block. */
+  /** The big word inside the tile. */
   title: string;
-  /** Mono meta row across the bottom of the honey-oak block. */
+  /** Mono meta row across the bottom of the tile. */
   footLeft?: string;
   footRight?: string;
   /** Small mono kind label above the heading below the block. */
@@ -21,9 +22,8 @@ type Props = {
 };
 
 /**
- * A honey-oak block with a huge word in it, and the explanation underneath —
- * the portfolio's project card. Flat: a 1px line, an 8px corner, no
- * shadow. The arrow only appears when the panel is actually a link, so it
+ * A violet tile with a huge word in it, and the explanation underneath.
+ * Flat: a 1px line, square corners, no shadow. The word glitches on hover. The arrow only appears when the panel is actually a link, so it
  * never promises something that isn't there.
  */
 export function FeaturePanel({
@@ -40,14 +40,14 @@ export function FeaturePanel({
   linkLabel,
 }: Props) {
   return (
-    <article className={styles.panel}>
-      <div className={styles.visual}>
+    <article className={`ts-glitch-host ${styles.panel}`}>
+      <div className={`ts-tile ts-night ${styles.visual}`}>
         <div className={styles.meta}>
           <span>{metaLeft}</span>
           {metaRight && <span>{metaRight}</span>}
         </div>
-        <div className={styles.title}>
-          <span>{title}</span>
+        <div className={`ts-display ${styles.title}`}>
+          <Glitch>{title}</Glitch>
           {href && (
             <span className={styles.arrow} aria-hidden="true">
               ↗

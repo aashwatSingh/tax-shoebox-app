@@ -168,7 +168,7 @@ export function CaptureView() {
         </section>
       )}
 
-      <section className={`${ui.closing} ts-walnut ${styles.closing}`}>
+      <section className={`${ui.closing} ts-deep ${styles.closing}`}>
         <div>
           <p className={ui.closingMeta}>Good to know</p>
           <h2>Every number keeps its receipt.</h2>

@@ -3,7 +3,7 @@ import { formatCents, formatCompact, niceCeiling } from '../lib/ledger/money.ts'
 import type { LineTotal } from '../lib/ledger/summary.ts';
 import styles from './charts.module.css';
 
-// Two single-series charts in one brass color (--chart, validated). No
+// Two single-series charts in one violet color (--chart, validated). No
 // legend: the section title says what is plotted. Text never takes the data
 // color. Each has a hover/focus tooltip and a table the reader can open.
 
