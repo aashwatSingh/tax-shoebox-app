@@ -21,11 +21,11 @@ import { toLocalISODate, formatShortDate } from '@/lib/format';
 import { colors, radii, spacing, type } from '@/theme/colors';
 import { IncomeEntry } from '@/lib/income';
 
-const SOURCE_TYPES: Array<{
+const SOURCE_TYPES: {
   value: IncomeEntry['source_type'];
   label: string;
   hint: string;
-}> = [
+}[] = [
   { value: 'invoice', label: 'Invoice', hint: 'Direct client billing' },
   { value: '1099_nec', label: '1099-NEC', hint: 'Independent contractor' },
   { value: '1099_k', label: '1099-K', hint: 'Payment processors (Stripe, PayPal)' },

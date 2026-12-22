@@ -22,7 +22,7 @@ import { HeaderBar } from '@/components/HeaderBar';
 import { Button } from '@/components/Button';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
-const FEATURES: Array<{ headline: string; detail: string }> = [
+const FEATURES: { headline: string; detail: string }[] = [
   {
     headline: 'Unlimited receipts',
     detail: 'Capture every expense — no monthly cap, no surprise paywall.',

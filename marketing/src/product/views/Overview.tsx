@@ -17,6 +17,7 @@ import { CategoryBars, MonthColumns } from '../charts';
 import { CategoryLabel, LinkButton, LoadingBlock, PageHead, SectionHead, StatusBadge } from '../bits';
 import { ArrowRightIcon, PlusIcon } from '../icons';
 import ui from '../ui.module.css';
+import { receiptHref } from '../links';
 import styles from './Overview.module.css';
 
 export function OverviewView() {
@@ -105,7 +106,7 @@ export function OverviewView() {
             </h2>
             <p>Check the vendor, amount and category. It takes about ten seconds each.</p>
           </div>
-          <LinkButton href={`/app/receipts/${firstWaiting.id}`} variant="primary" icon={<ArrowRightIcon size={18} />}>
+          <LinkButton href={receiptHref(firstWaiting.id)} variant="primary" icon={<ArrowRightIcon size={18} />}>
             Start reviewing
           </LinkButton>
         </section>
@@ -138,7 +139,7 @@ export function OverviewView() {
         <ul className={styles.recentList}>
           {recent.map((r) => (
             <li key={r.id}>
-              <Link href={`/app/receipts/${r.id}`} className={styles.recentRow}>
+              <Link href={receiptHref(r.id)} className={styles.recentRow}>
                 <span className={styles.recentVendor}>{r.vendor || <em>Untitled receipt</em>}</span>
                 <span className={styles.recentMeta}>
                   <span>{formatDate(r.date, { year: false })}</span>

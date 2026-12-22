@@ -180,29 +180,29 @@ export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
       return await fail(admin, receiptId, 'OCR failed', e);
     }
 
-    // 7. Write parsed fields back. We don't overwrite fields the user has
-    //    already edited (vendor, total, txn_date) — pessimistic but safer.
-    //    The original `ocr_raw` always reflects the latest run.
+    // 7. Write parsed fields back, but never over something the user typed.
+    //    OCR can take 30 seconds, so check the row as it is now, not as it was
+    //    when we started. `ocr_raw` always reflects the latest run.
+    const { data: latest } = await admin
+      .from('receipts')
+      .select('vendor, total_cents, tax_cents, txn_date')
+      .eq('id', receiptId)
+      .maybeSingle();
+    const current = latest ?? receipt;
+
     const updates: Record<string, unknown> = {
       ocr_status: 'done',
       ocr_provider: parsed.provider,
       ocr_raw: parsed.raw,
       ocr_error: null,
     };
-
-    if (!receipt.vendor && parsed.vendor) {
+    if (!current.vendor && parsed.vendor) {
       updates.vendor = parsed.vendor;
       updates.vendor_normalized = normalizeVendor(parsed.vendor);
     }
-    if (receipt.total_cents == null && parsed.totalCents != null) {
-      updates.total_cents = parsed.totalCents;
-    }
-    if (receipt.tax_cents == null && parsed.taxCents != null) {
-      updates.tax_cents = parsed.taxCents;
-    }
-    if (!receipt.txn_date && parsed.txnDate) {
-      updates.txn_date = parsed.txnDate;
-    }
+    if (current.total_cents == null && parsed.totalCents != null) updates.total_cents = parsed.totalCents;
+    if (current.tax_cents == null && parsed.taxCents != null) updates.tax_cents = parsed.taxCents;
+    if (!current.txn_date && parsed.txnDate) updates.txn_date = parsed.txnDate;
     if (parsed.currency) {
       updates.currency = parsed.currency;
     }

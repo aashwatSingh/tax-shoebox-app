@@ -1,5 +1,4 @@
 const FULL = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const WHOLE = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const COMPACT = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -9,8 +8,6 @@ const COMPACT = new Intl.NumberFormat('en-US', {
 
 /** $1,234.56 */
 export const formatCents = (cents: number) => FULL.format(cents / 100);
-/** $1,235 */
-export const formatWhole = (cents: number) => WHOLE.format(cents / 100);
 /** $1.2K, for chart axes. */
 export const formatCompact = (cents: number) => COMPACT.format(cents / 100);
 

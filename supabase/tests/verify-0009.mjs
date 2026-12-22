@@ -1,11 +1,7 @@
 // Checks migration 0009 against a real Postgres (PGlite, WASM): applies
 // 0001-0008, seeds the bad states 0009 fixes, applies 0009, then checks its
 // guarantees. No Docker or Supabase needed.
-//
-// PGlite is deliberately not a project dependency. From the repo root:
-//   npm install --no-save --prefix supabase/tests @electric-sql/pglite@0.3.16
-//   node supabase/tests/verify-0009.mjs
-// (supabase/tests/.gitignore keeps the installed node_modules out of git.)
+//   cd supabase && npm test
 import { applyMigration, applyMigrations, checker, createDb } from './harness.mjs';
 
 const db = await createDb();

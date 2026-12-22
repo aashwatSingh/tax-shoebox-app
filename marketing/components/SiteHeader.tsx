@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ThemeToggle } from '../src/design/ThemeToggle';
 import { Wordmark } from './Wordmark';
 import styles from './SiteChrome.module.css';
@@ -8,16 +9,16 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className="wrap">
         <div className={styles.bar}>
-          <a href="/" className={`ts-glitch-host ${styles.home}`} aria-label="Tax Shoebox, home">
+          <Link href="/" className={`ts-glitch-host ${styles.home}`} aria-label="Tax Shoebox, home">
             <Wordmark />
-          </a>
+          </Link>
           <nav className={styles.nav} aria-label="Primary">
             <a href="#ways">Ways in</a>
             <a href="#sample">Sample</a>
             <a href="#faq">Questions</a>
-            <a href="/app" className={styles.navDemo}>
+            <Link href="/app" className={styles.navDemo}>
               <i className="ts-pulse" aria-hidden="true" /> Demo
-            </a>
+            </Link>
             <ThemeToggle />
           </nav>
         </div>

@@ -21,12 +21,8 @@ export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   });
 }
 
-export function errorResponse(
-  message: string,
-  status = 400,
-  details?: unknown,
-): Response {
-  return jsonResponse({ error: message, details }, { status });
+export function errorResponse(message: string, status = 400): Response {
+  return jsonResponse({ error: message }, { status });
 }
 
 export function handleCors(req: Request): Response | null {
@@ -34,4 +30,22 @@ export function handleCors(req: Request): Response | null {
     return new Response('ok', { headers: corsHeaders });
   }
   return null;
+}
+
+/**
+ * Logs an unexpected failure and answers 500 without details, which could
+ * name tables or columns. Both webhook senders retry a 500.
+ */
+export function withServerErrors(
+  name: string,
+  handle: (req: Request) => Promise<Response>,
+): (req: Request) => Promise<Response> {
+  return async (req) => {
+    try {
+      return await handle(req);
+    } catch (error) {
+      console.error(`[${name}]`, error);
+      return errorResponse('Something went wrong', 500);
+    }
+  };
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import { isDemoSite } from '../src/site';
 import './globals.css';
 
 // Downloaded at build time and served from this site, so the CSP's
@@ -17,14 +18,16 @@ const instrument = Instrument_Serif({
 const DESCRIPTION =
   'A web app for 1099 workers and small landlords. Drop in, paste, snap or forward receipts and get them read and filed on the right Schedule C line.';
 
+const SITE_URL = isDemoSite ? 'https://aashwatsingh.github.io/tax-shoebox/' : 'https://taxshoebox.com';
+
 export const metadata: Metadata = {
   title: 'Tax Shoebox — Receipts, sorted',
   description: DESCRIPTION,
-  metadataBase: new URL('https://taxshoebox.com'),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: 'Tax Shoebox — Receipts, sorted',
     description: DESCRIPTION,
-    url: 'https://taxshoebox.com',
+    url: SITE_URL,
     siteName: 'Tax Shoebox',
     type: 'website',
   },
@@ -32,9 +35,6 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Tax Shoebox — Receipts, sorted',
     description: DESCRIPTION,
-  },
-  icons: {
-    icon: '/favicon.svg',
   },
 };
 

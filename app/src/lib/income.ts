@@ -1,3 +1,4 @@
+import { fetchAll } from './fetchAll';
 import { supabase } from './supabase';
 
 export type IncomeEntry = {
@@ -16,15 +17,16 @@ export async function listIncome(opts?: {
   startDate?: string;
   endDate?: string;
 }): Promise<IncomeEntry[]> {
-  let query = supabase
-    .from('income_entries')
-    .select('*')
-    .order('received_date', { ascending: false });
-  if (opts?.startDate) query = query.gte('received_date', opts.startDate);
-  if (opts?.endDate) query = query.lte('received_date', opts.endDate);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []) as IncomeEntry[];
+  return fetchAll<IncomeEntry>((from, to) => {
+    let query = supabase
+      .from('income_entries')
+      .select('*')
+      .order('received_date', { ascending: false })
+      .order('id');
+    if (opts?.startDate) query = query.gte('received_date', opts.startDate);
+    if (opts?.endDate) query = query.lte('received_date', opts.endDate);
+    return query.range(from, to);
+  });
 }
 
 export async function getIncome(id: string): Promise<IncomeEntry | null> {

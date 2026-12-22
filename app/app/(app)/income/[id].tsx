@@ -25,7 +25,7 @@ import { FieldRow } from '@/components/FieldRow';
 import { formatShortDate, toLocalISODate } from '@/lib/format';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
-const SOURCE_TYPES: Array<{ value: IncomeEntry['source_type']; label: string }> = [
+const SOURCE_TYPES: { value: IncomeEntry['source_type']; label: string }[] = [
   { value: 'invoice', label: 'Invoice' },
   { value: '1099_nec', label: '1099-NEC' },
   { value: '1099_k', label: '1099-K' },

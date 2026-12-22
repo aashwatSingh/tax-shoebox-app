@@ -5,9 +5,8 @@
    labels are JetBrains Mono file paths, corners are square and lines are
    hairlines. Violet is light and chart fill, never small text. Pink is the
    signal: focus, links, what is active or waiting. Light is the daylight
-   counterpart, black ink on bone. See docs/DESIGN.md §2–4. Every color pair
-   here was checked against WCAG AA with a real luminance calculation
-   (docs/DESIGN.md §9), not by eye.
+   counterpart, black ink on bone. Every text and background pair here meets
+   WCAG AA contrast.
 
    Token names are roles, not colors, so a re-theme only swaps values:
    --wash is the big panel color, --deep is the closing/navigation surface,
@@ -503,21 +502,6 @@ input[type='checkbox'] {
    express (hover, focus, press, animation).
    ========================================================================= */
 
-/* ---- Skeleton ---- */
-@keyframes ts-skeleton-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-.ts-skeleton {
-  background: linear-gradient(90deg, var(--bg-sunk) 25%, var(--surface) 50%, var(--bg-sunk) 75%);
-  background-size: 200% 100%;
-  animation: ts-skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
 /* ---- Button ----
    Bracketed mono labels. Primary is ink-filled and turns pink on hover;
    the others invert. One primary per view. */
@@ -620,6 +604,21 @@ input[type='checkbox'] {
   opacity: 0.85;
   animation: ts-spin 0.6s linear infinite;
 }
+/* ---- Skeleton ---- */
+@keyframes ts-skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.ts-skeleton {
+  background: linear-gradient(90deg, var(--bg-sunk) 25%, var(--surface) 50%, var(--bg-sunk) 75%);
+  background-size: 200% 100%;
+  animation: ts-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
 @keyframes ts-spin {
   to {
     transform: rotate(360deg);
@@ -752,63 +751,6 @@ input[type='checkbox'] {
   animation: ts-dialog-in var(--duration-standard) var(--ease-out);
 }
 
-@keyframes ts-sheet-in-right {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes ts-sheet-in-bottom {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-.ts-sheet-panel[data-side='right'] {
-  animation: ts-sheet-in-right var(--duration-standard) var(--ease-out);
-}
-.ts-sheet-panel[data-side='bottom'] {
-  animation: ts-sheet-in-bottom var(--duration-standard) var(--ease-out);
-}
-
-/* ---- Menu ---- */
-.ts-menu {
-  min-width: 180px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-2);
-  padding: var(--s-1);
-  animation: ts-dialog-in var(--duration-micro) var(--ease-out);
-}
-.ts-menu-item {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  padding: var(--s-2) var(--s-3);
-  cursor: pointer;
-}
-.ts-menu-item:hover,
-.ts-menu-item:focus-visible {
-  background: var(--bg-sunk);
-  outline: none;
-}
-.ts-menu-item[data-destructive] {
-  color: var(--negative);
-}
-.ts-menu-item:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* ---- Toast ---- */
 @keyframes ts-toast-in {
   from {
@@ -872,72 +814,4 @@ button.ts-pill {
 button.ts-pill:hover {
   border-color: var(--accent);
   background: var(--surface);
-}
-
-/* ---- Dropzone ---- */
-.ts-dropzone {
-  border: 1px dashed var(--line-input);
-  padding: var(--s-9) var(--s-5);
-  cursor: pointer;
-  transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;
-}
-.ts-dropzone:hover,
-.ts-dropzone:focus-visible {
-  border-color: var(--accent);
-  background: color-mix(in oklch, var(--accent-wash) 30%, transparent);
-}
-
-/* The camera CTA is the primary action ONLY on touch/narrow viewports — on
-   desktop, drag/paste/browse already cover it well. */
-.ts-camera-cta {
-  display: block;
-}
-@media (min-width: 768px) and (pointer: fine) {
-  .ts-camera-cta {
-    display: none;
-  }
-}
-
-/* ---- ExpenseTable / ExpenseRow ---- */
-.ts-expense-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 var(--s-4);
-  background: var(--bg-sunk);
-  border-bottom: 1px solid var(--line);
-}
-.ts-expense-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: 0 var(--s-4);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  transition: background-color var(--duration-micro) var(--ease-out);
-}
-.ts-expense-row:hover {
-  background: var(--surface);
-}
-.ts-expense-row[data-selected] {
-  background: color-mix(in oklch, var(--accent-wash) 45%, var(--bg));
-}
-.ts-expense-row-vendor {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  color: var(--text);
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ts-expense-row-vendor:hover {
-  color: var(--accent);
 }

@@ -1,10 +1,12 @@
+import Link from 'next/link';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
 import { FeaturePanel } from '../src/design/FeaturePanel';
 import { SampleLedger } from '../components/SampleLedger';
 import { SmokeBackdrop } from '../components/SmokeBackdrop';
-import { WaitlistForm } from '../components/WaitlistForm';
+import { Closing } from '@/components/Closing';
 import { FAQ } from '../components/FAQ';
+import { isDemoSite } from '../src/site';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -24,7 +26,7 @@ export default function Home() {
               <p className="ts-label">Tax receipts / Schedule C</p>
               <p className={`ts-label ${styles.available}`}>
                 <i className="ts-pulse" aria-hidden="true" />
-                Private beta — waitlist open
+                {isDemoSite ? 'Portfolio demo, sample data' : 'Private beta, waitlist open'}
               </p>
             </div>
 
@@ -48,12 +50,18 @@ export default function Home() {
                   every field stays yours to correct.
                 </p>
                 <div className={styles.ctas}>
-                  <a className={`ts-btn ts-btn-primary ${styles.cta}`} href="#waitlist">
-                    Join the waitlist <span aria-hidden="true">↓</span>
-                  </a>
-                  <a className={`ts-btn ts-btn-secondary ${styles.cta}`} href="/app">
+                  <Link className={`ts-btn ts-btn-primary ${styles.cta}`} href="/app">
                     Try the demo <span aria-hidden="true">→</span>
-                  </a>
+                  </Link>
+                  {isDemoSite ? (
+                    <a className={`ts-btn ts-btn-secondary ${styles.cta}`} href="#built">
+                      How it works <span aria-hidden="true">↓</span>
+                    </a>
+                  ) : (
+                    <a className={`ts-btn ts-btn-secondary ${styles.cta}`} href="#waitlist">
+                      Join the waitlist <span aria-hidden="true">↓</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -164,24 +172,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* WAITLIST */}
-        <section id="waitlist" className={styles.contactSection}>
-          <div className="wrap">
-            <div className={`${styles.contact} ts-deep`}>
-              <div className={styles.contactCopy}>
-                <p className={`ts-label ${styles.deepMeta}`}>
-                  <i className="ts-pulse" aria-hidden="true" /> Private beta
-                </p>
-                <h2>Get on the list.</h2>
-                <p>
-                  Access opens in small groups. Leave your email and, if you like, what kind of work
-                  you do, so the categories we start with fit.
-                </p>
-              </div>
-              <WaitlistForm />
-            </div>
-          </div>
-        </section>
+        <Closing />
 
         {/* FAQ */}
         <section id="faq" className={styles.about}>

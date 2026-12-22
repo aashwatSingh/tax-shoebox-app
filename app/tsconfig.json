@@ -5,7 +5,9 @@
     "jsx": "react-native",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
@@ -15,7 +17,7 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "src/lib/notifications.ts",
-    "src/hooks/useNotifications.ts"
+    "node_modules",
+    "**/*.test.ts"
   ]
 }

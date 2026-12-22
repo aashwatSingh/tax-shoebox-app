@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { colors, radii, spacing, type } from '@/theme/colors';
+import { colors, radii, spacing } from '@/theme/colors';
 
 type Props = {
   year: number;

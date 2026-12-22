@@ -26,13 +26,27 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ];
 
+// DEMO_SITE_PATH=/tax-shoebox builds a static copy for GitHub Pages, which has
+// no server: no response headers, and no waitlist form (a server action).
+const demoSitePath = process.env.DEMO_SITE_PATH;
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  reactStrictMode: true,
+const demoSite = {
+  output: 'export',
+  basePath: demoSitePath,
+  trailingSlash: true,
+  env: { NEXT_PUBLIC_DEMO_SITE: 'true' },
+  turbopack: {
+    resolveAlias: { '@/components/Closing': './components/Closing.demo.tsx' },
+  },
+};
+
+/** @type {import('next').NextConfig} */
+const server = {
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
 };
 
-module.exports = nextConfig;
+module.exports = { reactStrictMode: true, ...(demoSitePath ? demoSite : server) };

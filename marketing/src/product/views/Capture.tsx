@@ -11,6 +11,7 @@ import { Kbd, PageHead, SectionHead } from '../bits';
 import { ArrowRightIcon, CameraIcon, ClipboardIcon, FileIcon, MailIcon, UploadIcon } from '../icons';
 import { useIngest } from '../useIngest';
 import ui from '../ui.module.css';
+import { receiptHref } from '../links';
 import styles from './Capture.module.css';
 
 export function CaptureView() {
@@ -156,7 +157,7 @@ export function CaptureView() {
           <ul className={styles.thumbs}>
             {waiting.map((r) => (
               <li key={r.id}>
-                <Link href={`/app/receipts/${r.id}`} className={styles.thumb}>
+                <Link href={receiptHref(r.id)} className={styles.thumb}>
                   <Thumb receipt={r} />
                   <span className={styles.thumbName}>{r.vendor || r.image?.name}</span>
                   <span className={styles.thumbMeta}>{formatDate(r.date)}</span>

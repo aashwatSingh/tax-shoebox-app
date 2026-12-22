@@ -1,356 +1,231 @@
 // =========================================================================
-// Vendor email parsers
+// Receipt emails -> vendor, total, tax, date
 // =========================================================================
-// Many receipt emails (Amazon, Uber, Lyft, DoorDash, Apple, Stripe receipts)
-// don't include a PDF — the receipt IS the email. For each known sender we
-// extract structured fields from the HTML/text body.
+// Many receipts (Amazon, Uber, Lyft, DoorDash, Apple, Stripe) arrive with no
+// PDF: the email IS the receipt. Known senders get their own labels and
+// vendor name; everything else goes through the same extraction with the
+// sender's name as the vendor.
 //
-// Strategy: text-based regex extraction. Fast, deterministic, no API call.
-// When a sender doesn't match any known parser we fall back to "generic"
-// which extracts whatever it can find via heuristics, and we let Mindee
-// run on any attached PDF/image as a secondary path.
-//
-// Rules:
-//   - Each parser returns { vendor, totalCents, txnDate, ocr_provider }
-//     or null if it couldn't extract enough to be useful.
-//   - Parsers MUST be defensive against missing fields. We always prefer
-//     "no data" over "wrong data" — wrong data trains the user's vendor
-//     cache incorrectly.
-//   - We rarely commit a date guess. Email received-date is usually fine
-//     when the body doesn't have one explicit.
+// The rule throughout: no data beats wrong data. A wrong total is a wrong
+// tax return, and a wrong vendor teaches the shared vendor cache something
+// false. Anything unclear is left null for the user to fill in.
 // =========================================================================
 
-import { parseMoneyToCents } from '../_shared/types.ts';
+import { parseMoneyToCents } from './types.ts';
 
-export type EmailParseResult = {
-  vendor: string;
-  totalCents: number | null;
-  taxCents: number | null;
-  txnDate: string | null; // YYYY-MM-DD
-  rawExtract: Record<string, unknown>;
-  source: string; // parser name for analytics
-};
-
-type EmailInput = {
-  fromEmail: string;
+export type EmailInput = {
+  /** The From header: "Name <address>" or a bare address. */
+  from: string;
   subject: string;
   textBody: string;
   htmlBody: string;
-  receivedAt: Date;
+  /** The Date header, as sent. */
+  date: string;
 };
 
+export type EmailParseResult = {
+  /** Null when a forwarded email doesn't say who originally sent it. */
+  vendor: string | null;
+  totalCents: number | null;
+  taxCents: number | null;
+  /** The calendar date where the sender was, YYYY-MM-DD. */
+  txnDate: string | null;
+  /** Which rule matched, e.g. "amazon" or "generic". */
+  source: string;
+};
+
+type Email = { name: string | null; domain: string; subject: string; body: string; date: string };
+
+type SenderRule = {
+  source: string;
+  matches: (email: Email) => boolean;
+  vendor: (email: Email) => string | null;
+  /** Labels tried in order; the most specific goes first. */
+  totalLabels: string[];
+  taxLabels: string[];
+};
+
+const SENDERS: SenderRule[] = [
+  {
+    source: 'amazon',
+    matches: (e) => /(^|\.)amazon\.[a-z.]+$/.test(e.domain),
+    vendor: () => 'Amazon',
+    totalLabels: ['Order Total', 'Grand Total', 'Total'],
+    taxLabels: ['Estimated tax to be collected', 'Estimated tax', 'Tax'],
+  },
+  {
+    source: 'uber',
+    matches: (e) => isFrom(e, 'uber.com'),
+    // Ride receipts advertise Uber Eats in the footer, so the body can't decide.
+    vendor: (e) => (/\buber eats\b/i.test(`${e.name} ${e.subject}`) ? 'Uber Eats' : 'Uber'),
+    totalLabels: ['Total Charged', 'Grand Total', 'Total'],
+    taxLabels: ['Sales Tax', 'GST/HST', 'Tax'],
+  },
+  {
+    source: 'lyft',
+    matches: (e) => isFrom(e, 'lyft.com') || isFrom(e, 'lyftmail.com'),
+    vendor: () => 'Lyft',
+    totalLabels: ['Ride Total', 'You paid', 'Total'],
+    taxLabels: [],
+  },
+  {
+    source: 'doordash',
+    matches: (e) => isFrom(e, 'doordash.com'),
+    vendor: (e) => {
+      const restaurant = e.subject.match(/order from\s+(.+?)(?:\s+is on the way|\s+confirmed|$)/i)?.[1];
+      return restaurant ? `${restaurant.trim()} (DoorDash)` : 'DoorDash';
+    },
+    totalLabels: ['Total Charged', 'Order Total', 'Total'],
+    taxLabels: ['Sales Tax', 'Tax'],
+  },
+  {
+    source: 'apple',
+    matches: (e) => isFrom(e, 'apple.com'),
+    vendor: () => 'Apple',
+    totalLabels: ['Order Total', 'Total'],
+    taxLabels: ['Tax'],
+  },
+  {
+    // "Your receipt from Acme Inc. #1234-5678": Stripe and similar processors
+    source: 'stripe',
+    matches: (e) => isFrom(e, 'stripe.com') || /\byour receipt from\b/i.test(e.subject),
+    vendor: (e) => e.subject.match(/receipt from\s+(.+?)(?:\s+#|\s*$)/i)?.[1]?.trim() ?? null,
+    totalLabels: ['Amount paid', 'Amount', 'Total'],
+    taxLabels: ['Sales Tax', 'Tax'],
+  },
+];
+
+const GENERIC: SenderRule = {
+  source: 'generic',
+  matches: () => true,
+  vendor: (e) => e.name ?? companyFromDomain(e.domain),
+  totalLabels: ['Order Total', 'Grand Total', 'Amount Paid', 'Total Due', 'You paid', 'Total'],
+  taxLabels: ['Sales Tax', 'Tax'],
+};
+
+export function parseEmail(input: EmailInput): EmailParseResult {
+  const { email, senderKnown } = readEmail(input);
+  const rule = (senderKnown && SENDERS.find((r) => r.matches(email))) || GENERIC;
+  return {
+    vendor: senderKnown ? rule.vendor(email) : null,
+    totalCents: findLabeledAmount(email.body, rule.totalLabels),
+    taxCents: findLabeledAmount(email.body, rule.taxLabels),
+    txnDate: calendarDate(email.date),
+    source: rule.source,
+  };
+}
+
+// -------------------------------------------------------------------------
+// Reading the message
+// -------------------------------------------------------------------------
+
 /**
- * Try every parser in order, return the first that produces a usable result.
+ * An email forwarded by hand comes From the user. The real sender, date and
+ * subject are in the quoted header, and without it the vendor is unknown:
+ * using the From header would file the receipt under the user's own name.
  */
-export function parseEmail(input: EmailInput): EmailParseResult | null {
-  const fromLower = input.fromEmail.toLowerCase();
-  const subjectLower = input.subject.toLowerCase();
+function readEmail(input: EmailInput): { email: Email; senderKnown: boolean } {
+  const body = `${htmlToText(input.htmlBody)}\n${input.textBody}`;
+  const outer = { ...parseSender(input.from), subject: input.subject, body, date: input.date };
 
-  for (const parser of PARSERS) {
-    if (parser.match({ fromLower, subjectLower, input })) {
-      const result = safeRun(parser.name, () => parser.parse(input));
-      if (result) return result;
-    }
-  }
+  const marker = body.search(/-{5,}\s*(forwarded|original) message\s*-{5,}|begin forwarded message:/i);
+  if (marker < 0 && !/^\s*fwd?:/i.test(input.subject)) return { email: outer, senderKnown: true };
 
-  // Generic fallback — try to find ANY money + the sender domain as vendor
-  return genericParse(input);
+  const quoted = body.slice(Math.max(marker, 0)).replace(/\*/g, '');
+  const header = (name: string) =>
+    quoted.match(new RegExp(String.raw`^[>\s]*(?:${name}):[ \t]*(\S.*)$`, 'im'))?.[1].trim();
+  const from = header('From');
+  return {
+    email: {
+      ...outer,
+      ...(from ? parseSender(from) : {}),
+      subject: header('Subject') ?? input.subject.replace(/^\s*fwd?:\s*/i, ''),
+      date: header('Date|Sent') ?? input.date,
+    },
+    senderKnown: from !== undefined,
+  };
 }
 
-function safeRun<T>(name: string, fn: () => T): T | null {
-  try {
-    return fn();
-  } catch (e) {
-    console.warn(`Parser ${name} threw:`, e);
-    return null;
-  }
+const ROLE_NAMES = /^(no.?reply|sales|orders?|info|hello|support|admin|receipts?|billing)$/i;
+
+function parseSender(from: string): { name: string | null; domain: string } {
+  const name = from.match(/^\s*"?([^"<]*?)"?\s*</)?.[1].trim() ?? '';
+  const domain = from.match(/@([^>\s\]]+)/)?.[1].toLowerCase() ?? '';
+  return { name: name && !ROLE_NAMES.test(name) && !name.includes('@') ? name : null, domain };
 }
 
-// -------------------------------------------------------------------------
-// Helpers
-// -------------------------------------------------------------------------
+function isFrom(email: Email, domain: string): boolean {
+  return email.domain === domain || email.domain.endsWith(`.${domain}`);
+}
 
-function stripHtml(html: string): string {
+/** "orders.acme.com" -> "Acme", "shop.acme.co.uk" -> "Acme" */
+function companyFromDomain(domain: string): string | null {
+  const parts = domain.split('.').slice(0, -1);
+  if (/^(co|com|org|net|gov|ac)$/.test(parts.at(-1) ?? '')) parts.pop();
+  const company = parts.at(-1);
+  return company ? company[0].toUpperCase() + company.slice(1) : null;
+}
+
+/** Block ends become line breaks, so quoted headers stay one per line. */
+function htmlToText(html: string): string {
   return html
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<br\s*\/?>|<\/(?:div|p|tr|li|h[1-6]|table)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&#39;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/&amp;/g, '&')
+    .replace(/[^\S\n]+/g, ' ');
 }
 
-/**
- * Find the largest dollar amount in a body of text. The "total" line on a
- * receipt is almost always the largest figure on the page.
- */
-function findLargestAmount(text: string): number | null {
-  const matches = Array.from(
-    text.matchAll(/\$\s*([\d,]+\.\d{2})/g),
-  );
-  if (matches.length === 0) return null;
-  const values = matches
-    .map((m) => parseMoneyToCents(m[1]))
-    .filter((v): v is number => v != null && v > 0);
-  if (values.length === 0) return null;
-  return Math.max(...values);
-}
+// -------------------------------------------------------------------------
+// Amounts and dates
+// -------------------------------------------------------------------------
 
 /**
- * Find a labeled amount (e.g. "Total: $42.00", "Order Total $42").
- * Returns the FIRST match — most receipts put the canonical total first.
+ * The amount right after a label: "Total: $42.00", "Order Total $42.00".
+ * "Subtotal" is not a "Total", and "Total before tax" is not a "Tax".
  */
-function findLabeledAmount(
-  text: string,
-  labels: string[],
-): number | null {
+function findLabeledAmount(text: string, labels: string[]): number | null {
   for (const label of labels) {
-    const re = new RegExp(
-      String.raw`${label.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}\s*[:\-]?\s*\$?\s*([\d,]+\.\d{2})`,
-      'i',
-    );
-    const m = text.match(re);
-    if (m) {
-      const cents = parseMoneyToCents(m[1]);
-      if (cents) return cents;
-    }
+    const amount = text.match(
+      new RegExp(
+        String.raw`(?<![a-z])(?<!sub[\s-])(?<!before\s)${label}\s*[:\-]?\s*(?:USD|US)?\s*\$?\s*([\d,]+\.\d{2})(?!\d)`,
+        'i',
+      ),
+    )?.[1];
+    const cents = parseMoneyToCents(amount);
+    if (cents) return cents;
   }
   return null;
 }
 
-function isoFromDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
-// -------------------------------------------------------------------------
-// Per-vendor parsers
-// -------------------------------------------------------------------------
-
-type Parser = {
-  name: string;
-  match: (ctx: {
-    fromLower: string;
-    subjectLower: string;
-    input: EmailInput;
-  }) => boolean;
-  parse: (input: EmailInput) => EmailParseResult | null;
-};
-
-const PARSERS: Parser[] = [
-  // Amazon
-  {
-    name: 'amazon',
-    match: ({ fromLower }) =>
-      fromLower.includes('@amazon.') ||
-      fromLower.includes('auto-confirm@amazon'),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      const total =
-        findLabeledAmount(text, [
-          'Order Total',
-          'Grand Total',
-          'Total',
-        ]) ?? findLargestAmount(text);
-      return {
-        vendor: 'Amazon',
-        totalCents: total,
-        taxCents: findLabeledAmount(text, ['Estimated tax to be collected', 'Tax']),
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: { subject: input.subject },
-        source: 'amazon',
-      };
-    },
-  },
-
-  // Uber / Uber Eats
-  {
-    name: 'uber',
-    match: ({ fromLower, subjectLower }) =>
-      fromLower.includes('@uber.com') ||
-      fromLower.includes('noreply@uber') ||
-      subjectLower.includes('your uber receipt') ||
-      subjectLower.includes('your uber eats'),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      const isEats = /uber eats/i.test(input.subject) || /eats/i.test(text);
-      const total =
-        findLabeledAmount(text, ['Total', 'Total Charged', 'Grand Total']) ??
-        findLargestAmount(text);
-      return {
-        vendor: isEats ? 'Uber Eats' : 'Uber',
-        totalCents: total,
-        taxCents: findLabeledAmount(text, ['Sales Tax', 'Tax', 'GST/HST']),
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: { isEats },
-        source: 'uber',
-      };
-    },
-  },
-
-  // Lyft
-  {
-    name: 'lyft',
-    match: ({ fromLower, subjectLower }) =>
-      fromLower.includes('@lyft.com') ||
-      fromLower.includes('no-reply@lyft') ||
-      subjectLower.includes('your ride with'),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      const total =
-        findLabeledAmount(text, ['Total', 'Ride Total', 'You paid']) ??
-        findLargestAmount(text);
-      return {
-        vendor: 'Lyft',
-        totalCents: total,
-        taxCents: null,
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: {},
-        source: 'lyft',
-      };
-    },
-  },
-
-  // DoorDash
-  {
-    name: 'doordash',
-    match: ({ fromLower, subjectLower }) =>
-      fromLower.includes('@doordash.com') ||
-      subjectLower.includes('order from') ||
-      subjectLower.includes('doordash'),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      const total =
-        findLabeledAmount(text, ['Total', 'Total Charged', 'Order Total']) ??
-        findLargestAmount(text);
-      // DoorDash subject often includes the restaurant name: "Order from Joe's Pizza"
-      const restMatch = input.subject.match(/order from\s+(.+?)(?:\s+is on the way|\s+confirmed|$)/i);
-      const restaurant = restMatch?.[1]?.trim();
-      return {
-        vendor: restaurant ? `${restaurant} (DoorDash)` : 'DoorDash',
-        totalCents: total,
-        taxCents: findLabeledAmount(text, ['Tax', 'Sales Tax']),
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: { restaurant },
-        source: 'doordash',
-      };
-    },
-  },
-
-  // Apple (App Store, iCloud, hardware purchases)
-  {
-    name: 'apple',
-    match: ({ fromLower }) =>
-      fromLower.includes('do_not_reply@apple.com') ||
-      fromLower.includes('no_reply@email.apple.com') ||
-      fromLower.includes('@apple.com') && /receipt|invoice|order/i.test(fromLower),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      const total =
-        findLabeledAmount(text, ['Total', 'Order Total', 'Subtotal']) ??
-        findLargestAmount(text);
-      return {
-        vendor: 'Apple',
-        totalCents: total,
-        taxCents: findLabeledAmount(text, ['Tax']),
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: {},
-        source: 'apple',
-      };
-    },
-  },
-
-  // Stripe receipts (subscription payments, common for SaaS tools)
-  {
-    name: 'stripe',
-    match: ({ fromLower, subjectLower }) =>
-      fromLower.includes('@stripe.com') ||
-      fromLower.includes('receipts+') ||
-      subjectLower.includes('your receipt from'),
-    parse: (input) => {
-      const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-      // Stripe subject: "Your receipt from Acme Inc. #1234-5678"
-      const vendorMatch =
-        input.subject.match(/receipt from\s+(.+?)(?:\s+#|\s*$)/i);
-      const vendor = vendorMatch?.[1]?.trim() ?? 'Stripe receipt';
-      const total =
-        findLabeledAmount(text, ['Amount paid', 'Amount', 'Total']) ??
-        findLargestAmount(text);
-      return {
-        vendor,
-        totalCents: total,
-        taxCents: findLabeledAmount(text, ['Tax']),
-        txnDate: isoFromDate(input.receivedAt),
-        rawExtract: { stripeVendor: vendor },
-        source: 'stripe',
-      };
-    },
-  },
-];
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /**
- * Fallback parser used when no specific parser matches. Tries hard not to
- * commit wrong data: if we can't find a clear total, we leave it null and
- * let the user fill it in.
+ * The date as written, with no time zone conversion: a receipt sent at 8pm on
+ * December 31 in Dallas is already January 1 in UTC, a different tax year.
  */
-function genericParse(input: EmailInput): EmailParseResult | null {
-  const text = stripHtml(input.htmlBody) + '\n' + input.textBody;
-  const total =
-    findLabeledAmount(text, [
-      'Order Total',
-      'Grand Total',
-      'Amount Paid',
-      'Total',
-      'Total Due',
-      'You paid',
-    ]) ?? null; // we DON'T fall back to largest amount here — too unreliable
+export function calendarDate(text: string): string | null {
+  const dayFirst = text.match(/\b(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i);
+  const monthFirst = text.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/i);
+  const iso = text.match(/\b(\d{4})-(\d{2})-(\d{2})/);
 
-  // Vendor: prefer the human display name from the From header,
-  // else use the email domain.
-  const senderName = extractDisplayName(input.fromEmail);
-  const vendor =
-    senderName ||
-    domainFromEmail(input.fromEmail) ||
-    'Email receipt';
+  let parts: [year: number, month: number, day: number];
+  if (dayFirst) parts = [+dayFirst[3], monthNumber(dayFirst[2]), +dayFirst[1]];
+  else if (monthFirst) parts = [+monthFirst[3], monthNumber(monthFirst[1]), +monthFirst[2]];
+  else if (iso) parts = [+iso[1], +iso[2], +iso[3]];
+  else return null;
 
-  return {
-    vendor,
-    totalCents: total,
-    taxCents: findLabeledAmount(text, ['Tax', 'Sales Tax']),
-    txnDate: isoFromDate(input.receivedAt),
-    rawExtract: {
-      from: input.fromEmail,
-      subject: input.subject,
-    },
-    source: 'generic',
-  };
+  const [year, month, day] = parts;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const real = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return real ? date.toISOString().slice(0, 10) : null;
 }
 
-function extractDisplayName(fromHeader: string): string | null {
-  // "Acme Co <noreply@acme.com>" -> "Acme Co"
-  const m = fromHeader.match(/^"?([^"<]+)"?\s*</);
-  if (m) {
-    const name = m[1].trim();
-    // Skip generic names that aren't useful as a vendor
-    if (/^(no.?reply|sales|orders?|info|hello|support|admin)$/i.test(name)) {
-      return null;
-    }
-    return name;
-  }
-  return null;
-}
-
-function domainFromEmail(email: string): string | null {
-  const m = email.match(/@([^>\s]+)/);
-  if (!m) return null;
-  // "noreply@orders.acme.com" -> "Acme"
-  const parts = m[1].toLowerCase().split('.');
-  if (parts.length < 2) return null;
-  // Strip TLD
-  const meaningful = parts[parts.length - 2];
-  return meaningful.charAt(0).toUpperCase() + meaningful.slice(1);
+function monthNumber(name: string): number {
+  return MONTHS.indexOf(name.toLowerCase()) + 1;
 }

@@ -129,13 +129,6 @@ export const TrashIcon = (p: P) => (
   </Icon>
 );
 
-export const CopyIcon = (p: P) => (
-  <Icon {...p}>
-    <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" />
-    <path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" />
-  </Icon>
-);
-
 export const FileIcon = (p: P) => (
   <Icon {...p}>
     <path d="M7 3.5h7l4.5 4.5v11A1.5 1.5 0 0 1 17 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z" />

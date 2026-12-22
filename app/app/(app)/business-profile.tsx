@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -47,12 +47,17 @@ export default function BusinessProfileScreen() {
     setBusinessUsePct(
       profile.estimated_business_use_percent?.toString() ?? '',
     );
+    // Only when the saved row changes, so typing isn't reset on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, profile?.updated_at]);
 
-  // Debounced save on every change
+  // Save shortly after typing stops, or right away when the screen closes first
+  const pendingSave = useRef<(() => void) | null>(null);
+  useEffect(() => () => pendingSave.current?.(), []);
   useEffect(() => {
     if (!profile) return;
-    const handle = setTimeout(() => {
+    const save = () => {
+      pendingSave.current = null;
       const patch: Parameters<typeof update>[0] = {};
       if (displayName !== (profile.display_name ?? '')) {
         patch.display_name = displayName.trim() || null;
@@ -80,7 +85,9 @@ export default function BusinessProfileScreen() {
       if (Object.keys(patch).length > 0) {
         update(patch).catch((e) => console.warn('Profile save failed:', e));
       }
-    }, 800);
+    };
+    pendingSave.current = save;
+    const handle = setTimeout(save, 800);
     return () => clearTimeout(handle);
   }, [
     displayName,
@@ -368,7 +375,7 @@ function PillField<T extends string>({
 }: {
   label: string;
   value: T;
-  options: Array<{ value: T; label: string }>;
+  options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (

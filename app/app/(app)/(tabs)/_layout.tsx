@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
-import { Platform, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/theme/colors';
+import { Platform, View } from 'react-native';
+import { colors } from '@/theme/colors';
 
 /**
  * Custom tab bar — minimal label-based design that fits the paper aesthetic.

@@ -9,21 +9,24 @@
 // and show line-level subtotals matching IRS Schedule C (Form 1040).
 // =========================================================================
 
-import { ReceiptWithCategory } from '@/types/db';
+import type { ReceiptWithCategory } from '@/types/db';
 
 /**
- * Standard mileage rate, in cents per mile. The IRS publishes this annually.
- * Update this list each January.
+ * IRS business mileage rates in cents per mile, newest first, each from the
+ * day it took effect. The rate can change mid-year, as it did in July 2026.
+ * A trip after the last row uses that row until the next one is added.
  *
- * Source: IRS Notice 2025-X (Standard Mileage Rates). For years not in
- * this table we fall back to the most recent rate.
+ * Source: https://www.irs.gov/tax-professionals/standard-mileage-rates
  */
-export const STANDARD_MILEAGE_RATE_CENTS_PER_MILE: Record<number, number> = {
-  2023: 65.5,
-  2024: 67,
-  2025: 70,
-  2026: 70, // placeholder — confirm when IRS publishes the 2026 rate
-};
+const MILEAGE_RATES = [
+  { from: '2026-07-01', centsPerMile: 76 },
+  { from: '2026-01-01', centsPerMile: 72.5 },
+  { from: '2025-01-01', centsPerMile: 70 },
+  { from: '2024-01-01', centsPerMile: 67 },
+  { from: '2023-01-01', centsPerMile: 65.5 },
+];
+
+const METERS_PER_MILE = 1609.344;
 
 /**
  * Lines that have special deductibility rules. Most lines are 100% deductible;
@@ -57,6 +60,7 @@ export const SCHEDULE_C_LINE_NAMES: Record<string, string> = {
   '25': 'Utilities',
   '26': 'Wages',
   '27a': 'Other expenses',
+  '30': 'Business use of home',
   'unc': 'Uncategorized',
 };
 
@@ -84,13 +88,18 @@ export type ScheduleCSummary = {
   lines: LineSubtotal[];
 };
 
+export type BusinessTrip = {
+  /** The local calendar date, YYYY-MM-DD */
+  date: string;
+  meters: number;
+};
+
 export type DashboardInput = {
   year: number;
   receipts: ReceiptWithCategory[];
   /** Sum of income_entries cents for the year */
   grossIncomeCents: number;
-  /** Sum of business mileage in miles */
-  businessMiles: number;
+  businessTrips: BusinessTrip[];
 };
 
 /**
@@ -140,8 +149,7 @@ export function computeScheduleC(input: DashboardInput): ScheduleCSummary {
   // categorized to line 9 (gas/repairs under actual-expenses method), we
   // ADD them — but in v1 we encourage standard mileage and keep the two
   // visibly separate so we can warn if the user is mixing methods.
-  const ratePerMile = pickMileageRate(input.year);
-  const vehicleDeductionCents = Math.round(input.businessMiles * ratePerMile);
+  const vehicleDeductionCents = mileageDeductionCents(input.businessTrips);
 
   // Sort lines by Schedule C line number (numeric portion)
   const lines = Array.from(byLine.values()).sort((a, b) => {
@@ -193,15 +201,18 @@ export function monthlyTotals(
   return months;
 }
 
-function pickMileageRate(year: number): number {
-  if (STANDARD_MILEAGE_RATE_CENTS_PER_MILE[year] != null) {
-    return STANDARD_MILEAGE_RATE_CENTS_PER_MILE[year];
-  }
-  // Fall back to the highest year we know about
-  const years = Object.keys(STANDARD_MILEAGE_RATE_CENTS_PER_MILE)
-    .map(Number)
-    .sort((a, b) => b - a);
-  return STANDARD_MILEAGE_RATE_CENTS_PER_MILE[years[0]] ?? 67;
+/** Each trip at the rate in force that day, rounded once at the end. */
+export function mileageDeductionCents(trips: BusinessTrip[]): number {
+  const cents = trips.reduce(
+    (sum, trip) => sum + (trip.meters / METERS_PER_MILE) * mileageRateOn(trip.date),
+    0,
+  );
+  return Math.round(cents);
+}
+
+export function mileageRateOn(date: string): number {
+  const rate = MILEAGE_RATES.find((r) => date >= r.from) ?? MILEAGE_RATES[MILEAGE_RATES.length - 1];
+  return rate.centsPerMile;
 }
 
 /**
