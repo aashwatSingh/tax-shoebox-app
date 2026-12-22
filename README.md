@@ -7,6 +7,8 @@ becomes a receipt that is read, put on the right tax line and kept for January.
 front end with sample data, running entirely in your browser. OCR, Claude and
 accounts aren't connected to it.
 
+![The Tax Shoebox overview: $9,978.46 of sample expenses for the year, five receipts waiting for review, and totals by tax line](.github/images/screenshot.jpg)
+
 | Folder | What it is |
 | --- | --- |
 | [`supabase/`](supabase) | The backend: Postgres schema and four Edge Functions (TypeScript, Deno) |
@@ -70,4 +72,4 @@ this on every push.
 
 To run your own copy, see [docs/SETUP.md](docs/SETUP.md).
 
-Not tax advice.
+Built with [Claude Code](https://claude.com/claude-code). Not tax advice.
