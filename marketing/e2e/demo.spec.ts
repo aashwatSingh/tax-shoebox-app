@@ -34,6 +34,17 @@ test('the landing page links to the source code', async ({ page }) => {
   }
 });
 
+test('the water runs behind the site and stays when you open the app', async ({ page }) => {
+  await page.goto('./');
+  const water = page.locator('canvas.ts-water');
+  await expect(water).toHaveAttribute('data-live', 'true');
+  await water.evaluate((el) => (el.dataset.sameCanvas = 'yes'));
+
+  await page.getByRole('link', { name: /try the demo/i }).click();
+  await expect(page.getByRole('heading', { name: /your shoebox/i })).toBeVisible();
+  await expect(water).toHaveAttribute('data-same-canvas', 'yes');
+});
+
 test('the Schedule C export downloads and adds up', async ({ page }) => {
   await page.goto('./app/export/');
   const download = page.waitForEvent('download');

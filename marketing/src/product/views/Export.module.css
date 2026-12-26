@@ -1,27 +1,3 @@
-.yearPick {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-.yearPick select {
-  height: 40px;
-  padding: 0 34px 0 14px;
-  border: 1px solid var(--line-input);
-  background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2388888e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
-    no-repeat right 12px center;
-  color: var(--text);
-  font: inherit;
-  font-weight: 500;
-  appearance: none;
-  cursor: pointer;
-}
-.yearPick select:hover {
-  border-color: var(--accent);
-}
-
 .printTitle {
   display: none;
 }
@@ -29,22 +5,22 @@
 .notices {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 28px;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
 }
 .notices li {
   display: flex;
-  gap: 12px;
+  gap: 0.8rem;
   align-items: flex-start;
-  padding: 14px 16px;
-  background: color-mix(in oklch, var(--warn) 10%, var(--surface));
-  border: 1px solid color-mix(in oklch, var(--warn) 30%, transparent);
-  font-size: 0.9375rem;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--surface));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--warn) 9%, var(--surface));
 }
 .notices svg {
-  color: var(--warn);
   flex: none;
-  margin-top: 2px;
+  margin-top: 0.3rem;
+  color: var(--warn);
 }
 .notices a {
   color: var(--warn-text);
@@ -52,66 +28,70 @@
 }
 
 .empty {
-  border: 1px dashed var(--line-strong);
-  padding: 48px 24px;
+  margin-bottom: 1.5rem;
+  padding: 3.2rem 1.5rem;
   text-align: center;
-  margin-bottom: 40px;
-}
-.empty h2 {
-  font-size: 1.5rem;
-  margin-bottom: 8px;
 }
 .empty p {
+  margin-top: 0.6rem;
   color: var(--text-muted);
 }
 
-.tableWrap {
-  margin-bottom: 40px;
+.sheet {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0 1.1rem;
+  overflow: hidden;
+}
+.scroll {
   overflow-x: auto;
 }
 .table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
   min-width: 520px;
+  border-collapse: collapse;
 }
 .table th,
 .table td {
+  padding: 0.75rem 0.8rem;
+  border-top: 1px solid var(--line);
   text-align: left;
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
   font-weight: 400;
 }
+.table tr > :first-child {
+  padding-left: 1.6rem;
+}
+.table tr > :last-child {
+  padding-right: 1.6rem;
+}
 .table thead th {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  border-bottom-color: var(--line-strong);
-  padding-top: 10px;
-  padding-bottom: 10px;
+  border-top: 0;
+  font-style: italic;
+  color: var(--text-muted);
 }
 .table tbody th a {
   color: var(--text);
-  text-decoration: none;
+  font-weight: 500;
+  text-decoration-color: transparent;
 }
 .table tbody th a:hover {
-  color: var(--accent);
+  text-decoration-color: currentColor;
 }
-.line {
-  width: 4.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+.table .line {
+  width: 5.4rem;
   color: var(--text-muted);
+  font: 400 0.92rem var(--font-mono);
 }
-.num {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
+.table .num {
+  text-align: right;
   white-space: nowrap;
 }
-.deductible {
-  font-weight: 500 !important;
+.table td.num {
+  font: 400 0.97rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.table td.deductible {
+  font-weight: 500;
 }
 .table tr[data-unc] th a,
 .table tr[data-unc] td {
@@ -119,65 +99,66 @@
 }
 .table tfoot th,
 .table tfoot td {
-  border-bottom: 0;
-  border-top: 1px solid var(--line-strong);
+  padding-top: 1rem;
+  border-top-color: var(--line-strong);
+}
+.table tfoot th {
+  font-style: italic;
+  font-size: 1.15rem;
+}
+.table tfoot td.num {
   font-weight: 500;
-  padding-top: 16px;
+}
+/* Phones: the line, its name and the two amounts fit without scrolling. */
+@media screen and (max-width: 40rem) {
+  .table {
+    min-width: 0;
+  }
+  .table th,
+  .table td {
+    padding-inline: 0.3rem;
+  }
+  .table tr > :first-child {
+    width: 2.8rem;
+    padding-left: 1rem;
+  }
+  .table tr > :last-child {
+    padding-right: 1rem;
+  }
+  .table thead th {
+    font-size: 0.97rem;
+  }
+  .table tr > :nth-child(3) {
+    display: none;
+  }
+  .table td.num {
+    font-size: 0.8rem;
+  }
+  .table tbody th {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
 }
 .footnotes {
-  margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: var(--text-faint);
-  font-size: 0.8125rem;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+  padding: 0.9rem 1.6rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 0.98rem;
 }
 
-.downloads {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  flex-wrap: wrap;
-  border: 1px solid var(--deep-line);
-  padding: clamp(28px, 4vw, 44px);
-}
-.downloads h2 {
-  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.6rem);
-}
 .downloads p {
-  color: var(--deep-muted);
-  margin-top: 8px;
-  max-width: 46ch;
+  max-width: 48ch;
+  margin: 0.6rem 0 1.4rem;
+  font-size: 1.12rem;
 }
 .buttons {
   display: flex;
-  gap: 10px;
+  gap: 0.6rem;
   flex-wrap: wrap;
-}
-.ghost {
-  height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--deep-line);
-  background: rgb(237 237 237 / 0.04);
-  color: var(--deep-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;
-}
-.ghost:hover:not(:disabled) {
-  border-color: var(--deep-cta);
-  background: rgb(237 237 237 / 0.08);
-}
-.ghost:focus-visible {
-  outline-color: var(--deep-cta);
-}
-.ghost:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 @media (max-width: 40rem) {
   .buttons,
@@ -187,23 +168,26 @@
 }
 
 .disclaimer {
-  margin-top: 20px;
-  color: var(--text-faint);
-  font-size: 0.8125rem;
+  margin-top: 1.3rem;
+  font-style: italic;
+  color: var(--text-2);
 }
 
 /* Printing: just the title, the table and its notes. */
 @media print {
   .printTitle {
     display: block;
-    font-size: 18pt;
-    font-weight: 900;
     margin-bottom: 16pt;
+    font-size: 18pt;
   }
   .downloads,
-  .yearPick,
   .notices a {
     display: none !important;
+  }
+  .sheet {
+    border: 0;
+    padding: 0;
+    overflow: visible;
   }
   .table {
     min-width: 0;

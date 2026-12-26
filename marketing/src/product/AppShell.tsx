@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Glitch } from '../design/Glitch';
+import { Bar } from '../../components/Bar';
+import bar from '../../components/Bar.module.css';
 import { ThemeToggle } from '../design/ThemeToggle';
 import { ToastProvider } from '../design/Toast';
 import { collectOrphanImages, useLedger } from '../lib/demo/store.ts';
@@ -43,98 +44,60 @@ function Shell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className={styles.shell} data-app-shell>
-      <a className={styles.skip} href="#app-main">
+    <div data-app-shell>
+      <a className="ts-skip" href="#app-main">
         Skip to content
       </a>
 
-      <aside className={`${styles.sidebar} ts-night`} aria-label="App">
-        <Link href="/app" className={styles.brand} aria-label="Tax Shoebox overview">
-          shoebox<span aria-hidden="true">.</span>
-        </Link>
-        <nav className={styles.sideNav} aria-label="Main">
-          {NAV.map(({ href, label, Icon }, i) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link key={href} href={href} className={`ts-glitch-host ${styles.sideLink}`} aria-current={active ? 'page' : undefined}>
-                <Icon size={18} />
-                <Glitch>{label}</Glitch>
-                {href === '/app/receipts' && waiting > 0 && (
-                  <span className={styles.count} aria-label={`${waiting} need review`}>
-                    {waiting}
-                  </span>
-                )}
-                <span className={styles.index} aria-hidden="true">
-                  0{i + 1}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-        <div className={styles.sideFoot}>
-          <div className={styles.demoCard}>
-            <p className={styles.demoTitle}>
-              <i aria-hidden="true" /> Demo mode
-            </p>
-            <p>Receipts are saved in this browser only. Nothing is uploaded or read automatically.</p>
-            <Link href="/app/settings#demo">Demo settings</Link>
-          </div>
-          <div className={styles.sideRow}>
-            <ThemeToggle tone="deep" />
-            <Link href="/" className={styles.siteLink}>
-              Back to site
-            </Link>
-          </div>
-        </div>
-      </aside>
-
-      <div className={styles.column}>
-        <header className={styles.topbar}>
-          <Link href="/app" className={styles.topBrand} aria-label="Tax Shoebox overview">
-            shoebox<span aria-hidden="true">.</span>
-          </Link>
-          <div className={styles.topRight}>
-            <Link href="/app/settings#demo" className={styles.demoPill}>
-              <i aria-hidden="true" /> Demo
-            </Link>
-            <ThemeToggle compact />
-          </div>
-        </header>
-
-        <p className={styles.banner}>
-          <i aria-hidden="true" />
-          <span>
-            <strong>Demo mode.</strong> Receipts stay in this browser and aren&apos;t read automatically, so you fill in the
-            details.
-          </span>
-        </p>
-
-        <main id="app-main" className={styles.main} tabIndex={-1}>
-          <div key={pathname} className={styles.page}>
-            {children}
-          </div>
-        </main>
-      </div>
-
-      <nav className={`${styles.tabbar} ts-night`} aria-label="Main">
-        {NAV.map(({ href, short, Icon }) => {
-          const active = isActive(pathname, href);
-          const add = href === '/app/capture';
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`${styles.tab} ${add ? styles.tabAdd : ''}`}
-              aria-current={active ? 'page' : undefined}
-            >
-              <span className={styles.tabIcon}>
-                <Icon size={add ? 24 : 22} />
-                {href === '/app/receipts' && waiting > 0 && <span className={styles.dot} aria-hidden="true" />}
+      <Bar home="/app" homeLabel="Tax Shoebox overview" label="Main">
+        {NAV.map(({ href, label }) => (
+          <Link key={href} href={href} className={bar.link} aria-current={isActive(pathname, href) ? 'page' : undefined}>
+            {label}
+            {href === '/app/receipts' && waiting > 0 && (
+              <span className={bar.count} aria-label={`${waiting} need review`}>
+                {waiting}
               </span>
-              <span>{short}</span>
-            </Link>
-          );
-        })}
+            )}
+          </Link>
+        ))}
+        <span className={bar.end}>
+          <ThemeToggle />
+        </span>
+      </Bar>
+
+      <main id="app-main" className={styles.main} tabIndex={-1}>
+        <p className={`ts-byline ${styles.byline}`}>
+          Demo mode, <Link href="/app/settings#demo">saved in this browser only</Link>
+        </p>
+        <div key={pathname} className={styles.page}>
+          {children}
+        </div>
+        <footer className={styles.footer}>
+          <p>
+            Receipts stay in this browser and aren&apos;t read automatically, so you fill in the details. Nothing is
+            uploaded.
+          </p>
+          <p>
+            <Link href="/">Back to the site</Link>
+          </p>
+        </footer>
+      </main>
+
+      <nav className={styles.tabbar} aria-label="Tabs">
+        {NAV.map(({ href, short, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={`${styles.tab} ${href === '/app/capture' ? styles.tabAdd : ''}`}
+            aria-current={isActive(pathname, href) ? 'page' : undefined}
+          >
+            <span className={styles.tabIcon}>
+              <Icon size={22} />
+              {href === '/app/receipts' && waiting > 0 && <span className={styles.dot} aria-hidden="true" />}
+            </span>
+            <span>{short}</span>
+          </Link>
+        ))}
       </nav>
 
       <WindowIngest />

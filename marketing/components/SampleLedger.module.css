@@ -1,110 +1,107 @@
 .figure {
-  border: 1px solid var(--line);
-  overflow-x: auto;
-  background: var(--surface);
+  margin: 1.9rem 0 0;
+  overflow: hidden;
 }
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 20px;
-  background: var(--bg-sunk);
-  border-bottom: 1px solid var(--line);
-}
-.headLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
 }
-/* The visible heading above says the same thing; keep it for screen readers. */
-.caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.table caption {
+  padding: 1.35rem 1.6rem 1rem;
+  text-align: left;
+  font-style: italic;
+  font-size: 1.35rem;
+  line-height: 1.25;
 }
-
+.table caption span {
+  float: right;
+  font-size: 1.02rem;
+  line-height: 1.7rem;
+  color: var(--text-muted);
+}
 .table th,
 .table td {
-  padding: 16px 20px;
+  padding: 0.8rem 1.6rem;
+  border-top: 1px solid var(--line);
   text-align: left;
-  vertical-align: middle;
+  vertical-align: baseline;
+  line-height: 1.4;
 }
 .table thead th {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  border-top: 0;
+  padding-block: 0 0.6rem;
   font-weight: 400;
-  color: var(--text-faint);
-  border-bottom: 1px solid var(--line);
+  font-style: italic;
+  color: var(--text-muted);
 }
-.table tbody tr {
-  border-bottom: 1px solid var(--line);
-}
-.table tbody tr:last-child {
-  border-bottom: none;
+.table tfoot th {
+  font-weight: 400;
+  font-style: italic;
 }
 
 .date {
   color: var(--text-muted);
+  font: 400 0.92rem/1.4 var(--font-mono);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .merchant {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
 }
 .review {
-  display: block;
-  margin-top: 6px;
+  margin-top: 0.4rem;
 }
-.inlineCat {
+.inlineCategory {
   display: none;
-  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.98rem;
 }
-
-.amount {
-  text-align: right !important;
+.line {
+  margin-left: 0.35rem;
+  color: var(--text-muted);
+  font: 400 0.85rem var(--font-mono);
+}
+.table .amount {
+  text-align: right;
   white-space: nowrap;
 }
-
-.table tfoot th,
-.table tfoot td {
-  border-top: 1px solid var(--line-strong);
-  background: var(--bg-sunk);
-}
-.table tfoot th {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 400;
-  color: var(--text-muted);
+.table td.amount {
+  font: 500 1rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 40rem) {
   .table th,
   .table td {
-    padding: 14px 14px;
+    padding-inline: 1.15rem;
   }
-  .catCol {
+  .table td + td,
+  .table th + th {
+    padding-left: 0;
+  }
+  .table caption {
+    padding-inline: 1.15rem;
+  }
+  .category {
     display: none;
   }
-  /* On a phone the category is a plain line under the merchant, not a boxed tag. */
-  .inlineCat {
+  /* The narrowest phones. */
+  @media (max-width: 24rem) {
+    .table th,
+    .table td {
+      padding-inline: 0.85rem 0.4rem;
+    }
+    .table tr > :last-child {
+      padding-right: 0.85rem;
+    }
+    .date {
+      font-size: 0.82rem;
+    }
+    .table td.amount {
+      font-size: 0.9rem;
+    }
+  }
+  .inlineCategory {
     display: block;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
   }
 }

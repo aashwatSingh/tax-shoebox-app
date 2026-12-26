@@ -3,7 +3,6 @@
 import { ReactNode, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from './useFocusTrap';
-import { Text } from './Text';
 
 type Props = {
   open: boolean;
@@ -61,8 +60,6 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         className="ts-dialog-panel"
         style={{
           position: 'relative',
-          background: 'var(--surface)',
-          border: '1px solid var(--line)',
           padding: 'var(--s-6)',
           width: '100%',
           maxWidth: 440,
@@ -70,12 +67,12 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
           overflowY: 'auto',
         }}
       >
-        <Text variant="h3" as="h2" id="ts-dialog-title" style={{ marginBottom: 'var(--s-4)' }}>
+        <h2 id="ts-dialog-title" style={{ fontSize: '1.7rem', marginBottom: 'var(--s-3)' }}>
           {title}
-        </Text>
+        </h2>
         {children}
         {footer && (
-          <div style={{ marginTop: 'var(--s-6)', display: 'flex', justifyContent: 'flex-end', gap: 'var(--s-3)' }}>
+          <div style={{ marginTop: 'var(--s-6)', display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 'var(--s-3)' }}>
             {footer}
           </div>
         )}

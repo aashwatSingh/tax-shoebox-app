@@ -13,7 +13,6 @@ const SEGMENTS = [
   { value: 'other', label: 'Something else' },
 ];
 
-/** Designed to sit on the obsidian closing block. */
 export function WaitlistForm({ id }: { id?: string }) {
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
@@ -41,11 +40,8 @@ export function WaitlistForm({ id }: { id?: string }) {
   if (done) {
     return (
       <div id={id} className={styles.done} role="status">
-        <span className={styles.check} aria-hidden="true">
-          ✓
-        </span>
-        <p className={styles.doneTitle}>You&apos;re on the list.</p>
-        <p className={styles.doneBody}>
+        <h3>You&apos;re on the list.</h3>
+        <p>
           We&apos;ll email you when Tax Shoebox is ready to try. Until then, take a photo of one
           receipt today, just to remember how it feels.
         </p>
@@ -65,7 +61,7 @@ export function WaitlistForm({ id }: { id?: string }) {
         required
         autoComplete="email"
         placeholder="you@work.email"
-        className={styles.input}
+        className="ts-input"
         disabled={pending}
         aria-describedby={error ? errorId : undefined}
         aria-invalid={error ? true : undefined}
@@ -81,7 +77,7 @@ export function WaitlistForm({ id }: { id?: string }) {
                 key={s.value}
                 type="button"
                 aria-pressed={active}
-                className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                className={styles.chip}
                 onClick={() => setSegment(active ? '' : s.value)}
               >
                 {s.label}
@@ -91,8 +87,11 @@ export function WaitlistForm({ id }: { id?: string }) {
         </div>
       </fieldset>
 
-      <button type="submit" className={styles.submit} disabled={pending}>
-        {pending ? 'Saving…' : 'Join the waitlist'} <span aria-hidden="true">↗</span>
+      <button type="submit" className="ts-btn ts-btn-primary" disabled={pending}>
+        {pending ? 'Saving…' : 'Join the waitlist'}{' '}
+        <span className="ts-arrow" aria-hidden="true">
+          →
+        </span>
       </button>
 
       {error && (

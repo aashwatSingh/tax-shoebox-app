@@ -1,47 +1,28 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.7rem;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 1rem;
 }
 .search {
   position: relative;
-  flex: 1 1 280px;
+  flex: 1 1 100%;
   display: flex;
   align-items: center;
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .search > svg {
   position: absolute;
-  left: 14px;
+  left: 1.1rem;
   pointer-events: none;
 }
 .search input {
-  width: 100%;
-  height: 44px;
-  padding: 0 44px 0 42px;
-  border: 1px solid var(--line-input);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9375rem;
-  transition: border-color var(--duration-micro) ease, box-shadow var(--duration-micro) ease;
-}
-.search input::placeholder {
-  color: var(--text-muted);
-}
-.search input:hover {
-  border-color: var(--text-muted);
-}
-.search input:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  padding-inline: 2.8rem 3.2rem;
 }
 .searchKey {
   position: absolute;
-  right: 12px;
+  right: 1rem;
   pointer-events: none;
 }
 @media (hover: none) {
@@ -52,39 +33,20 @@
 
 .filters {
   display: flex;
-  gap: 10px;
+  gap: 0.6rem;
   align-items: center;
   flex-wrap: wrap;
 }
-.select {
-  height: 44px;
+.filters select {
+  width: auto;
   max-width: 100%;
-  padding: 0 36px 0 14px;
-  border: 1px solid var(--line-input);
-  background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2388888e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
-    no-repeat right 13px center;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9375rem;
-  appearance: none;
-  cursor: pointer;
 }
-.select:hover {
-  border-color: var(--accent);
-}
-
-/* The status control is a horizontal strip that can scroll on a phone. */
 @media (max-width: 40rem) {
-  .filters {
-    width: 100%;
-  }
+  .filters,
   .filters > :first-child {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
   }
-  .select {
+  .filters select {
     flex: 1 1 0;
     min-width: 0;
   }
@@ -93,98 +55,94 @@
 .count {
   display: flex;
   align-items: center;
-  gap: 14px;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  margin-bottom: 14px;
-  font-variant-numeric: tabular-nums;
+  gap: 1rem;
+  min-height: 2.2rem;
+  margin-bottom: 0.7rem;
+  font-style: italic;
+  color: var(--text-2);
 }
 .clear {
   border: 0;
   background: none;
+  padding: 0.3rem 0;
   color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-  padding: 6px 0;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  text-underline-offset: 0.22em;
+  cursor: pointer;
 }
 
 .empty {
-  border: 1px dashed var(--line-strong);
-  padding: 56px 24px;
-  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-}
-.empty h2 {
-  font-size: 1.5rem;
+  gap: 0.6rem;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
 }
 .empty p {
+  margin-bottom: 0.6rem;
   color: var(--text-muted);
-  margin-bottom: 8px;
 }
 
 /* ----------------------------------------------------------------- table */
 
+.sheet {
+  padding: 0.6rem 0;
+  overflow: hidden;
+}
 .table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 .table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--bg);
+  padding: 0.7rem 0.8rem 0.2rem;
   text-align: left;
   font-weight: 400;
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line-strong);
+  font-style: italic;
+  color: var(--text-muted);
 }
-.num {
-  text-align: right !important;
+.table .num {
+  text-align: right;
 }
 .monthRow th,
 .monthRow td {
-  padding: 22px 12px 8px;
-  font-weight: 500;
-  font-size: 0.875rem;
+  padding: 1.6rem 0.8rem 0.6rem;
   text-align: left;
-  border-bottom: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
+  font: italic 400 1.3rem/1.25 var(--font-serif);
 }
 .monthRow td {
+  font: 400 0.97rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
+  vertical-align: baseline;
+}
+.group:nth-of-type(1) .monthRow > * {
+  padding-top: 1rem;
 }
 .row {
   cursor: pointer;
-  transition: background-color var(--duration-micro) ease;
 }
 .row td {
-  padding: 13px 12px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
+  padding: 0.75rem 0.8rem;
+  border-top: 1px solid var(--line);
+  vertical-align: baseline;
+  line-height: 1.4;
+  transition: background-color 0.5s var(--ease-out);
 }
-.row:hover {
-  background: var(--surface);
+.table tr > :first-child {
+  padding-left: 1.6rem;
 }
-.row:hover .vendor a {
-  color: var(--accent);
+.table tr > :last-child {
+  padding-right: 1.6rem;
+}
+.row:hover td {
+  background: var(--hover);
 }
 .date {
-  width: 5.5rem;
+  width: 5.6rem;
   color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  font: 400 0.92rem/1.4 var(--font-mono);
   white-space: nowrap;
 }
 .vendor {
@@ -195,62 +153,73 @@
   font-weight: 500;
   text-decoration: none;
 }
+.row:hover .vendor a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
 .vendor a:focus-visible {
   outline-offset: 4px;
 }
 .vendor em {
-  font-style: normal;
   font-weight: 400;
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 .notes {
   display: block;
-  color: var(--text-faint);
-  font-size: 0.8125rem;
-  margin-top: 2px;
-  max-width: 38ch;
+  max-width: 34ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.97rem;
 }
 .category {
   white-space: nowrap;
 }
 .status {
-  width: 9rem;
+  width: 10rem;
 }
-.amount {
-  width: 8rem;
-  font-weight: 500;
+.table .amount {
+  width: 7.5rem;
+  font: 500 1rem/1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .row[data-personal] .amount {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-weight: 400;
   text-decoration: line-through;
   text-decoration-color: var(--line-strong);
 }
 .missing {
-  color: var(--text-faint);
-  font-weight: 400;
-  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font: italic 400 1rem var(--font-serif);
 }
 
-/* Tablet and small laptops: tighter cells, shorter notes. */
-@media (max-width: 80rem) and (min-width: 48.01rem) {
+/* Tablet and small laptops: shorter notes. */
+@media (max-width: 68rem) and (min-width: 56.01rem) {
   .notes {
-    max-width: 24ch;
+    max-width: 20ch;
   }
   .table thead th,
-  .row td {
-    padding-inline: 8px;
+  .row td,
+  .monthRow > * {
+    padding-inline: 0.5rem;
+  }
+  .table tr > :first-child {
+    padding-left: 1.2rem;
+  }
+  .table tr > :last-child {
+    padding-right: 1.2rem;
   }
 }
 
-/* Phone: each row becomes a two-line card. Roles on the elements keep the
-   table semantics when display changes. */
-@media (max-width: 48rem) {
+/* Phones and small tablets: each row becomes a two-line card. Roles on the
+   elements keep the table semantics when display changes. */
+@media (max-width: 56rem) {
+  .sheet {
+    padding: 0.2rem 1.1rem 0.6rem;
+  }
   .table,
   .table tbody,
   .table tr,
@@ -265,35 +234,32 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
   }
-  .monthRow {
-    display: flex !important;
+  .table .monthRow {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    position: sticky;
-    top: 60px;
-    z-index: 1;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
   }
-  .monthRow th,
-  .monthRow td {
-    border: 0;
-    padding: 18px 2px 8px;
+  .table .monthRow > th,
+  .table .monthRow > td {
+    padding: 1.2rem 0 0.5rem;
   }
-  .row {
-    display: grid !important;
+  .table .row {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'vendor amount'
       'meta status';
-    column-gap: 12px;
-    row-gap: 3px;
-    padding: 13px 2px;
-    border-bottom: 1px solid var(--line);
+    align-items: center;
+    gap: 0.35rem 0.8rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--line);
   }
-  .row td {
+  .table .row > td,
+  .table .row:hover > td {
+    width: auto;
     padding: 0;
     border: 0;
-    width: auto;
+    background: none;
   }
   .vendor {
     grid-area: vendor;
@@ -307,20 +273,15 @@
   .amount {
     grid-area: amount;
   }
-  .date {
-    grid-area: meta;
-    font-size: 0.8125rem;
-  }
+  .date,
   .category {
     grid-area: meta;
-    padding-left: 4.2rem !important;
-    font-size: 0.8125rem;
+  }
+  .table .row > .category {
+    padding-left: 4.4rem;
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .category span[class] {
-    font-size: inherit;
   }
   .status {
     grid-area: status;

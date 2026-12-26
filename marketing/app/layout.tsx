@@ -1,17 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
+import { Water } from '../components/Water';
 import { isDemoSite } from '../src/site';
 import './globals.css';
 
-// Downloaded at build time and served from this site, so the CSP's
-// font-src 'self' holds.
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
-const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
-const instrument = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: 'italic',
-  variable: '--font-instrument',
+// The same two families as Amended and LineCheck, served from this site so the CSP's
+// font-src 'self' holds. Licenses are next to the files.
+const newsreader = localFont({
+  src: [
+    { path: './fonts/newsreader-roman.woff2', weight: '300 600', style: 'normal' },
+    { path: './fonts/newsreader-italic.woff2', weight: '300 600', style: 'italic' },
+  ],
+  variable: '--font-newsreader',
+  display: 'swap',
+});
+const plex = localFont({
+  src: [
+    { path: './fonts/plex-mono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/plex-mono-500.woff2', weight: '500', style: 'normal' },
+  ],
+  variable: '--font-plex',
   display: 'swap',
 });
 
@@ -62,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${jetbrains.variable} ${instrument.variable}`}
+      className={`${newsreader.variable} ${plex.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -70,8 +78,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
       <body>
+        <Water />
         {children}
-        <div className="ts-grain" aria-hidden="true" />
       </body>
     </html>
   );

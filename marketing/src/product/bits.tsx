@@ -5,34 +5,15 @@ import { LOW_CONFIDENCE, type Receipt } from '../lib/ledger/types.ts';
 import { AlertIcon, CheckIcon } from './icons';
 import ui from './ui.module.css';
 
-/** The "01 // /overview" label, the title at full width, then a ruled row with the lede and actions. */
-export function PageHead({
-  index,
-  label,
-  title,
-  lede,
-  actions,
-}: {
-  index: string;
-  label: string;
-  title: ReactNode;
-  lede?: ReactNode;
-  actions?: ReactNode;
-}) {
+/** The title with its actions beside it, and one line under it saying what the page is for. */
+export function PageHead({ title, lede, actions }: { title: ReactNode; lede?: ReactNode; actions?: ReactNode }) {
   return (
     <header className={ui.pageHead}>
-      <p className="ts-label ts-path">
-        <span>
-          <b>{index}</b> {'//'} /{label.toLowerCase().replaceAll(' ', '-')}
-        </span>
-      </p>
-      <h1 className={ui.title}>{title}</h1>
-      {(lede || actions) && (
-        <div className={ui.pageHeadRow}>
-          {lede && <p className={`ts-editorial ${ui.lede}`}>{lede}</p>}
-          {actions && <div className={ui.pageActions}>{actions}</div>}
-        </div>
-      )}
+      <div className={ui.pageHeadRow}>
+        <h1>{title}</h1>
+        {actions && <div className={ui.pageActions}>{actions}</div>}
+      </div>
+      {lede && <p className={ui.lede}>{lede}</p>}
     </header>
   );
 }
@@ -47,10 +28,26 @@ export function SectionHead({ title, note, action }: { title: string; note?: str
   );
 }
 
+/** The year picker on the overview and the export page. */
+export function YearPicker({ year, years, onChange }: { year: number; years: number[]; onChange: (year: number) => void }) {
+  return (
+    <label className={ui.yearPick}>
+      <span>Tax year</span>
+      <select className="ts-input ts-select" value={year} onChange={(e) => onChange(Number(e.target.value))}>
+        {years.map((y) => (
+          <option key={y} value={y}>
+            {y}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 type LinkButtonProps = {
   href: string;
   children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'plain' | 'deep';
+  variant?: 'primary' | 'secondary' | 'plain' | 'leaf';
   size?: 'sm' | 'md';
   icon?: ReactNode;
 };
@@ -58,22 +55,31 @@ type LinkButtonProps = {
 /** A link that looks like a Button, for navigation (never a <button> that routes). */
 export function LinkButton({ href, children, variant = 'secondary', size = 'md', icon }: LinkButtonProps) {
   return (
-    <Link href={href} className={`ts-btn ts-btn-${variant} ${ui.linkBtn} ${size === 'sm' ? ui.linkBtnSm : ''}`} data-size={size}>
+    <Link href={href} className={`ts-btn ts-btn-${variant}`} data-size={size}>
       {icon}
       <span>{children}</span>
     </Link>
   );
 }
 
+/** The arrow that slides on hover, at the end of a button's label. */
+export function Arrow() {
+  return (
+    <span className="ts-arrow" aria-hidden="true">
+      →
+    </span>
+  );
+}
+
 export function StatusBadge({ receipt }: { receipt: Pick<Receipt, 'status'> }) {
   return receipt.status === 'needs_review' ? (
-    <span className={`${ui.status} ${ui.statusWarn}`}>
-      <AlertIcon size={15} />
+    <span className="ts-chip" data-tone="warn">
+      <AlertIcon size={14} />
       Needs review
     </span>
   ) : (
-    <span className={`${ui.status} ${ui.statusOk}`}>
-      <CheckIcon size={15} />
+    <span className="ts-chip" data-tone="ok">
+      <CheckIcon size={14} />
       Reviewed
     </span>
   );
