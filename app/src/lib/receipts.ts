@@ -134,6 +134,7 @@ export async function updateReceipt(
     category_id: string | null;
     notes: string | null;
     is_business: boolean;
+    currency: string;
   }>,
 ): Promise<void> {
   const update: Record<string, unknown> = { ...patch };
@@ -154,14 +155,11 @@ export async function deleteReceipt(id: string): Promise<void> {
 }
 
 /**
- * Re-trigger OCR on a receipt that previously failed.
+ * Re-trigger OCR on a receipt that failed or got stuck. The server moves the
+ * status itself. Setting it to 'pending' here would let a second scan start
+ * while one is running, and would leave the receipt stuck if the call failed.
  */
 export async function retryOcr(receiptId: string): Promise<void> {
-  await supabase
-    .from('receipts')
-    .update({ ocr_status: 'pending', ocr_error: null })
-    .eq('id', receiptId);
-
   const { error } = await supabase.functions.invoke('process-receipt', {
     body: { receipt_id: receiptId },
   });

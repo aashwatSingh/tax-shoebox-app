@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"functions/_tests/*.test.ts\" && npm run test:db",
-    "test:db": "node tests/verify-0009.mjs && node tests/verify-0010.mjs && node tests/verify-0011.mjs && node tests/verify-rls.mjs",
+    "test:db": "node tests/verify-0009.mjs && node tests/verify-0010.mjs && node tests/verify-0011.mjs && node tests/verify-0012.mjs && node tests/verify-rls.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

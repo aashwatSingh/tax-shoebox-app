@@ -8,10 +8,10 @@ const SECRET = 'revenuecat-secret';
 const NOW = Date.UTC(2026, 11, 1);
 const DAY = 86_400_000;
 
-function setup() {
+function setup(allowSandbox = false) {
   const db = new FakeSupabase();
   db.rpcResults.apply_subscription_event = { data: true, error: null };
-  const handler = createRevenueCatHandler({ admin: db, webhookAuth: SECRET, now: () => NOW });
+  const handler = createRevenueCatHandler({ admin: db, webhookAuth: SECRET, allowSandbox, now: () => NOW });
   const send = (event: object, token = SECRET) =>
     handler(
       post({ event: { app_user_id: ALICE, event_timestamp_ms: NOW, expiration_at_ms: NOW + 30 * DAY, ...event } }, token),
@@ -78,4 +78,28 @@ test('malformed payloads are refused', async () => {
   const { send } = setup();
   assert.equal((await send({})).status, 400);
   assert.equal((await send({ type: 'RENEWAL', event_timestamp_ms: undefined })).status, 400);
+  assert.equal((await send({ type: 'RENEWAL', event_timestamp_ms: 'soon' })).status, 400);
+});
+
+test('test purchases grant nothing, except on a project set up for them', async () => {
+  const live = setup();
+  assert.equal((await (await live.send({ type: 'INITIAL_PURCHASE', environment: 'SANDBOX' })).json()).skipped, 'sandbox');
+  assert.deepEqual(live.applied(), []);
+  await live.send({ type: 'INITIAL_PURCHASE', environment: 'PRODUCTION' });
+  assert.deepEqual(live.applied(), ['active']);
+
+  const testing = setup(true);
+  await testing.send({ type: 'INITIAL_PURCHASE', environment: 'SANDBOX' });
+  assert.deepEqual(testing.applied(), ['active']);
+});
+
+test('a transfer names who lost access and who got it, leaving out anonymous ids', async () => {
+  const BOB = '22222222-2222-4222-8222-222222222222';
+  const { db, send } = setup();
+  db.rpcResults.transfer_subscription = { data: true, error: null };
+  const event = { type: 'TRANSFER', app_user_id: undefined, transferred_from: [ALICE, '$RCAnonymousID:1'], transferred_to: [BOB] };
+  assert.deepEqual(await (await send(event)).json(), { ok: true, transferred: true });
+  assert.deepEqual(db.rpcCalls, [
+    { name: 'transfer_subscription', args: { p_from: [ALICE], p_to: [BOB], p_event_at: new Date(NOW).toISOString() } },
+  ]);
 });

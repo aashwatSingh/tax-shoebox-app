@@ -20,7 +20,7 @@
 import { bearerToken, timingSafeEqual } from '../_shared/auth.ts';
 import { errorResponse, handleCors, jsonResponse } from '../_shared/cors.ts';
 import { type EmailParseResult, parseEmail } from '../_shared/emailParsers.ts';
-import { normalizeVendor } from '../_shared/types.ts';
+import { normalizeVendor, OCR_FAILED_MESSAGE } from '../_shared/types.ts';
 
 export type InboundEmailDeps = {
   // deno-lint-ignore no-explicit-any
@@ -154,7 +154,16 @@ export function createInboundEmailHandler({ admin, webhookAuth }: InboundEmailDe
       if (updateErr) throw new Error(`image path update failed: ${updateErr.message}`);
     }
 
-    if (receipt.ocr_status === 'pending') await invoke('process-receipt', receipt.id);
+    if (receipt.ocr_status === 'pending' && !(await invoke('process-receipt', receipt.id))) {
+      // Still pending means OCR never started. The app offers a retry on a
+      // failed receipt; a pending one would look busy forever.
+      const { error } = await admin
+        .from('receipts')
+        .update({ ocr_status: 'failed', ocr_error: OCR_FAILED_MESSAGE })
+        .eq('id', receipt.id)
+        .eq('ocr_status', 'pending');
+      if (error) console.error('[inbound-email] could not mark receipt failed', { receiptId: receipt.id, error });
+    }
     return jsonResponse({ ok: true, receipt_id: receipt.id, path: 'image' });
   }
 
@@ -169,6 +178,7 @@ export function createInboundEmailHandler({ admin, webhookAuth }: InboundEmailDe
       vendor_normalized: parsed.vendor && normalizeVendor(parsed.vendor),
       total_cents: parsed.totalCents,
       tax_cents: parsed.taxCents,
+      currency: parsed.currency ?? 'USD',
       txn_date: parsed.txnDate,
     });
 
@@ -177,12 +187,14 @@ export function createInboundEmailHandler({ admin, webhookAuth }: InboundEmailDe
   }
 
   /** The receipt is already saved, so a failure here is logged, not returned. */
-  async function invoke(name: string, receiptId: string) {
+  async function invoke(name: string, receiptId: string): Promise<boolean> {
     try {
       const { error } = await admin.functions.invoke(name, { body: { receipt_id: receiptId } });
       if (error) console.error(`[inbound-email] ${name} failed`, { receiptId, error });
+      return !error;
     } catch (error) {
       console.error(`[inbound-email] ${name} threw`, { receiptId, error });
+      return false;
     }
   }
 }

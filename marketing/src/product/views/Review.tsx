@@ -173,8 +173,8 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
   function save() {
     const patch = collect(receipt.status === 'reviewed');
     if (!patch) return;
-    updateReceipt(receipt.id, patch);
-    toast.show('Changes saved.');
+    // If it wasn't stored, the page already shows a warning (AppShell).
+    if (updateReceipt(receipt.id, patch)) toast.show('Changes saved.');
   }
 
   function remove() {

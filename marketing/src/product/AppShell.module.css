@@ -259,6 +259,14 @@
   }
 }
 
+.unsaved {
+  padding: 12px clamp(20px, 4vw, 56px);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
 .main {
   flex: 1;
   width: 100%;

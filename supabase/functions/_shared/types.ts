@@ -17,6 +17,10 @@ export type ParsedReceipt = {
   confidence: number | null;
 };
 
+// Stored on receipts.ocr_error (visible to the owner) and returned to callers.
+export const OCR_FAILED_MESSAGE =
+  "We couldn't read this receipt. Try again, or enter the details manually.";
+
 export type CategoryGuess = {
   categoryId: string;
   confidence: number;
@@ -38,22 +42,44 @@ export type CategoryGuess = {
  */
 export function normalizeVendor(raw: string | null | undefined): string {
   if (!raw) return '';
-  const words = raw
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '') // accents
-    .replace(/\bwww\.|\.(com|org|net|gov|edu|io)\b/g, ' ')
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
-
-  const named = words.filter((word, i) => i === 0 || !isOrderCode(word));
-  const kept = PROCESSOR.test(named.join(' ')) ? words : named;
-  return kept
+  return keyWords(raw)
     .join(' ')
     .replace(/\d+/g, ' ')
     .replace(/\b(llc|inc|corp|co|store|the|a|an)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function plainLetters(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, ''); // accents
+}
+
+function keyWords(raw: string): string[] {
+  const words = plainLetters(raw)
+    .replace(/\bwww\.|\.(com|org|net|gov|edu|io)\b/g, ' ')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+  const named = words.filter((word, i) => i === 0 || !isOrderCode(word));
+  return PROCESSOR.test(named.join(' ')) ? words : named;
+}
+
+/**
+ * What Claude is shown for a vendor whose answer will be shared. It holds only
+ * the words the cache key is made from, plus their digits. Showing the full
+ * text would let someone add words the key drops ("Starbucks 1nsurance"), and
+ * have Claude's answer to those saved for every Starbucks customer.
+ */
+export function sharedVendorText(raw: string): string {
+  return keyWords(raw).join(' ');
+}
+
+/** Letters the key can't hold, such as "保险" or "Кафе". */
+export function hasLettersOutsideKey(raw: string): boolean {
+  return /\p{L}/u.test(plainLetters(raw).replace(/[a-z]/g, ''));
 }
 
 /** Nothing but a processor's name or its short prefix ("sq", "tst", "in"). */

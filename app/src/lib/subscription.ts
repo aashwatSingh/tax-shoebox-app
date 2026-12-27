@@ -147,6 +147,11 @@ export async function getEntitlement(): Promise<EntitlementStatus> {
   }
 
   const expiry = data.current_period_end ? new Date(data.current_period_end) : null;
+  // The same day of slack as subscription_status_view (migration 0012): the
+  // renewal webhook can arrive a little after the old period ends.
+  if (expiry && expiry.getTime() < Date.now() - 86400_000) {
+    return { state: 'expired', productId: data.product_id };
+  }
   if (data.status === 'trialing' && expiry) {
     return { state: 'trialing', expiresAt: expiry };
   }

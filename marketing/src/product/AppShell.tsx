@@ -109,6 +109,13 @@ function Shell({ children }: { children: ReactNode }) {
           </span>
         </p>
 
+        {ledger?.unsaved && (
+          <p className={styles.unsaved} role="alert">
+            <strong>Not saved.</strong> This browser&apos;s storage is full or blocked, so your latest changes will be lost when
+            you close this page. Delete some receipts to make room.
+          </p>
+        )}
+
         <main id="app-main" className={styles.main} tabIndex={-1}>
           <div key={pathname} className={styles.page}>
             {children}

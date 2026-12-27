@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/Button';
 import { HeaderBar } from '@/components/HeaderBar';
 import { TrialBanner } from '@/components/TrialBanner';
+import { isInDollars } from '@/lib/scheduleC';
 import { colors, radii, spacing, type } from '@/theme/colors';
 import { ReceiptWithCategory } from '@/types/db';
 import { formatMoney } from '@/lib/format';
@@ -37,8 +38,9 @@ export default function ReceiptsScreen() {
       .filter(
         (r) =>
           r.is_business &&
-          r.txn_date &&
-          new Date(r.txn_date).getFullYear() === thisYear,
+          // Compared as text: new Date('2026-01-01') is still 2025 in the US
+          r.txn_date?.startsWith(`${thisYear}-`) &&
+          isInDollars(r),
       )
       .reduce((sum, r) => sum + (r.total_cents ?? 0), 0);
   }, [receipts]);
@@ -181,7 +183,7 @@ function SectionHeader({
 function groupByMonth(receipts: ReceiptWithCategory[]): Section[] {
   const map = new Map<string, Section>();
   for (const r of receipts) {
-    const date = r.txn_date ? new Date(r.txn_date) : new Date(r.created_at);
+    const date = r.txn_date ? new Date(`${r.txn_date}T00:00:00`) : new Date(r.created_at);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     const label = date.toLocaleDateString('en-US', {
       month: 'long',
@@ -197,7 +199,7 @@ function groupByMonth(receipts: ReceiptWithCategory[]): Section[] {
     }
     const section = map.get(key)!;
     section.receipts.push(r);
-    section.totalCents += r.total_cents ?? 0;
+    if (isInDollars(r)) section.totalCents += r.total_cents ?? 0;
   }
   return Array.from(map.values()).sort((a, b) =>
     a.monthKey < b.monthKey ? 1 : -1,

@@ -16,7 +16,11 @@ import { clearImages, deleteImages, imageIds } from './images.ts';
 
 const KEY = 'shoebox.demo.v1';
 
-export type LedgerState = { receipts: Receipt[] };
+export type LedgerState = {
+  receipts: Receipt[];
+  /** The browser refused the last save (storage full or blocked), so a reload would lose it. */
+  unsaved?: boolean;
+};
 
 let state: LedgerState | null = null;
 const listeners = new Set<() => void>();
@@ -42,7 +46,7 @@ function read(): LedgerState {
 
 function write(next: LedgerState): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(KEY, JSON.stringify({ receipts: next.receipts }));
     return true;
   } catch {
     return false;
@@ -53,10 +57,12 @@ function emit() {
   for (const l of listeners) l();
 }
 
-function commit(next: LedgerState) {
-  state = next;
-  write(next);
+/** Returns false if the change is on screen but the browser wouldn't store it. */
+function commit(next: LedgerState): boolean {
+  const saved = write(next);
+  state = saved ? next : { ...next, unsaved: true };
   emit();
+  return saved;
 }
 
 function current(): LedgerState {
@@ -87,12 +93,18 @@ export function useLedger(): LedgerState | null {
 
 const now = () => new Date().toISOString();
 
-export function addReceipts(added: Receipt[]) {
-  if (added.length) commit({ receipts: [...added, ...current().receipts] });
+/** Returns false, and adds nothing, if the browser won't store them. */
+export function addReceipts(added: Receipt[]): boolean {
+  if (!added.length) return true;
+  const next = { receipts: [...added, ...current().receipts] };
+  if (!write(next)) return false;
+  state = next;
+  emit();
+  return true;
 }
 
-export function updateReceipt(id: string, patch: Partial<Omit<Receipt, 'id' | 'createdAt'>>) {
-  commit({
+export function updateReceipt(id: string, patch: Partial<Omit<Receipt, 'id' | 'createdAt'>>): boolean {
+  return commit({
     receipts: current().receipts.map((r) => (r.id === id ? { ...r, ...patch, updatedAt: now() } : r)),
   });
 }

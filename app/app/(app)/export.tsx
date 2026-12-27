@@ -21,6 +21,7 @@ import {
   generateAndShareScheduleCPDF,
   shareCSV,
 } from '@/lib/export';
+import { foreignCurrencyNote } from '@/lib/scheduleC';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
@@ -173,6 +174,11 @@ export default function ExportScreen() {
                 cents={summary.netProfitCents}
                 emphasis="subtotal"
               />
+              {summary.foreignCurrencyCount > 0 && (
+                <Text style={[type.bodySmall, { color: colors.warning }]}>
+                  {foreignCurrencyNote(summary.foreignCurrencyCount)}
+                </Text>
+              )}
             </>
           ) : null}
         </View>
