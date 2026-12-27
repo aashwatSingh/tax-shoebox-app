@@ -9,12 +9,12 @@ import { FileIcon } from './icons';
 import styles from './ReceiptVisual.module.css';
 
 /**
- * The receipt itself, on a black desk: the uploaded photo or PDF, or for
+ * The receipt itself, resting on the water: the uploaded photo or PDF, or for
  * sample receipts a printed slip drawn from the stored fields.
  */
 export function ReceiptVisual({ receipt }: { receipt: Receipt }) {
   return (
-    <div className={`${styles.desk} ts-deep`}>
+    <div className={styles.desk}>
       {receipt.image ? <StoredImage receipt={receipt} /> : <Paper receipt={receipt} />}
     </div>
   );

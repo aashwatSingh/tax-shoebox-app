@@ -1,301 +1,298 @@
-/* Landing page: smoke hero → four ways in → sample ledger → waitlist →
-   questions. Every section opens with a file-path label and a big title. */
+/* Landing page: one column on the water. Hero → a receipt on pink and where
+   it is filed on violet → ways in → sample ledger → how it works or the
+   waitlist → questions. */
 
-.skip {
-  position: absolute;
-  left: -9999px;
-}
-.skip:focus {
-  left: 16px;
-  top: 16px;
-  z-index: 100;
-  background: var(--surface);
-  color: var(--text);
-  padding: 12px 16px;
-  border: 1px solid var(--line-strong);
+.main {
+  max-width: 57rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
 }
 
 /* ------------------------------------------------------------------ hero */
 
 .hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  overflow: hidden;
-  background: var(--bg);
+  padding: 7.5rem 0 1rem;
 }
-.heroBody {
-  position: relative;
-  margin-top: auto;
-  padding-top: 72px;
-  padding-bottom: 44px;
+.hero h1 {
+  margin: 1rem 0 1.7rem;
+  font-size: clamp(3.4rem, 11vw, 6rem);
+  line-height: 0.95;
 }
-.heroTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 18px;
-  flex-wrap: wrap;
+.lede {
+  max-width: 29em;
+  margin-bottom: 2.2rem;
+  font-size: clamp(1.22rem, 2.2vw, 1.48rem);
+  line-height: 1.48;
+  color: var(--text-2);
 }
-.available {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* Sized so "RECEIPTS," fills the column at every width. */
-.name {
-  font-size: min(11.3vw, 10.4rem);
-  line-height: 0.88;
-  margin: 22px 0 36px -0.03em;
-  text-wrap: initial;
-}
-.name > span {
-  display: block;
-}
-.period {
-  font-style: normal;
-  color: var(--accent);
-}
-
-.heroBottom {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: end;
-  gap: 32px 70px;
-}
-.tagline {
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem);
-  max-width: 24ch;
-}
-.intro {
-  max-width: 480px;
-  justify-self: end;
-}
-.intro > p {
-  line-height: 1.6;
-  color: var(--text-muted);
-  margin-bottom: 24px;
-}
-.ctas {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75rem;
 }
-.cta {
-  height: 52px;
-  padding: 0 22px;
-  font-size: 0.75rem;
-  text-decoration: none;
+
+/* ------------------------------------------------- a receipt and its line */
+
+.case {
+  margin-top: 3.2rem;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  min-width: 0;
+  margin-bottom: 1rem;
+  border: 0;
+}
+.pick legend {
+  float: left;
+  font-style: italic;
+  color: var(--text-2);
+}
+.pick > div {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--line-input);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+.pick label {
+  position: relative;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick span {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 1rem;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+.pick input:hover + span {
+  background: var(--hover);
+}
+.pick input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+}
+.pick input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.leafMeta {
+  margin: 0.3rem 0 1.1rem;
+  font: 500 0.88rem/1.4 var(--font-mono);
+}
+.leafText {
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2.1vw, 1.45rem);
+  line-height: 1.55;
+}
+.leafText mark {
+  padding: 0.02em 0.24em;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #fff) no-repeat 0 100% / 100% 100%;
+  color: #050505;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.upshot {
+  margin-top: 1.1rem;
+  color: var(--text-2);
 }
 
 /* -------------------------------------------------------------- sections */
 
-.work {
-  padding-top: 112px;
-  scroll-margin-top: 24px;
+.section {
+  padding: 4.5rem 0 1rem;
 }
-.sectionTitle {
-  font-size: clamp(2.2rem, 1rem + 5.4vw, 6.5rem);
-  margin: 24px 0 48px;
+.section + .section {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line-strong);
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+.section > h2 {
+  margin-bottom: 1.2rem;
 }
-/* Each panel fills its grid cell so paired cards share a height. */
-.cell {
-  display: flex;
-  min-width: 0;
-}
-.cell > article {
-  flex: 1;
+.section > p {
+  max-width: 66ch;
+  margin-bottom: 1.1rem;
+  color: var(--text-2);
 }
 
-.about {
-  padding: 112px 0 0;
-  scroll-margin-top: 24px;
-}
-.aboutGrid {
+.ways {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 70px;
-  align-items: start;
+  margin-top: 1.9rem;
+  overflow: hidden;
 }
-/* Grid items default to min-width:auto, so a wide child (the ledger table)
-   would stretch its track past the viewport. Let tracks shrink instead. */
-.aboutGrid > * {
-  min-width: 0;
+.ways li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.7rem 1.45rem;
 }
-
-/* The ledger needs more room than the copy beside it. */
-.sampleGrid {
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 56px;
+.ways li:nth-child(even) {
+  border-left: 1px solid var(--line);
 }
-.aboutGrid h3 {
-  font-size: clamp(2rem, 1.4rem + 2vw, 3.1rem);
-  line-height: 1.05;
-  text-transform: none;
-  margin-bottom: 20px;
+.ways li:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
 }
-.aboutGrid p {
+.ways h3 {
+  margin-bottom: 0.6rem;
+}
+.ways .takes {
+  margin-top: auto;
+  padding-top: 0.9rem;
   color: var(--text-muted);
-  font-size: 1rem;
-  line-height: 1.8;
-  margin-bottom: 18px;
+  font: 400 0.85rem/1.5 var(--font-mono);
 }
 
-/* ------------------------------------------------- closing block */
-
-.contactSection {
-  padding-top: 112px;
-  scroll-margin-top: 24px;
+.steps {
+  max-width: 66ch;
+  margin: 1.5rem 0 1.8rem;
+  counter-reset: step;
 }
-.contact {
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line-strong);
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font: 400 0.85rem/1.95 var(--font-mono);
+  color: var(--text-2);
+}
+.steps b {
+  font-weight: 600;
+}
+
+.waitlist {
+  margin-top: 1.9rem;
+  padding: 2rem 2.1rem;
+}
+
+.faq {
+  margin-top: 1.7rem;
+  padding: 0.5rem 1.1rem;
+}
+.faq li + li {
+  border-top: 1px solid var(--line);
+}
+.faq summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 56px;
-  border: 1px solid var(--line);
-  padding: 55px;
+  gap: 1rem;
+  margin: 0.25rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-inner);
+  font-weight: 500;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 0.5s var(--ease-out);
 }
-.contactCopy {
-  max-width: 520px;
+.faq summary::-webkit-details-marker {
+  display: none;
 }
-.deepMeta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.faq summary:hover {
+  background: var(--hover);
 }
-.contact h2 {
-  font-size: clamp(2.2rem, 1.2rem + 4vw, 5rem);
-  margin: 22px 0;
+.faq summary:focus-visible {
+  outline-offset: -2px;
 }
-.contactCopy > p:not(.deepMeta) {
-  color: var(--deep-muted);
-  font-size: 1rem;
-}
-
-.deepLink {
-  display: inline-block;
-  margin-top: 22px;
-  color: var(--deep-ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.steps {
-  display: grid;
-  gap: 22px;
-  max-width: 460px;
-  counter-reset: step;
-}
-.steps > li {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  counter-increment: step;
-}
-.steps > li::before {
-  content: counter(step, decimal-leading-zero);
-  grid-row: span 2;
-  color: var(--deep-cta);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.5rem;
-}
-.steps strong {
-  font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-}
-.steps span {
-  color: var(--deep-muted);
-  line-height: 1.6;
+.answer {
+  max-width: 66ch;
+  padding: 0.1rem 1rem 1.3rem;
+  color: var(--text-2);
 }
 
-/* ---------------------------------------------------------------- mobile */
-
-@media (max-width: 960px) {
-  .aboutGrid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .contact {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 36px 28px;
-    gap: 36px;
-  }
+.footer {
+  margin-top: 4.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+  color: var(--text-2);
+  font-style: italic;
 }
-@media (max-width: 760px) {
-  .heroBottom {
-    grid-template-columns: 1fr;
-  }
-  .intro {
-    max-width: 100%;
-    justify-self: start;
-  }
-  .work,
-  .about,
-  .contactSection {
-    padding-top: 72px;
-  }
-  .sectionTitle {
-    margin-bottom: 32px;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  .aboutGrid {
-    gap: 28px;
-  }
+.footer p + p {
+  margin-top: 0.4rem;
 }
 
-/* --------------------------------------------------------------- motion
-   Motion is feedback and a little theater on arrival, never a prerequisite
-   for seeing content. Everything is visible with no animation support; these
-   rules only add to it, and only with motion allowed. */
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes rise {
+/* The highlights ink in once, and again when another receipt is picked. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes ink {
     from {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+      background-size: 0 100%;
     }
   }
-  .name > span {
-    animation: rise 700ms var(--ease-out) both;
+  .leafText mark {
+    animation: ink 0.8s var(--ease-out) 0.35s backwards;
   }
-  .name > span:last-child {
-    animation-delay: 90ms;
-  }
+}
 
-
-  /* Scroll-driven reveal where the browser supports view timelines. Elsewhere
-     the content is simply there. */
-  @keyframes revealIn {
-    from {
-      opacity: 0.6;
-      transform: translateY(22px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+@media (max-width: 46rem) {
+  .main {
+    padding-inline: 1.1rem;
   }
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: revealIn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  .hero {
+    padding: 5.75rem 0 0.5rem;
+  }
+  .actions > * {
+    flex: 1 1 auto;
+  }
+  .case {
+    margin-top: 2.6rem;
+  }
+  .section {
+    padding-top: 3.5rem;
+  }
+  .ways {
+    grid-template-columns: 1fr;
+  }
+  .ways li {
+    padding: 1.25rem 1.2rem;
+  }
+  .ways li:nth-child(even) {
+    border-left: 0;
+  }
+  .ways li + li {
+    border-top: 1px solid var(--line);
+  }
+  .waitlist {
+    padding: 1.4rem 1.2rem;
+  }
+  .faq {
+    padding-inline: 0.4rem;
+  }
+  .faq summary,
+  .answer {
+    padding-inline: 0.8rem;
+  }
+}
+@media (max-width: 27rem) {
+  .pick > div {
+    width: 100%;
+  }
+  .pick label {
+    flex: 1 1 auto;
+  }
+  .pick span {
+    justify-content: center;
+    padding-inline: 0.6rem;
   }
 }

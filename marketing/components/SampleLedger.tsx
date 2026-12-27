@@ -1,35 +1,23 @@
-import { Money } from '../src/design/Money';
-import { CategoryPill } from '../src/design/CategoryPill';
-import { ConfidenceIndicator } from '../src/design/ConfidenceIndicator';
+import { formatCents } from '../src/lib/ledger/money.ts';
+import { formatDate } from '../src/lib/ledger/summary.ts';
+import { AlertIcon } from '../src/product/icons';
+import { SAMPLE_RECEIPTS } from './sample.ts';
 import styles from './SampleLedger.module.css';
 
-// Illustrative rows only. Categories and line numbers are real Schedule C
-// lines from the seeded `categories` table; the merchants and amounts are
-// made up, and the panel says so.
-const ROWS = [
-  { date: 'Mar 3', merchant: 'Adobe Creative Cloud', category: 'Office Expense', line: '18', cents: 5999, review: false },
-  { date: 'Mar 5', merchant: 'Uber', category: 'Car & Truck Expenses', line: '9', cents: 2340, review: false },
-  { date: 'Mar 8', merchant: 'Delta Air Lines', category: 'Travel', line: '24A', cents: 41260, review: false },
-  { date: 'Mar 12', merchant: 'Blue Bottle Coffee', category: 'Meals', line: '24B', cents: 1875, review: true },
-  { date: 'Mar 14', merchant: 'Staples', category: 'Supplies', line: '22', cents: 8612, review: false },
-];
-
 export function SampleLedger() {
-  const total = ROWS.reduce((sum, r) => sum + r.cents, 0);
+  const total = SAMPLE_RECEIPTS.reduce((sum, r) => sum + r.cents, 0);
 
   return (
-    <figure className={styles.figure}>
-      <div className={styles.head}>
-        <span className={styles.headLabel}>March 2026</span>
-        <span className={styles.headLabel}>Sample data</span>
-      </div>
+    <figure className={`ts-panel ts-rv ${styles.figure}`}>
       <table className={styles.table}>
-        <caption className={styles.caption}>Receipts read and filed, sample data for March 2026</caption>
+        <caption>
+          March 2026 <span>Sample data</span>
+        </caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
             <th scope="col">Merchant</th>
-            <th scope="col" className={styles.catCol}>
+            <th scope="col" className={styles.category}>
               Schedule C line
             </th>
             <th scope="col" className={styles.amount}>
@@ -38,26 +26,25 @@ export function SampleLedger() {
           </tr>
         </thead>
         <tbody>
-          {ROWS.map((r) => (
+          {SAMPLE_RECEIPTS.map((r) => (
             <tr key={r.merchant}>
-              <td className={styles.date}>{r.date}</td>
+              <td className={styles.date}>{formatDate(r.date, { year: false })}</td>
               <td>
                 <span className={styles.merchant}>{r.merchant}</span>
-                <span className={styles.inlineCat}>
-                  {r.category} · Line {r.line}
+                <span className={styles.inlineCategory}>
+                  {r.category.name}, line {r.category.line}
                 </span>
                 {r.review && (
-                  <span className={styles.review}>
-                    <ConfidenceIndicator confidence={0.42} />
+                  <span className={`ts-chip ${styles.review}`} data-tone="warn">
+                    <AlertIcon size={14} />
+                    Needs review
                   </span>
                 )}
               </td>
-              <td className={styles.catCol}>
-                <CategoryPill name={r.category} scheduleCLine={r.line} />
+              <td className={styles.category}>
+                {r.category.name} <span className={styles.line}>{r.category.line}</span>
               </td>
-              <td className={styles.amount}>
-                <Money cents={r.cents} />
-              </td>
+              <td className={styles.amount}>{formatCents(r.cents)}</td>
             </tr>
           ))}
         </tbody>
@@ -66,10 +53,8 @@ export function SampleLedger() {
             <th scope="row" colSpan={2}>
               Captured this month
             </th>
-            <td className={styles.catCol} />
-            <td className={styles.amount}>
-              <Money cents={total} size="lg" />
-            </td>
+            <td className={styles.category} />
+            <td className={styles.amount}>{formatCents(total)}</td>
           </tr>
         </tfoot>
       </table>

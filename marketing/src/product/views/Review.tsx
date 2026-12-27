@@ -230,7 +230,7 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
         </div>
 
         <form
-          className={styles.form}
+          className={`ts-panel ${styles.form}`}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -354,7 +354,6 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
 
           <div className={styles.field} data-disabled={!isBusiness || undefined}>
             <label htmlFor="f-category">Category</label>
-            <div className={styles.selectWrap}>
               <select
                 id="f-category"
                 className="ts-input ts-select"
@@ -374,7 +373,6 @@ function ReviewForm({ receipt, sorted }: { receipt: Receipt; sorted: Receipt[] }
                   </option>
                 ))}
               </select>
-            </div>
             {errors.category && <FieldError id="e-category">{errors.category}</FieldError>}
             {isBusiness && cat && (
               <p className={styles.helper} id="h-category">

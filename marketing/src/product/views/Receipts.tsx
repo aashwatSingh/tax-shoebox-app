@@ -76,9 +76,7 @@ export function ReceiptsView() {
 
   const head = (
     <PageHead
-      index="02"
-      label="Receipts"
-      title={<>Every receipt<em>.</em></>}
+      title="Every receipt"
       actions={
         <LinkButton href="/app/capture" variant="primary" icon={<PlusIcon size={18} />}>
           Add receipts
@@ -111,6 +109,7 @@ export function ReceiptsView() {
           <SearchIcon size={18} />
           <span className="sr-only">Search receipts</span>
           <input
+            className="ts-input"
             ref={search}
             type="search"
             placeholder="Search vendor, notes, amount"
@@ -130,7 +129,7 @@ export function ReceiptsView() {
             onChange={(v) => setFilter({ status: v as ReceiptFilter['status'] })}
           />
           <select
-            className={styles.select}
+            className="ts-input ts-select"
             aria-label="Category"
             value={filter.categoryId}
             onChange={(e) => setFilter({ categoryId: e.target.value })}
@@ -144,7 +143,7 @@ export function ReceiptsView() {
             ))}
           </select>
           <select
-            className={styles.select}
+            className="ts-input ts-select"
             aria-label="Year"
             value={String(filter.year)}
             onChange={(e) => setFilter({ year: e.target.value === 'all' ? 'all' : Number(e.target.value) })}
@@ -174,7 +173,7 @@ export function ReceiptsView() {
       </p>
 
       {list.length === 0 ? (
-        <div className={styles.empty}>
+        <div className={`ts-panel ${styles.empty}`}>
           {ledger.receipts.length === 0 ? (
             <>
               <h2>No receipts yet.</h2>
@@ -191,61 +190,63 @@ export function ReceiptsView() {
           )}
         </div>
       ) : (
-        <table className={styles.table} role="table">
-          <caption className="sr-only">Receipts, newest first, grouped by month</caption>
-          <thead role="rowgroup">
-            <tr role="row">
-              <th role="columnheader" scope="col">Date</th>
-              <th role="columnheader" scope="col">Vendor</th>
-              <th role="columnheader" scope="col">Category</th>
-              <th role="columnheader" scope="col">Status</th>
-              <th role="columnheader" scope="col" className={styles.num}>
-                Amount
-              </th>
-            </tr>
-          </thead>
-          {groups.map((g) => (
-            <tbody key={g.key} role="rowgroup" className={styles.group}>
-              <tr role="row" className={styles.monthRow}>
-                <th role="rowheader" scope="rowgroup" colSpan={4}>
-                  {g.label}
+        <div className={`ts-panel ${styles.sheet}`}>
+          <table className={styles.table} role="table">
+            <caption className="sr-only">Receipts, newest first, grouped by month</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Date</th>
+                <th role="columnheader" scope="col">Vendor</th>
+                <th role="columnheader" scope="col">Category</th>
+                <th role="columnheader" scope="col">Status</th>
+                <th role="columnheader" scope="col" className={styles.num}>
+                  Amount
                 </th>
-                <td role="cell" className={styles.num}>
-                  {g.totalCents > 0 ? formatCents(g.totalCents) : ''}
-                </td>
               </tr>
-              {g.receipts.map((r) => (
-                <tr
-                  key={r.id}
-                  role="row"
-                  className={styles.row}
-                  data-personal={!r.isBusiness || undefined}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('a')) return;
-                    router.push(receiptHref(r.id));
-                  }}
-                >
-                  <td role="cell" className={styles.date}>
-                    {formatDate(r.date, { year: false })}
-                  </td>
-                  <td role="cell" className={styles.vendor}>
-                    <Link href={receiptHref(r.id)}>{r.vendor || <em>Untitled receipt</em>}</Link>
-                    {r.notes && <span className={styles.notes}>{r.notes}</span>}
-                  </td>
-                  <td role="cell" className={styles.category}>
-                    <CategoryLabel receipt={r} />
-                  </td>
-                  <td role="cell" className={styles.status}>
-                    <StatusBadge receipt={r} />
-                  </td>
-                  <td role="cell" className={`${styles.num} ${styles.amount}`}>
-                    {r.totalCents === null ? <span className={styles.missing}>No amount</span> : formatCents(r.totalCents)}
+            </thead>
+            {groups.map((g) => (
+              <tbody key={g.key} role="rowgroup" className={styles.group}>
+                <tr role="row" className={styles.monthRow}>
+                  <th role="rowheader" scope="rowgroup" colSpan={4}>
+                    {g.label}
+                  </th>
+                  <td role="cell" className={styles.num}>
+                    {g.totalCents > 0 ? formatCents(g.totalCents) : ''}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          ))}
-        </table>
+                {g.receipts.map((r) => (
+                  <tr
+                    key={r.id}
+                    role="row"
+                    className={styles.row}
+                    data-personal={!r.isBusiness || undefined}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('a')) return;
+                      router.push(receiptHref(r.id));
+                    }}
+                  >
+                    <td role="cell" className={styles.date}>
+                      {formatDate(r.date, { year: false })}
+                    </td>
+                    <td role="cell" className={styles.vendor}>
+                      <Link href={receiptHref(r.id)}>{r.vendor || <em>Untitled receipt</em>}</Link>
+                      {r.notes && <span className={styles.notes}>{r.notes}</span>}
+                    </td>
+                    <td role="cell" className={styles.category}>
+                      <CategoryLabel receipt={r} />
+                    </td>
+                    <td role="cell" className={styles.status}>
+                      <StatusBadge receipt={r} />
+                    </td>
+                    <td role="cell" className={`${styles.num} ${styles.amount}`}>
+                      {r.totalCents === null ? <span className={styles.missing}>No amount</span> : formatCents(r.totalCents)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
       )}
     </>
   );

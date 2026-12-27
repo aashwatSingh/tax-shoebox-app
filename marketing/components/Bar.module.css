@@ -1,0 +1,119 @@
+.bar {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-sticky);
+  max-width: calc(100% - 1.5rem);
+  transition: opacity 0.6s var(--ease-out), translate 0.6s var(--ease-out), visibility 0s linear 0s;
+}
+.bar[data-hidden] {
+  opacity: 0;
+  translate: -50% -0.9rem;
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease-out), translate 0.45s var(--ease-out), visibility 0s linear 0.45s;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.wordmark {
+  margin-right: 0.55rem;
+  padding: 0.5rem 0;
+  font: italic 500 1.15rem/1 var(--font-serif);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0 0.8rem;
+  border-radius: var(--r-pill);
+  font: 400 1rem/1 var(--font-serif);
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.5s var(--ease-out), background-color 0.5s var(--ease-out);
+}
+/* Marks the current page or section: half pink, half violet, like the water. */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.2rem;
+  width: 12px;
+  height: 3px;
+  margin-left: -6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--pink) 50%, var(--violet) 50%);
+  opacity: 0;
+  scale: 0.4 1;
+  transition: opacity 0.5s var(--ease-out), scale 0.5s var(--ease-out);
+}
+.link:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.link[aria-current] {
+  color: var(--text);
+}
+.link[aria-current]::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.count {
+  min-width: 1.35rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: var(--r-pill);
+  background: var(--pink);
+  color: var(--on-pink);
+  font: 500 0.75rem/1 var(--font-mono);
+  text-align: center;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.35rem;
+}
+
+/* Phones: the section links go; the wordmark, theme switch and demo stay. */
+@media (max-width: 47.99rem) {
+  .bar {
+    top: max(0.65rem, env(safe-area-inset-top));
+  }
+  .link {
+    display: none;
+  }
+  .wordmark {
+    margin-right: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-hidden] {
+    translate: -50% 0;
+  }
+}
+@media print {
+  .bar {
+    display: none;
+  }
+}

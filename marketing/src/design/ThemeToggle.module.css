@@ -1,38 +1,44 @@
 .toggle {
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--r-pill);
   background: transparent;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--text-muted);
   cursor: pointer;
-  flex-shrink: 0;
+  transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
+}
+/* A 44px target around a 38px button. */
+.toggle::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
 }
 .toggle:hover {
-  border-color: var(--accent);
+  background: var(--hover);
+  color: var(--text);
 }
 
 .icon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  transition: rotate var(--duration-deliberate) var(--ease-out);
+}
+.toggle:hover .icon {
+  rotate: 20deg;
 }
 
-/* Default (light): offer "Dark". Declared after .icon so it wins on source
+/* Default (light): offer "dark". Declared after .icon so it wins on source
    order; the dark rules below win on specificity. */
 .toLight {
   display: none;
 }
 
-/* Dark, chosen explicitly or by the system with no saved choice: offer "Light". */
+/* Dark, chosen explicitly or by the system with no saved choice: offer "light". */
 :global(:root[data-theme='dark']) .toDark {
   display: none;
 }
@@ -45,51 +51,5 @@
   }
   :global(:root:not([data-theme='light'])) .toLight {
     display: inline-flex;
-  }
-}
-
-@media (max-width: 30rem) {
-  .label {
-    display: none !important;
-  }
-  .toggle {
-    padding: 0;
-  }
-}
-
-/* Icon only: the phone top bar. */
-.compact .label {
-  display: none !important;
-}
-.compact {
-  padding: 0;
-}
-
-/* On the black sidebar. */
-.deep {
-  background: transparent;
-  color: var(--deep-ink);
-  border-color: var(--deep-line);
-}
-.deep:hover {
-  border-color: var(--deep-cta);
-}
-.deep:focus-visible {
-  outline-color: var(--deep-cta);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .toggle {
-    transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease,
-      transform 200ms var(--ease-out);
-  }
-  .icon {
-    transition: transform 400ms var(--ease-out);
-  }
-  .toggle:hover .icon {
-    transform: rotate(20deg);
-  }
-  .toggle:active {
-    transform: scale(0.95);
   }
 }

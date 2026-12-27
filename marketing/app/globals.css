@@ -1,30 +1,33 @@
 /* =========================================================================
    Tax Shoebox — design tokens + primitive styles.
 
-   The Obsidian look: black dominates, type is oversized Archivo Expanded,
-   labels are JetBrains Mono file paths, corners are square and lines are
-   hairlines. Violet is light and chart fill, never small text. Pink is the
-   signal: focus, links, what is active or waiting. Light is the daylight
-   counterpart, black ink on bone. Every text and background pair here meets
-   WCAG AA contrast.
+   One look shared with Amended and LineCheck: Newsreader for everything a
+   person reads, Plex Mono for figures and form lines, pills for controls,
+   softly rounded panels, and one centered column floating on water you can
+   stir (components/startWater.ts). The colors are Shoebox's own: black, bone,
+   violet and pink, in a dark and a light theme.
 
-   Token names are roles, not colors, so a re-theme only swaps values:
-   --wash is the big panel color, --deep is the closing/navigation surface,
-   --deep-cta is the button that sits on it.
+   Two colors carry meaning, on the water and on the page. Pink is what has
+   come in or is waiting on you, and what is active. Violet is what has been
+   filed, and the data. Every text and background pair here meets WCAG AA.
 
    This file is the single source of truth. src/design/ primitives and the
    CSS modules reference these tokens and nothing else.
    ========================================================================= */
 
 :root {
-  /* Surfaces */
+  /* Surfaces. --panel and --bar let the water through a little. */
   --bg: #ededed;
   --bg-sunk: #e2e2e4;
   --surface: #f7f7f7;
   --surface-raised: #ffffff;
+  --panel: rgb(247 247 247 / 0.92);
+  --bar: rgb(247 247 247 / 0.86);
+  --hover: rgb(5 5 5 / 0.05);
 
   /* Ink */
   --text: #050505;
+  --text-2: #333338; /* prose that sits straight on the water */
   --text-muted: #505056;
   --text-faint: #5c5c63; /* labels and metadata; still ≥4.5:1 */
 
@@ -39,23 +42,13 @@
   --accent-hover: #98004c;
   --accent-wash: #e2d2f6;
   --on-accent: #ffffff;
+  --sheen: rgb(255 0 128 / 0.22);
 
-  /* Violet panels keep their color in both themes. */
-  --wash: #240046;
-  --wash-ink: #ededed;
-
-  /* Obsidian: the deep surface, black in both themes, with a pink button. */
-  --deep: #050505;
-  --deep-ink: #ededed;
-  --deep-muted: #a6a6a6;
-  --deep-line: rgb(237 237 237 / 0.16);
-  --deep-cta: #ff0080;
-  --deep-cta-hover: #ff4da6;
-  --deep-cta-ink: #050505;
-
-  /* Light, for glows, tiles and glitch slices only. */
-  --volt: #8b00ff;
-  --signal: #ff0080;
+  /* The two leaves, the same in both themes. */
+  --pink: #ff0080;
+  --on-pink: #050505;
+  --violet: #8b00ff;
+  --on-violet: #ffffff;
 
   /* Charts: one data color (≥3:1 on --surface) and a track behind it. */
   --chart: #7600d9;
@@ -72,14 +65,11 @@
   --negative: #ba1226;
   --on-negative: #ffffff;
 
-  --scrim: rgb(0 0 0 / 0.72);
+  --scrim: rgb(0 0 0 / 0.6);
 
-  /* Type. Archivo carries everything; its expanded black cut is the display
-     face. Mono is for labels, metadata and controls, never money. The serif
-     is for one line of prose per screen. */
-  --font-sans: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  /* Type */
+  --font-serif: var(--font-newsreader), 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-mono: var(--font-plex), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Space — 4px base */
   --s-1: 4px;
@@ -93,16 +83,17 @@
   --s-9: 96px;
   --s-10: 128px;
 
-  /* Corners are square and surfaces are flat. Only floating layers (menu,
-     toast, dialog) cast a shadow. */
-  --shadow-2: 0 24px 64px rgb(0 0 0 / 0.28);
-  --field-grain: 0.05;
+  /* Shape. Only floating layers (toast, dialog, tooltip) cast a shadow. */
+  --r-panel: 16px;
+  --r-inner: 10px;
+  --r-pill: 999px;
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.22);
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-micro: 120ms;
-  --duration-standard: 240ms;
-  --duration-deliberate: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 150ms;
+  --duration-standard: 400ms;
+  --duration-deliberate: 600ms;
 
   /* z-index scale */
   --z-dropdown: 100;
@@ -112,28 +103,30 @@
   --z-toast: 500;
   --z-tooltip: 600;
 
-  --page: 90rem;
-
   color-scheme: light;
+  interpolate-size: allow-keywords;
 }
 
-/* .ts-night keeps a block on the dark tokens whatever the page theme is. */
-:root[data-theme='dark'],
-.ts-night {
+:root[data-theme='dark'] {
   --bg: #050505;
   --bg-sunk: #0c0c0e;
   --surface: #0c0c0e;
   --surface-raised: #141417;
+  --panel: rgb(12 12 14 / 0.88);
+  --bar: rgb(12 12 14 / 0.78);
+  --hover: rgb(237 237 237 / 0.07);
   --text: #ededed;
+  --text-2: #d2d2d6;
   --text-muted: #b4b4b9;
   --text-faint: #96969c;
-  --line: #262629;
+  --line: #2e2e33;
   --line-strong: #4a4a50;
   --line-input: #6e6e75;
   --accent: #ff0080;
   --accent-hover: #ff4da6;
   --accent-wash: #240046;
   --on-accent: #050505;
+  --sheen: rgb(255 0 128 / 0.34);
   --chart: #8b00ff;
   --chart-track: #1c1c20;
   --positive: #3ddc97;
@@ -142,9 +135,8 @@
   --warn-text: #ffb800;
   --negative: #ff5c6c;
   --on-negative: #1c0205;
-  --scrim: rgb(0 0 0 / 0.8);
-  --shadow-2: 0 24px 64px rgb(0 0 0 / 0.6);
-  --field-grain: 0.055;
+  --scrim: rgb(0 0 0 / 0.72);
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -155,16 +147,21 @@
     --bg-sunk: #0c0c0e;
     --surface: #0c0c0e;
     --surface-raised: #141417;
+    --panel: rgb(12 12 14 / 0.88);
+    --bar: rgb(12 12 14 / 0.78);
+    --hover: rgb(237 237 237 / 0.07);
     --text: #ededed;
+    --text-2: #d2d2d6;
     --text-muted: #b4b4b9;
     --text-faint: #96969c;
-    --line: #262629;
+    --line: #2e2e33;
     --line-strong: #4a4a50;
     --line-input: #6e6e75;
     --accent: #ff0080;
     --accent-hover: #ff4da6;
     --accent-wash: #240046;
     --on-accent: #050505;
+    --sheen: rgb(255 0 128 / 0.34);
     --chart: #8b00ff;
     --chart-track: #1c1c20;
     --positive: #3ddc97;
@@ -173,9 +170,8 @@
     --warn-text: #ffb800;
     --negative: #ff5c6c;
     --on-negative: #1c0205;
-    --scrim: rgb(0 0 0 / 0.8);
-    --shadow-2: 0 24px 64px rgb(0 0 0 / 0.6);
-    --field-grain: 0.055;
+    --scrim: rgb(0 0 0 / 0.72);
+    --shadow-2: 0 12px 32px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
 }
@@ -187,7 +183,9 @@
     --bg: #ffffff;
     --bg-sunk: #ffffff;
     --surface: #ffffff;
+    --panel: #ffffff;
     --text: #050505;
+    --text-2: #050505;
     --text-muted: #3f3f45;
     --text-faint: #505056;
     --line: #d0d0d4;
@@ -196,50 +194,6 @@
     --warn: #7d4c00;
     --warn-text: #7d4c00;
     color-scheme: light;
-  }
-}
-
-.ts-night {
-  color: var(--text);
-}
-
-/* Obsidian with a violet light in the corner. */
-.ts-deep {
-  background-color: var(--deep);
-  background-image: radial-gradient(46% 120% at 88% 0%, rgb(139 0 255 / 0.42), transparent 72%),
-    radial-gradient(30% 80% at 100% 100%, rgb(255 0 128 / 0.14), transparent 70%);
-  color: var(--deep-ink);
-}
-
-/* A violet tile: scanlines over a bloom, the site's "locked file" cover. */
-.ts-tile {
-  background-color: var(--surface);
-  background-image: repeating-linear-gradient(0deg, rgb(237 237 237 / 0.035) 0 1px, transparent 1px 4px),
-    radial-gradient(120% 90% at 20% 100%, rgb(139 0 255 / 0.55), transparent 62%),
-    radial-gradient(60% 60% at 95% 5%, rgb(255 0 128 / 0.16), transparent 70%);
-  color: var(--text);
-}
-
-/* The still picture behind the smoke canvas (components/SmokeBackdrop.tsx):
-   what shows without WebGL or with reduced motion. */
-.ts-bloom {
-  background: radial-gradient(42% 58% at 76% 24%, rgb(139 0 255 / 0.5), transparent 72%),
-    radial-gradient(60% 70% at 52% 42%, rgb(36 0 70 / 0.95), transparent 78%),
-    radial-gradient(26% 34% at 96% 62%, rgb(255 0 128 / 0.16), transparent 72%), #050505;
-}
-
-/* Film grain over the whole page. Static, so it costs one paint. */
-.ts-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 700;
-  pointer-events: none;
-  opacity: var(--field-grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@media print {
-  .ts-grain {
-    display: none;
   }
 }
 
@@ -253,183 +207,76 @@
   padding: 0;
 }
 
+/* The still background: what shows without WebGL, and until the water fades in. */
 html {
-  background-color: var(--bg);
+  background: radial-gradient(50% 60% at 0% 10%, rgb(255 0 128 / 0.13), transparent 70%) fixed,
+    radial-gradient(50% 60% at 100% 10%, rgb(139 0 255 / 0.17), transparent 70%) fixed, var(--bg);
+  scroll-padding-top: 5.5rem;
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
 
 body {
-  font-family: var(--font-sans);
+  font: 400 1.0625rem/1.6 var(--font-serif);
   color: var(--text);
-  background-color: var(--bg);
-  font-size: 1rem;
-  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  body,
-  header,
-  footer {
-    transition: background-color 240ms ease, color 240ms ease;
-  }
-}
-
-h1,
-h2,
-h3,
-h4,
-.ts-display {
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.035em;
-  line-height: 0.94;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-h3,
-h4 {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-/* Figures: the display cut, without forcing case. */
-.ts-figure {
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The one italic line per screen. */
-.ts-editorial {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-
-/* File-path label on a hairline: 01 // /WAYS-IN */
-.ts-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.ts-path {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  color: var(--text-faint);
-}
-.ts-path b {
-  font-weight: 400;
-  color: var(--accent);
-}
-
-/* Large display type on black only: the mid-tones are too dark elsewhere. */
-.ts-chrome {
-  background-image: linear-gradient(178deg, #fff 0%, #d9d9d9 22%, #8e8e8e 46%, #4a4a4e 50%, #b8b8b8 58%, #fff 78%, #9a9a9a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Tight tracking makes the box narrower than the last glyph; widen it. */
-  padding-right: 0.06em;
-  margin-right: -0.06em;
-}
-
-/* Glitch: pink and violet slices when the element, or a .ts-glitch-host
-   around it, is hovered or focused. Never loops. */
-.ts-glitch {
-  position: relative;
-  display: inline-block;
-}
-.ts-glitch::before,
-.ts-glitch::after {
-  content: attr(data-text);
-  content: attr(data-text) / '';
-  position: absolute;
+.ts-water {
+  position: fixed;
   inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   opacity: 0;
 }
-.ts-glitch::before {
-  color: var(--signal);
-}
-.ts-glitch::after {
-  color: var(--volt);
-}
-.ts-glitch-host:hover .ts-glitch::before,
-.ts-glitch-host:focus-visible .ts-glitch::before {
-  opacity: 0.9;
-  animation: ts-slice-a 0.6s steps(2) 1 both;
-}
-.ts-glitch-host:hover .ts-glitch::after,
-.ts-glitch-host:focus-visible .ts-glitch::after {
-  opacity: 0.9;
-  animation: ts-slice-b 0.6s steps(2) 1 both;
-}
-@keyframes ts-slice-a {
-  0% { clip-path: inset(12% 0 70% 0); transform: translate(-0.06em, 0); }
-  20% { clip-path: inset(62% 0 14% 0); transform: translate(0.05em, 0); }
-  40% { clip-path: inset(30% 0 48% 0); transform: translate(-0.08em, 0); }
-  60% { clip-path: inset(80% 0 4% 0); transform: translate(0.03em, 0); }
-  80% { clip-path: inset(44% 0 40% 0); transform: translate(-0.02em, 0); }
-  100% { clip-path: inset(100% 0 0 0); transform: none; }
-}
-@keyframes ts-slice-b {
-  0% { clip-path: inset(70% 0 10% 0); transform: translate(0.06em, 0); }
-  20% { clip-path: inset(8% 0 76% 0); transform: translate(-0.05em, 0); }
-  40% { clip-path: inset(52% 0 30% 0); transform: translate(0.07em, 0); }
-  60% { clip-path: inset(20% 0 66% 0); transform: translate(-0.03em, 0); }
-  80% { clip-path: inset(36% 0 52% 0); transform: translate(0.02em, 0); }
-  100% { clip-path: inset(100% 0 0 0); transform: none; }
+.ts-water[data-live='true'] {
+  opacity: 1;
 }
 
-/* The live/waiting marker: a small pink square. */
-.ts-pulse {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  flex: none;
-  background: var(--signal);
+h1 {
+  font: 300 clamp(3rem, 9vw, 5rem) / 1 var(--font-serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ts-pulse {
-    animation: ts-pulse 1.6s ease-in-out infinite;
-  }
+h2 {
+  font: 400 clamp(1.9rem, 3.6vw, 2.6rem) / 1.1 var(--font-serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
-@keyframes ts-pulse {
-  50% { opacity: 0.25; }
+h3 {
+  font: italic 400 1.35rem/1.25 var(--font-serif);
+  text-wrap: balance;
 }
-
 p {
   text-wrap: pretty;
 }
-
 ul,
 ol {
   list-style: none;
 }
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
 
 a {
   color: inherit;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.2em;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color var(--duration-standard) var(--ease-out),
+    color var(--duration-standard) var(--ease-out);
 }
 a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 code,
@@ -437,12 +284,6 @@ pre,
 kbd {
   font-family: var(--font-mono);
   font-size: 0.88em;
-}
-
-input[type='checkbox'] {
-  accent-color: var(--accent);
-  width: 16px;
-  height: 16px;
 }
 
 ::selection {
@@ -457,8 +298,126 @@ input[type='checkbox'] {
   outline-offset: 3px;
 }
 
-.tabular-nums {
+/* Figures and form lines. */
+.ts-num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* The italic line above a title. */
+.ts-byline {
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--text-2);
+}
+
+/* A softly rounded sheet on the water. */
+.ts-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--panel);
+}
+
+/* Two leaves side by side: pink for what came in, violet for what was filed.
+   A leaf on its own takes the full width. */
+.ts-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+.ts-leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1.7rem 1.9rem 2rem;
+}
+.ts-leaf:only-child {
+  grid-column: 1 / -1;
+}
+.ts-leaf-in {
+  background: var(--pink);
+  color: var(--on-pink);
+}
+.ts-leaf-filed {
+  background: var(--violet);
+  color: var(--on-violet);
+}
+.ts-leaf h2 {
+  font: italic 400 1.45rem/1.25 var(--font-serif);
+  letter-spacing: 0;
+}
+.ts-leaf :focus-visible {
+  outline-color: currentColor;
+}
+.ts-leaf ::selection {
+  background: #050505;
+  color: #ffffff;
+}
+@media (max-width: 46rem) {
+  .ts-spread {
+    grid-template-columns: 1fr;
+  }
+  .ts-leaf {
+    padding: 1.35rem 1.3rem 1.5rem;
+  }
+}
+
+/* A small mono tag. */
+/* The words set the chip's baseline, so it lines up with the text beside it. */
+.ts-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  padding: 0.42em 0.8em;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+  color: var(--text-muted);
+  font: 500 0.8rem/1.1 var(--font-mono);
+  white-space: nowrap;
+}
+.ts-chip svg {
+  flex: none;
+  align-self: center;
+}
+.ts-chip[data-tone='warn'] {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn-text);
+}
+.ts-chip[data-tone='ok'] {
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--positive);
+}
+
+/* The chevron on anything that unfolds. */
+.ts-chev {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  rotate: 45deg;
+  translate: 0 -0.15rem;
+}
+details[open] > summary .ts-chev {
+  rotate: 225deg;
+  translate: 0 0.15rem;
+}
+
+.ts-skip {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: var(--z-tooltip);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+}
+.ts-skip:focus {
+  top: 1rem;
 }
 
 /* Present for screen readers, invisible on screen. */
@@ -474,95 +433,93 @@ input[type='checkbox'] {
   border: 0;
 }
 
-.wrap {
-  width: 100%;
-  max-width: var(--page);
-  margin-inline: auto;
-  padding-inline: 6.1%;
-}
-@media (max-width: 40rem) {
-  .wrap {
-    padding-inline: 6%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 /* =========================================================================
    src/design/ primitives — the interactive states inline styles can't
    express (hover, focus, press, animation).
    ========================================================================= */
 
 /* ---- Button ----
-   Bracketed mono labels. Primary is ink-filled and turns pink on hover;
-   the others invert. One primary per view. */
+   Pills. A soft light follows the pointer (components/Water.tsx sets --mx
+   and --my) and the edge warms to pink. One primary per view. */
 .ts-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s-2);
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.6em 1.4em;
   border: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  border-radius: var(--r-pill);
+  font: 500 1.03rem/1.1 var(--font-serif);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--duration-standard) ease, color var(--duration-standard) ease,
-    border-color var(--duration-standard) ease, opacity var(--duration-micro) var(--ease-out);
+  transition: background-color var(--duration-standard) var(--ease-out),
+    border-color var(--duration-standard) var(--ease-out), color var(--duration-standard) var(--ease-out),
+    scale var(--duration-standard) var(--ease-out);
 }
-/* Decorative, and silent: without the alt text a screen reader would say
-   "left bracket, Export, right bracket". */
-.ts-btn:not(.ts-btn-plain, [data-size='sm'])::before {
-  content: '[';
-  content: '[' / '';
-  opacity: 0.55;
-  transition: transform 350ms var(--ease-out);
-}
-.ts-btn:not(.ts-btn-plain, [data-size='sm'])::after {
-  content: ']';
-  content: ']' / '';
-  opacity: 0.55;
-  transition: transform 350ms var(--ease-out);
+.ts-btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(8rem circle at var(--mx, 50%) var(--my, 50%), var(--sheen), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--duration-deliberate) var(--ease-out);
 }
 .ts-btn:hover:not(:disabled)::before {
-  transform: translateX(-0.25em);
+  opacity: 1;
 }
-.ts-btn:hover:not(:disabled)::after {
-  transform: translateX(0.25em);
+.ts-btn:active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: var(--duration-micro);
 }
 .ts-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+.ts-btn svg {
+  flex: none;
+}
+.ts-btn[data-size='sm'] {
+  min-height: 38px;
+  padding: 0.45em 1.05em;
+  font-size: 0.97rem;
+}
+.ts-btn[data-size='lg'] {
+  min-height: 56px;
+  font-size: 1.12rem;
+}
+.ts-arrow {
+  display: inline-block;
+  transition: translate var(--duration-deliberate) var(--ease-out);
+}
+.ts-btn:hover .ts-arrow {
+  translate: 0.18em 0;
+}
 
 .ts-btn-primary {
   background: var(--text);
+  border-color: var(--text);
   color: var(--bg);
 }
 .ts-btn-primary:hover:not(:disabled) {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--on-accent);
 }
 
 .ts-btn-secondary {
-  background: transparent;
-  color: var(--text);
+  background: var(--surface);
   border-color: var(--line-input);
+  color: var(--text);
 }
 .ts-btn-secondary:hover:not(:disabled) {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  border-color: var(--accent);
 }
 
 .ts-btn-plain {
@@ -570,7 +527,7 @@ input[type='checkbox'] {
   color: var(--text);
 }
 .ts-btn-plain:hover:not(:disabled) {
-  background: var(--bg-sunk);
+  background: var(--hover);
 }
 
 .ts-btn-destructive {
@@ -583,16 +540,18 @@ input[type='checkbox'] {
   color: var(--on-negative);
 }
 
-/* Pink, for the one action on an obsidian block. */
-.ts-btn-deep {
-  background: var(--deep-cta);
-  color: var(--deep-cta-ink);
+/* On a pink or violet leaf. */
+.ts-btn-leaf {
+  --sheen: rgb(255 255 255 / 0.24);
+  background: #050505;
+  border-color: #050505;
+  color: #ffffff;
 }
-.ts-btn-deep:hover:not(:disabled) {
-  background: var(--deep-ink);
-}
-.ts-btn-deep:focus-visible {
-  outline-color: var(--deep-ink);
+.ts-btn-leaf-quiet {
+  --sheen: rgb(255 255 255 / 0.24);
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
 }
 
 .ts-spinner {
@@ -604,6 +563,12 @@ input[type='checkbox'] {
   opacity: 0.85;
   animation: ts-spin 0.6s linear infinite;
 }
+@keyframes ts-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ---- Skeleton ---- */
 @keyframes ts-skeleton-shimmer {
   0% {
@@ -614,26 +579,22 @@ input[type='checkbox'] {
   }
 }
 .ts-skeleton {
-  background: linear-gradient(90deg, var(--bg-sunk) 25%, var(--surface) 50%, var(--bg-sunk) 75%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--bg-sunk) 25%, var(--line) 50%, var(--bg-sunk) 75%);
   background-size: 200% 100%;
   animation: ts-skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes ts-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* ---- Field / Select ---- */
 .ts-input {
   width: 100%;
-  height: 44px;
-  padding: 0 var(--s-4);
+  min-height: 46px;
+  padding: 0.4rem 1.15rem;
   background: var(--surface);
   border: 1px solid var(--line-input);
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  border-radius: var(--r-pill);
+  font-size: 1.05rem;
+  line-height: 1.3;
   color: var(--text);
   outline: none;
   transition: border-color var(--duration-micro) var(--ease-out),
@@ -641,11 +602,13 @@ input[type='checkbox'] {
 }
 .ts-input::placeholder {
   color: var(--text-muted);
+  opacity: 1;
 }
 .ts-input:hover {
   border-color: var(--text-muted);
 }
 .ts-input:focus-visible {
+  outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
@@ -658,7 +621,11 @@ input[type='checkbox'] {
 }
 .ts-select {
   appearance: none;
-  padding-right: var(--s-8);
+  padding-right: 2.5rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2388888e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 1.1rem center;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -667,9 +634,9 @@ input[type='checkbox'] {
   display: inline-flex;
   align-items: center;
   gap: var(--s-3);
+  min-height: 44px;
   cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--text);
 }
 .ts-toggle input {
@@ -679,29 +646,33 @@ input[type='checkbox'] {
   height: 1px;
 }
 .ts-toggle-track {
-  width: 40px;
-  height: 24px;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--r-pill);
   background: var(--bg-sunk);
   border: 1px solid var(--line-input);
   position: relative;
-  transition: background-color var(--duration-standard) ease, border-color var(--duration-standard) ease;
+  transition: background-color var(--duration-standard) var(--ease-out),
+    border-color var(--duration-standard) var(--ease-out);
   flex-shrink: 0;
 }
 .ts-toggle-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 18px;
   height: 18px;
+  border-radius: 50%;
   background: var(--text-muted);
-  transition: transform var(--duration-standard) var(--ease-out), background-color var(--duration-standard) ease;
+  transition: transform var(--duration-standard) var(--ease-out),
+    background-color var(--duration-standard) var(--ease-out);
 }
 .ts-toggle input:checked + .ts-toggle-track {
   background: var(--accent);
   border-color: var(--accent);
 }
 .ts-toggle input:checked + .ts-toggle-track .ts-toggle-thumb {
-  transform: translateX(16px);
+  transform: translateX(18px);
   background: var(--on-accent);
 }
 .ts-toggle input:focus-visible + .ts-toggle-track {
@@ -712,41 +683,43 @@ input[type='checkbox'] {
 /* ---- SegmentedControl ---- */
 .ts-segmented {
   display: inline-flex;
+  padding: 0.25rem;
   border: 1px solid var(--line-input);
+  border-radius: var(--r-pill);
+  background: var(--surface);
 }
 .ts-segment {
-  border: none;
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--r-pill);
   background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0 var(--s-4);
-  min-height: 42px;
+  color: var(--text);
+  font: 500 1rem/1 var(--font-serif);
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--duration-micro) var(--ease-out), color var(--duration-micro) var(--ease-out);
+  transition: background-color var(--duration-standard) var(--ease-out),
+    color var(--duration-standard) var(--ease-out);
 }
 .ts-segment:hover:not(.ts-segment-active) {
-  color: var(--text);
+  background: var(--hover);
 }
 .ts-segment-active {
   background: var(--text);
   color: var(--bg);
 }
 
-/* ---- Dialog / Sheet ---- */
+/* ---- Dialog ---- */
 @keyframes ts-dialog-in {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(12px);
   }
 }
 .ts-dialog-panel {
+  border-radius: var(--r-panel);
+  background: var(--surface);
   box-shadow: var(--shadow-2);
   animation: ts-dialog-in var(--duration-standard) var(--ease-out);
 }
@@ -757,21 +730,18 @@ input[type='checkbox'] {
     opacity: 0;
     transform: translateY(8px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 .ts-toast {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
+  min-height: 48px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 24px;
   background: var(--text);
   color: var(--bg);
-  padding: var(--s-3) var(--s-4);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
+  line-height: 1.35;
   box-shadow: var(--shadow-2);
   animation: ts-toast-in var(--duration-standard) var(--ease-out);
 }
@@ -789,29 +759,80 @@ input[type='checkbox'] {
   color: inherit;
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 0.2em;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-/* ---- CategoryPill / filter chip: a 1px outline and a mono label. ---- */
-.ts-pill {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  white-space: nowrap;
+/* =========================================================================
+   Motion. Everything is simply there without it; these rules only add.
+   ========================================================================= */
+
+@keyframes ts-hero-in {
+  from {
+    opacity: 0;
+    translate: 0 1.2rem;
+  }
 }
-button.ts-pill {
-  transition: border-color var(--duration-standard) ease, background-color var(--duration-standard) ease;
+@keyframes ts-rise {
+  from {
+    opacity: 0.35;
+    translate: 0 0.85rem;
+  }
 }
-button.ts-pill:hover {
-  border-color: var(--accent);
-  background: var(--surface);
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .ts-water {
+    transition: opacity 1.8s var(--ease-out);
+  }
+  .ts-chev {
+    transition: rotate var(--duration-deliberate) var(--ease-out), translate var(--duration-deliberate) var(--ease-out);
+  }
+  .ts-hero {
+    animation: ts-hero-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* Pieces rise into place as they scroll in, where the browser can tie that to scrolling. */
+  @supports (animation-timeline: view()) {
+    .ts-rv {
+      animation: ts-rise var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 8rem;
+    }
+  }
+  /* Unfolding: the content opens and fades in; closing reverses it. */
+  @supports selector(::details-content) {
+    details::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow-y: clip;
+      transition: block-size 0.55s var(--ease-out), opacity 0.5s var(--ease-out),
+        content-visibility 0.55s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html {
+    background: #ffffff;
+  }
+  .ts-water {
+    display: none;
+  }
 }

@@ -1,4 +1,4 @@
-import styles from './FAQ.module.css';
+import styles from '../app/page.module.css';
 
 /**
  * Native <details>: keyboard and screen-reader behavior for free, closed
@@ -7,14 +7,14 @@ import styles from './FAQ.module.css';
  */
 export function FAQ({ q, a }: { q: string; a: string }) {
   return (
-    <details className={styles.item}>
-      <summary className={styles.trigger}>
-        <span>{q}</span>
-        <span className={styles.plus} aria-hidden="true">
-          +
-        </span>
-      </summary>
-      <p className={styles.answer}>{a}</p>
-    </details>
+    <li>
+      <details>
+        <summary>
+          <span>{q}</span>
+          <span className="ts-chev" aria-hidden="true" />
+        </summary>
+        <p className={styles.answer}>{a}</p>
+      </details>
+    </li>
   );
 }

@@ -8,7 +8,7 @@ import { useLedger } from '../../lib/demo/store.ts';
 import { formatDate } from '../../lib/ledger/summary.ts';
 import type { Receipt } from '../../lib/ledger/types.ts';
 import { Kbd, PageHead, SectionHead } from '../bits';
-import { ArrowRightIcon, CameraIcon, ClipboardIcon, FileIcon, MailIcon, UploadIcon } from '../icons';
+import { CameraIcon, ClipboardIcon, FileIcon, MailIcon, UploadIcon } from '../icons';
 import { useIngest } from '../useIngest';
 import ui from '../ui.module.css';
 import { receiptHref } from '../links';
@@ -47,9 +47,7 @@ export function CaptureView() {
   return (
     <>
       <PageHead
-        index="03"
-        label="Add receipts"
-        title={<>Into the box<em>.</em></>}
+        title="Into the box"
         lede="However a receipt shows up, it lands in the same place. Add as many as you like at once."
       />
 
@@ -79,6 +77,7 @@ export function CaptureView() {
       <button
         type="button"
         className={`ts-btn ts-btn-primary ${styles.cameraCta}`}
+        data-size="lg"
         onClick={() => camera.current?.click()}
         disabled={busy}
       >
@@ -120,12 +119,20 @@ export function CaptureView() {
         </p>
       </div>
 
-      <div className={styles.ways}>
+      <div className={`ts-panel ${styles.ways}`}>
         <div className={styles.way}>
           <ClipboardIcon />
           <h2>Paste</h2>
           <p>
-            Copy a screenshot, then press <Kbd>Ctrl</Kbd> <Kbd>V</Kbd> (or <Kbd>⌘</Kbd> <Kbd>V</Kbd>) on any screen in the app.
+            Copy a screenshot, then press{' '}
+            <span className={styles.keys}>
+              <Kbd>Ctrl</Kbd> <Kbd>V</Kbd>
+            </span>{' '}
+            or{' '}
+            <span className={styles.keys}>
+              <Kbd>⌘</Kbd> <Kbd>V</Kbd>
+            </span>{' '}
+            on any screen in the app.
           </p>
         </div>
         <div className={styles.way}>
@@ -137,21 +144,25 @@ export function CaptureView() {
           <MailIcon />
           <h2>Forward</h2>
           <p>
-            Each account gets its own address, like <span className={styles.address}>u-7f3k2q@inbound.taxshoebox.com</span>.
+            Each account gets its own address, like{' '}
+            <span className={styles.address}>
+              <span>u-7f3k2q@</span>
+              <wbr />
+              <span>inbound.taxshoebox.com</span>
+            </span>
+            .
             Forwarding starts working once accounts are live; the demo can&apos;t receive email.
           </p>
         </div>
       </div>
 
       {waiting.length > 0 && (
-        <section className={styles.waiting}>
+        <section className={`ts-panel ${ui.card}`}>
           <SectionHead
             title="Waiting for details"
             note={`${waiting.length} ${waiting.length === 1 ? 'upload' : 'uploads'}`}
             action={
-              <Link href="/app/receipts?status=needs_review" className={styles.more}>
-                All waiting <ArrowRightIcon size={16} />
-              </Link>
+              <Link href="/app/receipts?status=needs_review">All waiting</Link>
             }
           />
           <ul className={styles.thumbs}>
@@ -168,16 +179,10 @@ export function CaptureView() {
         </section>
       )}
 
-      <section className={`${ui.closing} ts-deep ${styles.closing}`}>
-        <div>
-          <p className={ui.closingMeta}>Good to know</p>
-          <h2>Every number keeps its receipt.</h2>
-          <p>
-            The image stays attached to the amount, date and category you confirm, so you can always show where a
-            number came from.
-          </p>
-        </div>
-      </section>
+      <p className={styles.note}>
+        Every number keeps its receipt. The image stays attached to the amount, date and category you confirm, so you
+        can always show where a number came from.
+      </p>
     </>
   );
 }

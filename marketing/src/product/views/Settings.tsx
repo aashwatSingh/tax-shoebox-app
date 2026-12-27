@@ -45,9 +45,9 @@ export function SettingsView() {
 
   return (
     <>
-      <PageHead index="05" label="Settings" title={<>Settings<em>.</em></>} />
+      <PageHead title="Settings" />
 
-      <div className={styles.list}>
+      <div className={`ts-panel ${styles.list}`}>
         <section className={styles.row}>
           <div className={styles.text}>
             <h2>Appearance</h2>
@@ -105,7 +105,7 @@ export function SettingsView() {
               </p>
             </div>
             <div className={styles.control}>
-              <Link href="/#waitlist" className={`ts-btn ts-btn-secondary ${styles.linkBtn}`}>
+              <Link href="/#waitlist" className="ts-btn ts-btn-secondary">
                 Join the waitlist
               </Link>
             </div>
