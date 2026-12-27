@@ -70,6 +70,33 @@ test('a dropped photo becomes a receipt to review', async ({ page }) => {
   await expect(page.getByRole('main').locator('img[src^="blob:"]').first()).toBeVisible();
 });
 
+test('when the browser has no room left, it says so instead of losing receipts', async ({ page }) => {
+  await page.goto('./app/capture/');
+  await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible();
+  await page.evaluate(() => {
+    let filler = 'x'.repeat(1 << 20);
+    for (let i = 0; filler; i++) {
+      try {
+        localStorage.setItem(`filler${i}`, filler);
+      } catch {
+        filler = filler.slice(0, filler.length >> 1);
+      }
+    }
+  });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'lunch.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByText(/couldn't add lunch\.png.*storage is full/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review' })).toHaveCount(0);
+
+  // An edit can't be refused, so the page warns that it won't last
+  await page.goto('./app/receipts/?status=needs_review');
+  await page.getByText('Blue Bottle Coffee').first().click();
+  await page.getByLabel('Notes').fill('n'.repeat(5000));
+  await page.getByRole('button', { name: 'Use it' }).click();
+  await page.getByRole('button', { name: /confirm/i }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Not saved' })).toBeVisible();
+});
+
 test('no page scrolls sideways', async ({ page }) => {
   for (const path of ['', 'app/', 'app/receipts/', 'app/capture/', 'app/export/', 'app/settings/']) {
     await page.goto(`./${path}`);

@@ -8,6 +8,7 @@
 //   1. RevenueCat dashboard -> Integrations -> Webhooks: point it at this
 //      function, with the header Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>.
 //   2. supabase secrets set REVENUECAT_WEBHOOK_AUTH=<a long random string>
+//   3. On a test project only: supabase secrets set REVENUECAT_ALLOW_SANDBOX=true
 // =========================================================================
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
@@ -27,6 +28,7 @@ Deno.serve(
     createRevenueCatHandler({
       admin,
       webhookAuth: Deno.env.get('REVENUECAT_WEBHOOK_AUTH') ?? '',
+      allowSandbox: Deno.env.get('REVENUECAT_ALLOW_SANDBOX') === 'true',
     }),
   ),
 );

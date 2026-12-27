@@ -28,6 +28,8 @@ import {
   formatShortDate,
   toLocalISODate,
 } from '@/lib/format';
+import { scanState } from '@/lib/ocr';
+import { isInDollars } from '@/lib/scheduleC';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
 /**
@@ -51,6 +53,15 @@ export default function ReceiptDetailScreen() {
   const [taxCents, setTaxCents] = useState<number | null>(null);
   const [txnDate, setTxnDate] = useState<string | null>(null);
   const [imageOpen, setImageOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  // A scan that never finishes sends no update, so check the clock while waiting.
+  const scan = receipt ? scanState(receipt, now) : 'idle';
+  useEffect(() => {
+    if (scan !== 'reading') return;
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, [scan]);
 
   // Hydrate the form from server state
   useEffect(() => {
@@ -77,6 +88,12 @@ export default function ReceiptDetailScreen() {
       if (notes !== (receipt.notes ?? '')) patch.notes = notes;
       if (totalCents !== receipt.total_cents) patch.total_cents = totalCents;
       if (taxCents !== receipt.tax_cents) patch.tax_cents = taxCents;
+      // The screen asks for dollars, so a new total is in dollars. The old tax
+      // is still in the other currency, so it can't stay next to it.
+      if (!isInDollars(receipt) && patch.total_cents != null) {
+        patch.currency = 'USD';
+        if (!('tax_cents' in patch)) patch.tax_cents = null;
+      }
       if (Object.keys(patch).length === 0) return;
       updateReceipt(receipt.id, patch).catch((e) =>
         console.warn('Save failed:', e),
@@ -107,9 +124,8 @@ export default function ReceiptDetailScreen() {
     );
   }
 
-  const isProcessing =
-    receipt.ocr_status === 'pending' || receipt.ocr_status === 'processing';
-  const isFailed = receipt.ocr_status === 'failed';
+  const isProcessing = scan === 'reading';
+  const isFailed = scan === 'needs_retry' || scan === 'needs_details';
 
   const handleDelete = () => {
     alert(
@@ -149,9 +165,10 @@ export default function ReceiptDetailScreen() {
   const handleRetry = async () => {
     try {
       await retryOcr(receipt.id);
-      refetch();
     } catch (e: any) {
       alert('Retry failed', e.message);
+    } finally {
+      refetch();
     }
   };
 
@@ -268,13 +285,17 @@ export default function ReceiptDetailScreen() {
             </Text>
             <Text style={[type.bodySmall, { color: colors.inkSoft }]}>
               {receipt.ocr_error ??
-                'You can fill the fields below manually, or retry the scan.'}
+                (scan === 'needs_retry'
+                  ? 'You can fill the fields below manually, or retry the scan.'
+                  : "There's no photo to read. Please fill in the fields below.")}
             </Text>
-            <Button
-              label="Retry scan"
-              variant="secondary"
-              onPress={handleRetry}
-            />
+            {scan === 'needs_retry' && (
+              <Button
+                label="Retry scan"
+                variant="secondary"
+                onPress={handleRetry}
+              />
+            )}
           </View>
         )}
 
@@ -332,6 +353,16 @@ export default function ReceiptDetailScreen() {
               }}
             />
           </View>
+
+          {/* Another currency: ask for the dollar amount */}
+          {!isInDollars(receipt) && receipt.total_cents != null && (
+            <Text style={[type.bodySmall, { color: colors.warning }]}>
+              This receipt is for{' '}
+              {formatMoney(receipt.total_cents, receipt.currency ?? 'USD')} (
+              {receipt.currency}), so it isn't in your totals yet. Enter the
+              total in US dollars to include it.
+            </Text>
+          )}
 
           {/* Money pair */}
           <View style={{ flexDirection: 'row', gap: spacing.md }}>

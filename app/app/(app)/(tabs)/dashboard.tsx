@@ -15,7 +15,7 @@ import { YearSelector } from '@/components/YearSelector';
 import { MonthlyChart } from '@/components/MonthlyChart';
 import { SummaryRow } from '@/components/SummaryRow';
 import { EmptyState } from '@/components/EmptyState';
-import { monthlyTotals, deductibilityNote } from '@/lib/scheduleC';
+import { monthlyTotals, deductibilityNote, foreignCurrencyNote } from '@/lib/scheduleC';
 import { formatMoney } from '@/lib/format';
 import { colors, radii, spacing, type } from '@/theme/colors';
 
@@ -29,6 +29,7 @@ export default function DashboardScreen() {
     !loading &&
     summary &&
     summary.totalDeductionsCents === 0 &&
+    summary.foreignCurrencyCount === 0 &&
     summary.grossIncomeCents === 0;
 
   return (
@@ -120,6 +121,16 @@ export default function DashboardScreen() {
               >
                 Income minus all deductible expenses for {year}.
               </Text>
+              {summary.foreignCurrencyCount > 0 && (
+                <Text
+                  style={[
+                    type.bodySmall,
+                    { color: colors.warning, marginTop: spacing.sm },
+                  ]}
+                >
+                  {foreignCurrencyNote(summary.foreignCurrencyCount)}
+                </Text>
+              )}
             </View>
 
             {/* Income / expense summary */}

@@ -86,6 +86,8 @@ export type ScheduleCSummary = {
   netProfitCents: number;
   /** Per-Schedule-C-line breakdown (only lines with activity) */
   lines: LineSubtotal[];
+  /** Business receipts left out of every total until someone enters their dollar amount. */
+  foreignCurrencyCount: number;
 };
 
 export type BusinessTrip = {
@@ -103,6 +105,15 @@ export type DashboardInput = {
 };
 
 /**
+ * Totals are in US dollars. A receipt in another currency can't be added to
+ * them: 5,000 yen is not $5,000. The app doesn't look up exchange rates, so it
+ * asks for the dollar amount instead.
+ */
+export function isInDollars(receipt: { currency: string | null }): boolean {
+  return (receipt.currency ?? 'USD').toUpperCase() === 'USD';
+}
+
+/**
  * Compute the full Schedule C summary for a tax year.
  *
  * Receipts are grouped by Schedule C line, deductibility rules are applied,
@@ -110,17 +121,22 @@ export type DashboardInput = {
  * the net is computed.
  *
  * Receipts where is_business=false are excluded entirely — they don't appear
- * on Schedule C.
+ * on Schedule C. Receipts in another currency are excluded and counted.
  */
 export function computeScheduleC(input: DashboardInput): ScheduleCSummary {
   const businessReceipts = input.receipts.filter((r) => r.is_business);
 
   const byLine = new Map<string, LineSubtotal>();
   let totalExpensesCents = 0;
+  let foreignCurrencyCount = 0;
 
   for (const r of businessReceipts) {
     const cents = r.total_cents ?? 0;
     if (cents === 0) continue;
+    if (!isInDollars(r)) {
+      foreignCurrencyCount += 1;
+      continue;
+    }
     totalExpensesCents += cents;
 
     const line = r.category_line ?? 'unc';
@@ -179,6 +195,7 @@ export function computeScheduleC(input: DashboardInput): ScheduleCSummary {
     vehicleDeductionCents,
     netProfitCents,
     lines,
+    foreignCurrencyCount,
   };
 }
 
@@ -192,7 +209,7 @@ export function monthlyTotals(
 ): number[] {
   const months = new Array(12).fill(0);
   for (const r of receipts) {
-    if (!r.is_business || r.total_cents == null) continue;
+    if (!r.is_business || r.total_cents == null || !isInDollars(r)) continue;
     const date = r.txn_date ? new Date(`${r.txn_date}T00:00:00`) : null;
     if (!date || Number.isNaN(date.getTime())) continue;
     if (date.getFullYear() !== year) continue;
@@ -213,6 +230,14 @@ export function mileageDeductionCents(trips: BusinessTrip[]): number {
 export function mileageRateOn(date: string): number {
   const rate = MILEAGE_RATES.find((r) => date >= r.from) ?? MILEAGE_RATES[MILEAGE_RATES.length - 1];
   return rate.centsPerMile;
+}
+
+/** Shown next to any total that leaves receipts out. Null when none are. */
+export function foreignCurrencyNote(count: number): string | null {
+  if (count === 0) return null;
+  return count === 1
+    ? '1 receipt in another currency is not included. Open it and enter the amount in US dollars.'
+    : `${count} receipts in other currencies are not included. Open each one and enter the amount in US dollars.`;
 }
 
 /**

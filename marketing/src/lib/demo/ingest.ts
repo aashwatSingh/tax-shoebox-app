@@ -2,7 +2,7 @@
 
 import { localDateString } from '../ledger/summary.ts';
 import type { Receipt, ReceiptSource } from '../ledger/types.ts';
-import { putImage, SAFE_TYPES } from './images.ts';
+import { deleteImages, putImage, SAFE_TYPES } from './images.ts';
 import { addReceipts } from './store.ts';
 
 // Turns files from a drop, paste, file picker or camera into receipts. In
@@ -16,6 +16,7 @@ export const MAX_BYTES = 20 * 1024 * 1024;
 export const ACCEPT =
   'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif,application/pdf';
 const MAX_EDGE = 2400;
+const NO_ROOM = "this browser's storage is full or blocked";
 
 export type Rejected = { name: string; reason: string };
 
@@ -83,7 +84,7 @@ export async function ingestFiles(files: File[], source: ReceiptSource): Promise
     try {
       await putImage(imageId, blob);
     } catch {
-      rejected.push({ name, reason: "this browser's storage is full or blocked" });
+      rejected.push({ name, reason: NO_ROOM });
       continue;
     }
     const stamp = new Date().toISOString();
@@ -109,6 +110,9 @@ export async function ingestFiles(files: File[], source: ReceiptSource): Promise
     });
   }
 
-  addReceipts(added);
+  if (!addReceipts(added)) {
+    await deleteImages(added.map((r) => r.image!.id)).catch(() => {});
+    return { added: [], rejected: [...added.map((r) => ({ name: r.image!.name, reason: NO_ROOM })), ...rejected] };
+  }
   return { added, rejected };
 }

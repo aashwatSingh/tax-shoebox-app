@@ -66,6 +66,12 @@ function Shell({ children }: { children: ReactNode }) {
       </Bar>
 
       <main id="app-main" className={styles.main} tabIndex={-1}>
+        {ledger?.unsaved && (
+          <p className={`ts-panel ${styles.unsaved}`} role="alert">
+            <strong>Not saved.</strong> This browser&apos;s storage is full or blocked, so your latest changes will be lost when
+            you close this page. Delete some receipts to make room.
+          </p>
+        )}
         <p className={`ts-byline ${styles.byline}`}>
           Demo mode, <Link href="/app/settings#demo">saved in this browser only</Link>
         </p>

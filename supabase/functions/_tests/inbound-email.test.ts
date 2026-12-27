@@ -127,3 +127,20 @@ test('mail to an unknown or switched-off address is dropped without a retry', as
   }
   assert.equal(db.tables.receipts.length, 0);
 });
+
+test("when OCR can't be started, the receipt is marked failed so the app offers a retry", async () => {
+  for (const mode of ['error', 'throw'] as const) {
+    const { db, send } = setup();
+    db.invokeMode = mode;
+    const { result: res } = await captureErrors(() => send({ ...AMAZON, Attachments: [file()] }));
+    assert.equal(res.status, 200);
+    assert.equal(db.tables.receipts[0].ocr_status, 'failed');
+    assert.match(db.tables.receipts[0].ocr_error, /Try again/);
+  }
+});
+
+test('the currency is saved with the total', async () => {
+  const { db, send } = setup();
+  await send({ ...AMAZON, TextBody: 'Order Total: 42.00 EUR' });
+  assert.deepEqual([db.tables.receipts[0].total_cents, db.tables.receipts[0].currency], [4200, 'EUR']);
+});

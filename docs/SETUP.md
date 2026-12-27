@@ -36,7 +36,8 @@ supabase functions deploy inbound-email revenuecat-webhook
   `Authorization: Bearer <POSTMARK_WEBHOOK_AUTH>`. Then tell the database your domain:
   `alter database postgres set app.inbound_email_domain = 'inbound.<your-domain>';`
 - **RevenueCat:** add a webhook to `https://<ref>.functions.supabase.co/revenuecat-webhook`
-  with `Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>`.
+  with `Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>`. Sandbox purchases are ignored. On a
+  test project, turn them on with `supabase secrets set REVENUECAT_ALLOW_SANDBOX=true`.
 
 ## 3. Website
 

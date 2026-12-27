@@ -9,6 +9,14 @@
   outline: none;
 }
 
+.unsaved {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.2rem;
+}
+.unsaved strong {
+  color: var(--negative);
+}
+
 .byline {
   margin-bottom: 0.9rem;
 }

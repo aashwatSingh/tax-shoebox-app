@@ -11,9 +11,11 @@
 //   1. Caller must be the receipt's owner or an internal service-role call.
 //   2. A receipt already OCR'd ('done') is not re-run unless its owner
 //      passes { force: true }. Internal callers cannot force.
-//   3. Per-owner daily OCR cap (fails closed).
-//   4. The 'processing' state is claimed atomically, so two concurrent
-//      invocations can't both pay for OCR on the same receipt.
+//   3. The 'processing' state is claimed atomically, so two concurrent
+//      invocations can't both pay for OCR on the same receipt. A claim whose
+//      worker died is up for grabs again after STALE_CLAIM_MS.
+//   4. Per-owner daily OCR cap (fails closed). After the claim, so repeated
+//      taps on one receipt count once. A refused receipt is released again.
 // Upstream and database errors are logged server-side; clients only ever
 // see a generic message.
 // =========================================================================
@@ -26,9 +28,11 @@ import {
   isUuid,
 } from '../_shared/auth.ts';
 import { consumeDailyQuota } from '../_shared/quota.ts';
+import { calendarDate } from '../_shared/emailParsers.ts';
 import {
   type ParsedReceipt,
   normalizeVendor,
+  OCR_FAILED_MESSAGE,
   parseMoneyToCents,
 } from '../_shared/types.ts';
 
@@ -38,9 +42,13 @@ import {
 const MINDEE_ENDPOINT =
   'https://api.mindee.net/v1/products/mindee/expense_receipts/v5/predict';
 
-// Stored on receipts.ocr_error (visible to the owner) and returned to callers.
-export const OCR_FAILED_MESSAGE =
-  "We couldn't read this receipt. Try again, or enter the details manually.";
+export { OCR_FAILED_MESSAGE };
+export const OCR_LIMIT_MESSAGE =
+  'You have reached the daily scan limit. Try again tomorrow, or enter the details manually.';
+
+// Longer than a run can take: OCR is cut off after 30 seconds. The app waits
+// a little longer than this before it offers a retry (app/src/lib/ocr.ts).
+export const STALE_CLAIM_MS = 5 * 60_000;
 
 export type ProcessReceiptDeps = {
   // deno-lint-ignore no-explicit-any
@@ -50,6 +58,7 @@ export type ProcessReceiptDeps = {
   ocrDailyLimit: number;
   fetch?: typeof fetch;
   mindeeTimeoutMs?: number;
+  now?: () => number;
   /**
    * Keeps background work alive after the response is sent. Defaults to
    * Supabase's EdgeRuntime.waitUntil when it exists; without it the
@@ -68,6 +77,7 @@ function edgeRuntimeWaitUntil(): ((promise: Promise<unknown>) => void) | null {
 export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
   const { admin } = deps;
   const doFetch = deps.fetch ?? fetch;
+  const now = deps.now ?? Date.now;
   const mindeeTimeoutMs = deps.mindeeTimeoutMs ?? 30_000;
   const waitUntil = deps.waitUntil === undefined ? edgeRuntimeWaitUntil() : deps.waitUntil;
 
@@ -123,34 +133,32 @@ export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
 
     // 2. Re-run guard. `force` only counts when the owner sends it.
     const forced = body?.force === true && caller.kind === 'user';
+    // Every write to the row moves updated_at (trigger in migration 0001).
+    const staleBefore = new Date(now() - STALE_CLAIM_MS).toISOString();
+    if (receipt.ocr_status === 'processing' && !(Date.parse(receipt.updated_at) < Date.parse(staleBefore))) {
+      return errorResponse('Receipt is already being processed', 409);
+    }
     if (!forced) {
       if (receipt.ocr_status === 'done') {
         return jsonResponse({ ok: true, receipt_id: receiptId, skipped: 'already_processed' });
-      }
-      if (receipt.ocr_status === 'processing') {
-        return errorResponse('Receipt is already being processed', 409);
       }
       if (receipt.ocr_status === 'manual') {
         return errorResponse('Receipt was entered manually; send force to run OCR', 409);
       }
     }
 
-    // 3. Daily OCR cap, charged to the receipt's owner
-    const quota = await consumeDailyQuota(admin, receipt.user_id, 'ocr', deps.ocrDailyLimit);
-    if (quota === 'error') {
-      return errorResponse('Receipt processing is temporarily unavailable', 503);
-    }
-    if (quota === 'limited') {
-      return errorResponse('Daily receipt processing limit reached. Try again tomorrow.', 429);
-    }
-
-    // 4. Claim the receipt. Without force, only a pending/failed receipt can
-    //    move to 'processing', so a concurrent duplicate call gets 0 rows.
+    // 3. Claim the receipt. The update only matches the status we just read,
+    //    so of several calls at once, one gets the row and the rest get none.
     let claim = admin
       .from('receipts')
       .update({ ocr_status: 'processing', ocr_error: null })
       .eq('id', receiptId);
-    if (!forced) {
+    const rerun = receipt.ocr_status === 'done' || receipt.ocr_status === 'manual';
+    if (receipt.ocr_status === 'processing') {
+      claim = claim.eq('ocr_status', 'processing').lt('updated_at', staleBefore);
+    } else if (rerun) {
+      claim = claim.eq('ocr_status', receipt.ocr_status);
+    } else {
       claim = claim.or('ocr_status.is.null,ocr_status.in.(pending,failed)');
     }
     const { data: claimed, error: claimErr } = await claim.select('id');
@@ -160,6 +168,25 @@ export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
     }
     if (!claimed || claimed.length === 0) {
       return errorResponse('Receipt is already being processed', 409);
+    }
+
+    // 4. Daily OCR cap, charged to the receipt's owner. When it says no, a
+    //    receipt that was already filled in goes back to how it was, and a new
+    //    one is marked failed so the app shows why and offers a retry.
+    const quota = await consumeDailyQuota(admin, receipt.user_id, 'ocr', deps.ocrDailyLimit);
+    if (quota !== 'allowed') {
+      const { error: releaseErr } = await admin
+        .from('receipts')
+        .update(
+          rerun
+            ? { ocr_status: receipt.ocr_status, ocr_error: receipt.ocr_error ?? null }
+            : { ocr_status: 'failed', ocr_error: quota === 'limited' ? OCR_LIMIT_MESSAGE : OCR_FAILED_MESSAGE },
+        )
+        .eq('id', receiptId);
+      if (releaseErr) console.error('[process-receipt] release failed', { receiptId, releaseErr });
+      return quota === 'limited'
+        ? errorResponse('Daily receipt processing limit reached. Try again tomorrow.', 429)
+        : errorResponse('Receipt processing is temporarily unavailable', 503);
     }
 
     // 5. Download the image bytes (Mindee's URL fetcher sometimes hits
@@ -200,12 +227,13 @@ export function createProcessReceiptHandler(deps: ProcessReceiptDeps) {
       updates.vendor = parsed.vendor;
       updates.vendor_normalized = normalizeVendor(parsed.vendor);
     }
-    if (current.total_cents == null && parsed.totalCents != null) updates.total_cents = parsed.totalCents;
+    if (current.total_cents == null && parsed.totalCents != null) {
+      updates.total_cents = parsed.totalCents;
+      // The currency belongs to this total, not to one the user typed.
+      if (parsed.currency) updates.currency = parsed.currency.toUpperCase();
+    }
     if (current.tax_cents == null && parsed.taxCents != null) updates.tax_cents = parsed.taxCents;
     if (!current.txn_date && parsed.txnDate) updates.txn_date = parsed.txnDate;
-    if (parsed.currency) {
-      updates.currency = parsed.currency;
-    }
 
     const { error: updateErr } = await admin
       .from('receipts')
@@ -332,8 +360,9 @@ async function runMindee(
       : null,
   );
 
-  const txnDate: string | null =
-    pred?.date?.value ?? null;
+  // Null for a date that doesn't exist, like February 30. The database would
+  // refuse it, and the rest of a paid scan with it.
+  const txnDate = calendarDate(String(pred?.date?.value ?? ''));
 
   const currency: string | null =
     pred?.locale?.currency ?? null;

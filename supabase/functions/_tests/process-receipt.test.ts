@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
   createProcessReceiptHandler,
   OCR_FAILED_MESSAGE,
+  OCR_LIMIT_MESSAGE,
+  STALE_CLAIM_MS,
 } from '../process-receipt/handler.ts';
 import {
   captureErrors,
@@ -228,13 +230,86 @@ test('failed receipts can be retried without force', async () => {
   assert.equal(db.receipt(RECEIPT).ocr_status, 'done');
 });
 
-test('daily OCR cap: 429 once reached, Mindee not called, receipt untouched', async () => {
+test('daily OCR cap: 429 once reached, Mindee not called, receipt marked failed so it can be retried', async () => {
   const { db, handler, mindee } = setup({ limit: 1 });
   db.quotaUsage[`${ALICE}:ocr`] = 1;
   const res = await handler(post({ receipt_id: RECEIPT }, 'alice-jwt'));
   assert.equal(res.status, 429);
   assert.equal(mindee.calls.length, 0);
-  assert.equal(db.receipt(RECEIPT).ocr_status, 'pending');
+  assert.equal(db.receipt(RECEIPT).ocr_status, 'failed');
+  assert.equal(db.receipt(RECEIPT).ocr_error, OCR_LIMIT_MESSAGE);
+});
+
+test('a forced re-run over the cap leaves a finished receipt finished', async () => {
+  for (const status of ['done', 'manual']) {
+    const { db, handler, mindee } = setup({ status, limit: 0 });
+    assert.equal((await handler(post({ receipt_id: RECEIPT, force: true }, 'alice-jwt'))).status, 429);
+    assert.equal(mindee.calls.length, 0);
+    assert.equal(db.receipt(RECEIPT).ocr_status, status);
+  }
+});
+
+for (const force of [false, true]) {
+  test(`60 calls at once${force ? ', all forced' : ''}: one paid scan, one counted against the cap`, async () => {
+    const { db, mindee } = setup({ status: force ? 'done' : 'pending' });
+    // Hold every call after it has read the receipt, so all of them race for the claim
+    let waiting = 0;
+    let open = () => {};
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    const from = db.from.bind(db);
+    db.from = (table: string) => {
+      const query = from(table);
+      const maybeSingle = query.maybeSingle.bind(query);
+      query.maybeSingle = () => {
+        const run = maybeSingle();
+        if (waiting >= 60) return run;
+        if (++waiting === 60) open();
+        const loaded = Promise.resolve(run);
+        return { then: (ok: any, no: any) => loaded.then(async (r) => (await gate, r)).then(ok, no) } as any;
+      };
+      return query;
+    };
+    const handler = makeHandler(db, mindee.fetch);
+    const codes = await Promise.all(
+      Array.from({ length: 60 }, async () => (await handler(post({ receipt_id: RECEIPT, force }, 'alice-jwt'))).status),
+    );
+    assert.equal(codes.filter((c) => c === 200).length, 1);
+    assert.equal(codes.filter((c) => c === 409).length, 59);
+    assert.equal(mindee.calls.length, 1);
+    assert.equal(db.quotaUsage[`${ALICE}:ocr`], 1);
+  });
+}
+
+test('a scan whose worker died can be started again, but not while it may still be running', async () => {
+  const { db, handler, mindee } = setup({ status: 'processing' });
+  db.receipt(RECEIPT).updated_at = new Date(Date.now() - STALE_CLAIM_MS + 5_000).toISOString();
+  assert.equal((await handler(post({ receipt_id: RECEIPT, force: true }, 'alice-jwt'))).status, 409);
+  db.receipt(RECEIPT).updated_at = new Date(Date.now() - STALE_CLAIM_MS - 5_000).toISOString();
+  assert.equal((await handler(post({ receipt_id: RECEIPT }, 'alice-jwt'))).status, 200);
+  assert.equal(mindee.calls.length, 1);
+  assert.equal(db.receipt(RECEIPT).ocr_status, 'done');
+});
+
+const prediction = (p: object) => stubFetch(() => Response.json({ document: { inference: { prediction: p } } }));
+
+test("a date that doesn't exist is dropped, and the rest of the scan is kept", async () => {
+  const { db } = setup();
+  const mindee = prediction({ supplier_name: { value: 'Shell' }, total_amount: { value: 20 }, date: { value: '2026-02-30' } });
+  assert.equal((await makeHandler(db, mindee.fetch)(post({ receipt_id: RECEIPT }, 'alice-jwt'))).status, 200);
+  const r = db.receipt(RECEIPT);
+  assert.deepEqual([r.vendor, r.total_cents, r.txn_date], ['Shell', 2000, null]);
+});
+
+test('the scanned currency goes with the scanned total, never with one the user typed', async () => {
+  const yen = prediction({ total_amount: { value: 5000 }, locale: { currency: 'JPY' } });
+  const scanned = setup().db;
+  await makeHandler(scanned, yen.fetch)(post({ receipt_id: RECEIPT }, 'alice-jwt'));
+  assert.equal(scanned.receipt(RECEIPT).currency, 'JPY');
+
+  const typed = setup().db;
+  Object.assign(typed.receipt(RECEIPT), { total_cents: 3325, currency: 'USD' });
+  await makeHandler(typed, yen.fetch)(post({ receipt_id: RECEIPT }, 'alice-jwt'));
+  assert.deepEqual([typed.receipt(RECEIPT).total_cents, typed.receipt(RECEIPT).currency], [3325, 'USD']);
 });
 
 test('quota check failing closes the door (503) instead of calling Mindee', async () => {
@@ -243,6 +318,7 @@ test('quota check failing closes the door (503) instead of calling Mindee', asyn
   const { result: res } = await captureErrors(() => handler(post({ receipt_id: RECEIPT }, 'alice-jwt')));
   assert.equal(res.status, 503);
   assert.equal(mindee.calls.length, 0);
+  assert.equal(db.receipt(RECEIPT).ocr_status, 'failed');
 });
 
 test('Mindee error body is logged server-side, never returned or stored', async () => {

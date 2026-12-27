@@ -10,7 +10,7 @@ test('Amazon: grand total and tax, not the subtotal or "total before tax"', () =
     from: 'Amazon.com <auto-confirm@amazon.com>',
     textBody: 'Item(s) Subtotal: $40.00\nTotal before tax: $40.00\nEstimated tax to be collected: $3.20\nGrand Total: $43.20',
   });
-  assert.deepEqual(r, { vendor: 'Amazon', totalCents: 4320, taxCents: 320, txnDate: '2026-03-12', source: 'amazon' });
+  assert.deepEqual(r, { vendor: 'Amazon', totalCents: 4320, taxCents: 320, currency: 'USD', txnDate: '2026-03-12', source: 'amazon' });
 });
 
 test('Uber ride: the total, even when the subtotal comes first and the footer sells Uber Eats', () => {
@@ -118,4 +118,96 @@ test('calendarDate keeps the date where it was written', () => {
   assert.equal(calendarDate('2026-12-31T23:59:00Z'), '2026-12-31');
   assert.equal(calendarDate('Feb 30, 2026'), null);
   assert.equal(calendarDate(''), null);
+});
+
+const amounts = (textBody: string, over: Partial<EmailInput> = {}) => {
+  const r = parse({ from: 'Acme <orders@acme.com>', textBody, ...over });
+  return [r.totalCents, r.taxCents, r.currency];
+};
+
+test('a tax rate is not the tax, and a price before tax is not the tax either', () => {
+  assert.deepEqual(amounts('Sales Tax 8.25%: $3.47\nTotal $45.53'), [4553, 347, 'USD']);
+  assert.deepEqual(amounts('Tax (8.25%) $3.47\nTotal $45.53'), [4553, 347, 'USD']);
+  assert.deepEqual(amounts('Tax: 8.25%\nTotal: $45.53'), [4553, null, 'USD']);
+  for (const before of ['Pre-tax: $40.00', 'Price excl. tax $40.00', 'Price without tax $40.00', 'Before tax: $40.00']) {
+    assert.deepEqual(amounts(`${before}\nTax: $3.30\nTotal: $43.30`), [4330, 330, 'USD'], before);
+  }
+  assert.deepEqual(amounts('Total incl. tax: $43.30'), [null, null, null]);
+});
+
+test('only the real total counts', () => {
+  assert.equal(amounts('Items total: $40.00\nShipping: $5.00\nTotal: $45.00')[0], 4500);
+  assert.equal(amounts('Total savings: $5.00\nThanks for shopping. Total: $43.30')[0], 4330);
+  assert.equal(amounts('Estimated order total: $40.00')[0], null);
+  assert.equal(amounts('Total (USD): $43.30')[0], 4330);
+  assert.equal(amounts('Total - $43.30')[0], 4330);
+  assert.equal(amounts('Total $43.30\nCard charged\nTotal $43.30')[0], 4330);
+});
+
+test('two different totals under one label: no guess', () => {
+  assert.equal(amounts('Order Total: $12.00\nOrder Total: $30.00\nTotal: $12.00')[0], null);
+});
+
+test('a refund is not an expense', () => {
+  assert.equal(amounts('Refund Total: $42.00')[0], null);
+  assert.equal(amounts('Total -$42.00')[0], null);
+  assert.equal(amounts('Total: -$42.00')[0], null);
+  assert.equal(amounts('Total: $42.00', { subject: 'Your refund from Acme' })[0], null);
+  assert.equal(amounts('Total: $42.00\nSee our refund policy.')[0], 4200);
+});
+
+test('a header row above a row of amounts is not misread', () => {
+  const cells = (tag: string, list: string[]) => `<tr>${list.map((c) => `<${tag}>${c}</${tag}>`).join('')}</tr>`;
+  const row = ['$40.00', '$3.30', '$43.30'];
+  assert.deepEqual(amounts('Subtotal Tax Total\n$40.00 $3.30 $43.30'), [null, null, null]);
+  assert.deepEqual(
+    amounts('', { htmlBody: `<table>${cells('th', ['Subtotal', 'Tax', 'Total'])}${cells('td', row)}</table>` }),
+    [null, null, null],
+  );
+  // The usual layout, one label and amount per row
+  assert.deepEqual(
+    amounts('', { htmlBody: `<table>${cells('td', ['Tax', '$3.30'])}${cells('td', ['Total', '$43.30'])}</table>` }),
+    [4330, 330, 'USD'],
+  );
+});
+
+test('other currencies are named, or left out when the mark is unknown', () => {
+  assert.deepEqual(amounts('Total: 42.00 EUR'), [4200, null, 'EUR']);
+  assert.deepEqual(amounts('Total: $42.00 CAD'), [4200, null, 'CAD']);
+  assert.deepEqual(amounts('Total: GBP 42.00'), [4200, null, 'GBP']);
+  assert.deepEqual(amounts('Total: US$42.00'), [4200, null, 'USD']);
+  for (const text of ['Total: €42.00', 'Total: 42.00 €', 'Total: 42.00 kr', 'Total: CA$42.00']) {
+    assert.deepEqual(amounts(text), [null, null, null], text);
+  }
+});
+
+test('numeric HTML entities are read', () => {
+  assert.equal(amounts('', { htmlBody: '<p>Total:&#160;&#36;43.30</p>' })[0], 4330);
+  assert.equal(amounts('', { htmlBody: '<p>Total:&#xA0;$43.30</p>' })[0], 4330);
+});
+
+test('an amount is never read out of a style or script block', () => {
+  assert.equal(amounts('', { htmlBody: '<style>/* Total $1.00 */</style><p>Total $2.00</p><script>Total $3.00</script>' })[0], 200);
+});
+
+test('hostile or oddly padded emails are read in well under a second', () => {
+  const n = 100_000;
+  const bodies: Array<Partial<EmailInput>> = [
+    { textBody: `Total${' '.repeat(n)}x` },
+    { textBody: 'Total \n '.repeat(n / 10) },
+    { htmlBody: `<table><tr><td>Total</td>${'</tr><tr>'.repeat(n / 10)}<td>x</td></table>` },
+    { htmlBody: '<'.repeat(n) },
+    { htmlBody: '<style>'.repeat(n / 7) },
+    { subject: 'Fwd: x', textBody: '\n'.repeat(n) },
+    { subject: 'Fwd: x', textBody: '>\n'.repeat(n / 2) },
+    { textBody: '-'.repeat(n) },
+    { textBody: `Total $${'1'.repeat(n)}` },
+    { subject: `Your receipt from ${'a '.repeat(500)}` , from: `a${' '.repeat(n)}` },
+  ];
+  for (const body of bodies) {
+    const start = performance.now();
+    parse(body);
+    const ms = performance.now() - start;
+    assert.ok(ms < 500, `${JSON.stringify(body).slice(0, 60)} took ${ms.toFixed(0)} ms`);
+  }
 });

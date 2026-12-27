@@ -154,6 +154,10 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => r[col] === val);
     return this;
   }
+  lt(col: string, val: string) {
+    this.filters.push((r) => r[col] != null && r[col] < val);
+    return this;
+  }
   is(col: string, val: null) {
     this.filters.push((r) => (r[col] ?? null) === val);
     return this;
@@ -204,7 +208,7 @@ class Query implements PromiseLike<Result> {
       }
       case 'update': {
         const hit = this.matches();
-        for (const r of hit) Object.assign(r, this.payload);
+        for (const r of hit) Object.assign(r, this.payload, { updated_at: new Date().toISOString() });
         return { data: this.returning ? hit.map((r) => ({ ...r })) : null, error: null };
       }
       case 'insert': {

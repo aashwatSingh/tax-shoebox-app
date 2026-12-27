@@ -28,7 +28,8 @@ forwarded email ──► inbound-email ──► text rules ─┘
 1. **This user's own correction** for the vendor, if there is one.
 2. **The shared vendor cache**, filled by earlier answers for any user.
 3. **Claude Haiku**, for a vendor nobody has seen. A confident answer goes into the
-   shared cache, so the next user's receipt needs no AI call.
+   shared cache, so the next user's receipt needs no AI call. If the user's own text could
+   have steered the answer, it stays private to them.
 
 On 58,167 real card purchases, up to 87.8% never needed Claude. [How that was measured, and
 what isn't known yet](supabase/bench/README.md).
@@ -38,17 +39,19 @@ what isn't known yet](supabase/bench/README.md).
 ### Decisions worth knowing
 
 - **No data beats wrong data.** The email reader takes only an amount next to a label it
-  knows, and never the subtotal. If it isn't sure, the receipt is marked for the user to
+  knows, and never the subtotal, a tax rate or a refund. If two totals disagree or it isn't sure, the receipt is marked for the user to
   finish. A failed Claude call leaves the category empty so it can be tried again.
 - **Webhooks are retried, so handling them twice is safe.** One email makes one receipt
   (a unique index on the message id). An old billing event can't undo a newer one.
 - **Paid calls are capped** per user per day, by one atomic SQL statement. If the counter
-  can't be read, the paid call isn't made.
+  can't be read, the paid call isn't made. Tapping twice counts once.
+- **No scan stays stuck.** If a scan is refused, fails or dies halfway, the app offers a retry.
 - **Privacy is enforced in the database.** Row-level security is on for every table. A
   user's private categories never enter the shared cache.
 - **A tax year is a calendar year where you live.** A receipt from 8pm on December 31 in
   Dallas is already January 1 in UTC. Dates are kept as written.
-- **Money is whole cents.** Mileage uses the IRS rate for the day of the trip, because
+- **Money is whole cents, in US dollars.** A receipt in another currency stays out of the
+  totals until the user enters its dollar amount. Mileage uses the IRS rate for the day of the trip, because
   the rate changed in the middle of 2026.
 
 ## Tests
@@ -61,7 +64,7 @@ this on every push.
 | `cd supabase && npm ci && npm test` | The real function code against a fake Supabase, Mindee and Claude: retries, timeouts, bad model output, limits, access. Then the migrations on a real Postgres ([PGlite](https://pglite.dev)), including that one user can't reach another's rows in any table |
 | `cd marketing && npm ci && npm test` | Tax totals, CSV export (including formula injection), waitlist |
 | `npm run build:pages && npm run test:e2e` | The demo in a real browser, desktop and phone |
-| `cd app && npm ci && npm test` | Schedule C math, mileage rates, trip detection |
+| `cd app && npm ci && npm test` | Schedule C math, other currencies, CSV export, stuck scans, mileage rates, trip detection |
 
 ## Status
 

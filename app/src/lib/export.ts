@@ -3,101 +3,10 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { ReceiptWithCategory } from '@/types/db';
 import { IncomeEntry } from './income';
-import { ScheduleCSummary } from './scheduleC';
+import { foreignCurrencyNote, ScheduleCSummary } from './scheduleC';
 import { formatMoney } from './format';
 
-// =========================================================================
-// CSV export
-// =========================================================================
-
-/**
- * Build a flat CSV of every receipt + every income entry for a tax year,
- * suitable for handing off to a CPA or importing into TurboTax / FreshBooks.
- *
- * Two sections concatenated: Income, then Expenses. Both use the same
- * header columns where possible.
- */
-export function buildReceiptsCSV(
-  year: number,
-  receipts: ReceiptWithCategory[],
-  income: IncomeEntry[],
-): string {
-  const rows: string[][] = [];
-
-  rows.push([
-    'Section',
-    'Date',
-    'Vendor / Source',
-    'Description',
-    'Schedule C Line',
-    'Category',
-    'Amount',
-    'Tax',
-    'Business?',
-    'Notes',
-  ]);
-
-  // Income block
-  for (const i of income) {
-    rows.push([
-      'Income',
-      i.received_date,
-      i.source_name,
-      sourceTypeLabel(i.source_type),
-      '1',
-      'Gross receipts (Sch C line 1)',
-      formatPlain(i.amount_cents),
-      '',
-      'Yes',
-      i.notes ?? '',
-    ]);
-  }
-
-  // Expenses block
-  for (const r of receipts) {
-    rows.push([
-      'Expense',
-      r.txn_date ?? '',
-      r.vendor ?? 'Untitled',
-      '', // description / line items aren't summarised here
-      r.category_line ?? '',
-      r.category_name ?? 'Uncategorized',
-      formatPlain(r.total_cents ?? 0),
-      formatPlain(r.tax_cents ?? 0),
-      r.is_business ? 'Yes' : 'No',
-      r.notes ?? '',
-    ]);
-  }
-
-  return rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
-}
-
-function escapeCsv(s: string): string {
-  if (s == null) return '';
-  if (/[",\n]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
-}
-
-function formatPlain(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
-
-function sourceTypeLabel(t: IncomeEntry['source_type']): string {
-  switch (t) {
-    case '1099_nec':
-      return '1099-NEC';
-    case '1099_k':
-      return '1099-K';
-    case 'invoice':
-      return 'Invoice';
-    case 'cash':
-      return 'Cash';
-    default:
-      return 'Other';
-  }
-}
+export { buildReceiptsCSV } from './csv';
 
 /**
  * Save a CSV string to a temp file and open the iOS share sheet.
@@ -150,7 +59,7 @@ export function buildScheduleCHTML(
           l.grossCents !== l.deductibleCents
             ? ` <span class="note">(${Math.round(
                 (l.deductibleCents / l.grossCents) * 100,
-              )}% of $${formatPlain(l.grossCents)})</span>`
+              )}% of ${formatMoney(l.grossCents)})</span>`
             : ''
         }</td>
         <td class="rc">${l.receiptCount}</td>
@@ -326,6 +235,11 @@ export function buildScheduleCHTML(
             }
           </tbody>
         </table>`
+  }
+  ${
+    summary.foreignCurrencyCount > 0
+      ? `<p style="font-size:10pt;">${escapeHtml(foreignCurrencyNote(summary.foreignCurrencyCount)!)}</p>`
+      : ''
   }
 
   <div class="footer">

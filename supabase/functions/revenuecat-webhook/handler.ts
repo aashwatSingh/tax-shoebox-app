@@ -20,6 +20,8 @@ export type RevenueCatDeps = {
   // deno-lint-ignore no-explicit-any
   admin: any;
   webhookAuth: string;
+  /** Test purchases are free, so they only count on a test project. */
+  allowSandbox?: boolean;
   now?: () => number;
 };
 
@@ -31,6 +33,11 @@ type RevenueCatEvent = {
   event_timestamp_ms?: number;
   expiration_at_ms?: number | null;
   grace_period_expiration_at_ms?: number | null;
+  environment?: string;
+  /** Set on some TRANSFER events, which may leave `environment` out. */
+  purchase_environment?: string;
+  transferred_from?: string[];
+  transferred_to?: string[];
 };
 
 type Status = 'trialing' | 'active' | 'in_grace' | 'expired';
@@ -56,8 +63,26 @@ export function createRevenueCatHandler(deps: RevenueCatDeps) {
     } catch {
       return errorResponse('Invalid JSON', 400);
     }
-    if (!event?.type || !event.event_timestamp_ms) {
+    const eventAt = new Date(Number(event?.event_timestamp_ms) || NaN);
+    if (!event?.type || Number.isNaN(eventAt.getTime())) {
       return errorResponse('Malformed event payload', 400);
+    }
+
+    if (!deps.allowSandbox && [event.environment, event.purchase_environment].includes('SANDBOX')) {
+      return jsonResponse({ ok: true, skipped: 'sandbox' });
+    }
+
+    if (event.type === 'TRANSFER') {
+      const from = (event.transferred_from ?? []).filter(isUuid);
+      const to = (event.transferred_to ?? []).filter(isUuid);
+      if (from.length === 0) return jsonResponse({ ok: true, skipped: 'no_access_change' });
+      const { data: moved, error } = await deps.admin.rpc('transfer_subscription', {
+        p_from: from,
+        p_to: to,
+        p_event_at: eventAt.toISOString(),
+      });
+      if (error) throw new Error(`transfer_subscription failed: ${error.message}`);
+      return jsonResponse({ ok: true, transferred: moved === true });
     }
 
     const status = statusAfter(event, now());
@@ -73,7 +98,7 @@ export function createRevenueCatHandler(deps: RevenueCatDeps) {
       p_status: status,
       p_product_id: event.product_id ?? null,
       p_period_end: periodEnd ? new Date(periodEnd).toISOString() : null,
-      p_event_at: new Date(event.event_timestamp_ms).toISOString(),
+      p_event_at: eventAt.toISOString(),
     });
 
     // The account was deleted. Retrying can't help, so don't ask for a retry.
